@@ -219,6 +219,44 @@
     "source": "启航法语编写",
     "authored": true
   },
-  {"word": "cheval", "previousFr": "La construction fut réalisée à cheval sur deux siècles.", "fr": "Le cheval galope dans le pré.", "zh": "马在草地上奔跑。", "meaning": "马", "authored": true},
-  {"word": "jument", "previousFr": "Jument poulinière.", "fr": "La jument reste près de son poulain.", "zh": "母马待在小马驹身旁。", "meaning": "母马", "authored": true}
+  {
+    "word": "cheval",
+    "previousFr": "La construction fut réalisée à cheval sur deux siècles.",
+    "fr": "Le cheval galope dans le pré.",
+    "zh": "马在草地上奔跑。",
+    "meaning": "马",
+    "authored": true
+  },
+  {
+    "word": "jument",
+    "previousFr": "Jument poulinière.",
+    "fr": "La jument reste près de son poulain.",
+    "zh": "母马待在小马驹身旁。",
+    "meaning": "母马",
+    "authored": true
+  },
+  {
+    "word": "nouille",
+    "previousFr": "Tu veux pas me sucer la nouille?",
+    "fr": "Il reste une nouille dans le bol.",
+    "zh": "碗里还剩一根面条。",
+    "meaning": "一根面条",
+    "authored": true
+  },
+  {
+    "word": "gonflé",
+    "previousFr": "Il est gonflé de dire ça !",
+    "fr": "Son pied est gonflé.",
+    "zh": "他的脚肿了。",
+    "meaning": "肿胀的",
+    "authored": true
+  },
+  {
+    "word": "tomber",
+    "previousFr": "Il a laissé tomber son portefeuille, et maintenant il est à moi.",
+    "fr": "Il a failli tomber dans l'escalier.",
+    "zh": "他差点在楼梯上摔倒。",
+    "meaning": "摔倒",
+    "authored": true
+  }
 ]

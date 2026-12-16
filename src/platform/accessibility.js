@@ -17,9 +17,10 @@ export function accessibleButtons() {
   const viewport=()=>{
     const width=window.innerWidth,height=window.innerHeight,visible=window.visualViewport?.height||height;
     const compact=Math.min(height,visible)<layoutHeight-80,focused=editing();
+    const keyboardViewport=focused||(keyboardOpen&&compact);
     if(Math.abs(width-layoutWidth)>80){layoutWidth=width;layoutHeight=height;}
-    else if(!focused&&!compact)layoutHeight=height;
-    keyboardOpen=!!focused||compact;
+    else if(!keyboardViewport)layoutHeight=height;
+    keyboardOpen=keyboardViewport;
     document.documentElement.style.setProperty('--app-height',`${layoutHeight}px`);
     document.documentElement.classList.toggle('keyboard-stable',keyboardOpen);
     keepPosition();

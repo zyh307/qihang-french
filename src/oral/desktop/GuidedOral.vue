@@ -1,5 +1,6 @@
 <script setup>
 import {retireFadePane} from "../../platform/page-motion.js";
+import {manageMediaSound} from '../../../oral-assistant/web/master-audio.js'
 import {computed, onMounted, onBeforeUnmount, ref, shallowRef} from 'vue'
 import ReadingShelf from './ReadingShelf.vue'
 import FluencyDemo from './FluencyDemo.vue'
@@ -383,7 +384,7 @@ function present(){
 }
 async function play(rate){
   if(!s.value||mic.value||stage.value==='blind'||!canPlayPracticeAudio())return
-  stopSound();error.value='';const audio=new Audio();player=audio;sound.value='正在准备原声…'
+  stopSound();error.value='';const audio=manageMediaSound(new Audio());player=audio;sound.value='正在准备原声…'
   try{
     const blob=await (await response(base+'/'+s.value.id+'/clip/'+key.value)).blob()
     if(player!==audio||!canPlayPracticeAudio())return

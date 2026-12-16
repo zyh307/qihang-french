@@ -3822,5 +3822,29 @@
   "0790873b9afb": {
     "value": "#0002",
     "role": "base"
+  },
+  "808d703d25bf": {
+    "value": "#e0f5e8",
+    "role": "base"
+  },
+  "38eb635a9c8f": {
+    "value": "#187448",
+    "role": "base"
+  },
+  "a31dd0d413e0": {
+    "value": "#46a878",
+    "role": "base"
+  },
+  "c2ebc867a1c7": {
+    "value": "#98273a",
+    "role": "base"
+  },
+  "0c00d44d5a61": {
+    "value": "#ffe4e8",
+    "role": "base"
+  },
+  "e8a38fe4db6d": {
+    "value": "#cf7785",
+    "role": "base"
   }
 }

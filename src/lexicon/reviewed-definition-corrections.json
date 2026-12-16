@@ -6363,5 +6363,73 @@
       "称为"
     ],
     "previousPrimary": "所说的"
+  },
+  "plâtre": {
+    "previousMeanings": [
+      "石膏",
+      "石膏塑像"
+    ],
+    "previousPrimary": "石膏",
+    "meaning": "石膏绷带",
+    "meanings": [
+      "石膏绷带",
+      "石膏",
+      "石膏塑像"
+    ]
+  },
+  "radio": {
+    "previousMeanings": [
+      "收音机",
+      "无线电广播",
+      "无线电广播电台",
+      "无线电报",
+      "无线电话"
+    ],
+    "previousPrimary": "收音机",
+    "meaning": "无线电广播",
+    "meanings": [
+      "无线电广播",
+      "收音机",
+      "X光检查",
+      "广播电台"
+    ]
+  },
+  "gonflé": {
+    "previousMeanings": [
+      "充气的，膨胀的",
+      "充满……心情的",
+      "厚颜无耻的，厚脸皮的"
+    ],
+    "previousPrimary": "充气的，膨胀的",
+    "meaning": "肿胀的",
+    "meanings": [
+      "肿胀的",
+      "充气的，膨胀的",
+      "厚脸皮的"
+    ]
+  },
+  "tomber": {
+    "previousMeanings": [
+      "摔"
+    ],
+    "previousPrimary": "摔",
+    "meaning": "摔倒",
+    "meanings": [
+      "摔倒",
+      "落下"
+    ]
+  },
+  "bâiller": {
+    "previousMeanings": [
+      "打哈欠"
+    ],
+    "previousPrimary": "打哈欠",
+    "meaning": "打哈欠",
+    "meanings": [
+      "打哈欠"
+    ],
+    "aliases": [
+      "bailler"
+    ]
   }
 }

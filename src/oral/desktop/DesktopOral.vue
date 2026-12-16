@@ -1,6 +1,7 @@
 <script setup>
 import {retireFadePane} from "../../platform/page-motion.js";
 import {canPlayPracticeAudio, registerPlayer} from '../../../oral-assistant/web/practice-audio-gate.js'
+import {manageMediaSound} from '../../../oral-assistant/web/master-audio.js'
 import {ref, computed, onMounted, onBeforeUnmount, nextTick, watch} from 'vue'
 import WordLine from './WordLine.vue'
 import {openMicrophone} from './microphone.js'
@@ -136,7 +137,7 @@ function scheduleNext() {
 async function play(rate) {
   if (mic.value || phase.value !== 'review' || !canPlayPracticeAudio()) return
   silence(); error.value = ''
-  const epoch = version, id = step.value, audio = new Audio()
+  const epoch = version, id = step.value, audio = manageMediaSound(new Audio())
   player = audio; sound.value = '加载原声'
   try {
     const blob = await (await request(apiRoot+'/'+session.value.id+'/clip/'+id)).blob()

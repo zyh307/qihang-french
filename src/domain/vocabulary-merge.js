@@ -1,13 +1,30 @@
-import {vocabularyIdentity,vocabularyFormKey,vocabularySourceScore,textbookPackage} from './vocabulary-identity.js';
+import {vocabularyIdentity,vocabularyFormKey,vocabularyPracticeFormKey,preferVocabularyEntry,reviewedVocabularyGroup,textbookPackage} from './vocabulary-identity.js';
 import textbookContent from '../lexicon/vocabulary-content.json' with {type:'json'};
+import fosContent from '../lexicon/fos1-content.json' with {type:'json'};
 import {applyFormRelations} from './form-relations.js';
 import {applyReviewedReading,reviewedReading} from './word-readings.js';
 import {preferredNounAudio} from './word-display.js';
 
 const copy=value=>JSON.parse(JSON.stringify(value));
+// Keep the course's worked examples even when another book shares progress.
+const lessonFour=new Map(fosContent.library.find(p=>p.lesson.id==='L04').words
+ .filter(w=>['w600214','w600219','w600223','w600224','w600225','w600226','w600227'].includes(w.id))
+ .map(w=>[w.sourceText,w]));
+function lessonReading(w){
+ const source=w.curriculumAuthority;
+ return source?.book==='fos1'&&source.lesson==='L04'?lessonFour.get(w.sourceText):null;
+}
+function restoreLessonReading(word,fresh){
+ const current=word.forms[0],original=fresh.forms[0];
+ word.meanings=[...fresh.meanings];
+ if(!word.primaryMeaningChosen)word.primaryMeaning=fresh.primaryMeaning;
+ Object.assign(current,copy(original),{id:current.id});
+}
 export function vocabularyGroups(library){
  const groups=new Map();
  for(const p of library||[])for(const w of p.words||[]){
+  const fresh=lessonReading(w);
+  if(fresh)restoreLessonReading(w,fresh);
   if(reviewedReading(w)?.splitSense)applyReviewedReading(w);
   applyFormRelations(w);
   const key=vocabularyIdentity(w);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({p,w});
@@ -16,7 +33,7 @@ export function vocabularyGroups(library){
 }
 function preferred(entries){
  const direct=entries.filter(({p,w})=>{const source=w.vocabularyMerge?.source;return !source||source.bookId===p.book.id&&source.lessonId===p.lesson.id&&source.wordId===w.id;});
- return (direct.length?direct:entries).reduce((best,next)=>!best||vocabularySourceScore(next)>vocabularySourceScore(best)?next:best,null);
+ return (direct.length?direct:entries).reduce((best,next)=>preferVocabularyEntry(next,best)?next:best,null);
 }
 const sourceCache=new WeakMap();
 function sourceIndex(library){
@@ -25,11 +42,15 @@ function sourceIndex(library){
  sourceCache.set(library,index);return index;
 }
 function applyContent(word,source,meanings){
+ if(lessonReading(word))return;
  word.meanings=[...new Set([...meanings,...(word.meanings||[])])];
  if(!word.primaryMeaningChosen)word.primaryMeaning=source.w.primaryMeaning||source.w.meanings[0];
  for(const f of word.forms){
-  const fresh=source.w.forms.find(candidate=>vocabularyFormKey(source.w,candidate)===vocabularyFormKey(word,f));if(!fresh)continue;
+  const fresh=source.w.forms.find(candidate=>vocabularyFormKey(source.w,candidate)===vocabularyFormKey(word,f))||
+   (reviewedVocabularyGroup(word)&&source.w.forms.find(candidate=>vocabularyPracticeFormKey(source.w,candidate)===vocabularyPracticeFormKey(word,f)));
+  if(!fresh)continue;
   for(const field of ['text','gender','ipa','audio','audioKey','audioOrigin','source','example','meaning','questionHint','registerLabel']){
+   if(field==='gender'&&!fresh.gender&&f.gender)continue;
    if(fresh[field]!==undefined)f[field]=copy(fresh[field]);else if(['meaning','questionHint'].includes(field))delete f[field];
   }
   if(fresh.audioKey){
@@ -57,7 +78,12 @@ export function mergeVocabularyDictionary(rows,library,sourceLibrary=textbookCon
  for(const [key,members]of groups){const source=originals.get(key)||preferred(members.filter(e=>textbookPackage(e.p)));if(source)sources.set(key,{source,meanings:[...new Set([...(source.w.meanings||[]),...members.flatMap(e=>e.w.meanings||[])])]});}
  return rows.map(row=>{
   const match=sources.get(vocabularyIdentity(row));if(!match)return row;
-  const {source,meanings}=match,f=source.w.forms[0],result={...row,meanings:[...new Set([...meanings,...row.meanings])],primaryMeaning:source.w.primaryMeaning||source.w.meanings[0],gender:f.gender||row.gender,ipa:f.ipa||row.ipa};
+  const {source,meanings}=match;
+  const rowForm={text:row.textbookText||row.word,gender:row.gender,literal:row.literal};
+  const f=reviewedVocabularyGroup(row)?source.w.forms.find(form=>vocabularyPracticeFormKey(source.w,form)===vocabularyPracticeFormKey(row,rowForm)):source.w.forms[0];
+  const result={...row,meanings:[...new Set([...meanings,...row.meanings])],primaryMeaning:source.w.primaryMeaning||source.w.meanings[0]};
+  if(!f)return result;
+  result.gender=f.gender||row.gender;result.ipa=f.ipa||row.ipa;
   if(f.audioKey){result.audioKey=f.audioKey;result.audioOrigin=f.audioOrigin;}
   if(f.example)result.example=copy(f.example);
   result.textbookText=f.text;

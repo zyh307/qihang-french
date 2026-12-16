@@ -1,3 +1,4 @@
+import {definitionText} from './definition-text.js';
 const plain=value=>String(value??'').normalize('NFKC').replaceAll('著','着').toLocaleLowerCase('fr').replace(/[^\p{L}\p{N}]/gu,'');
 const singleAdjectives=new Set([...'大小高矮长短宽窄厚薄轻重冷热暖凉快慢早晚新旧好坏美丑干湿软硬胖瘦深浅远近贵贱忙闲强弱亮暗真假空满红黄蓝绿黑白紫灰酸甜苦咸辣圆直斜穷富']);
 const mannerAdjectives=new Set(['迅速','快速','缓慢','缓缓','慢慢','高兴','快乐','安静','认真','仔细','正确','准确','清楚','清晰','直接','明确','明显','轻轻','完全','全部','突然','悄悄']);
@@ -21,7 +22,7 @@ export function semanticLabel(value){
  return key;
 }
 export function splitChoiceSenses(values){
- return (Array.isArray(values)?values:[values]).flatMap(value=>String(value??'')
+ return (Array.isArray(values)?values:[values]).flatMap(value=>(/^\s*[a-zé]+\./iu.test(value)?definitionText(value):String(value??''))
   .replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|【[^】]*】|〈[^〉]*〉/gu,'')
   .split(/[，,、；;\n/／]+/u)).map(semanticLabel).filter(Boolean);
 }

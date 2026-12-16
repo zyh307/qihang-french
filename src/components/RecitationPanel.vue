@@ -13,7 +13,7 @@
         </view>
       </view>
     </view>
-    <view class="recitation-footer"><button v-if="hasConjugations" class="button secondary wide" hover-class="none" :disabled="busy" @click="$emit('conjugation')"><Icon name="grammar"/><Bi :zh="resumeConjugation?'继续变位':'变位练习'" :fr="resumeConjugation?'Reprendre':'Conjuguer'"/></button><button hover-class="none" class="button primary wide" :disabled="busy" @click="$emit('practice')"><Bi zh="进入练习" fr="Pratiquer" /><Icon name="arrow" /></button></view>
+    <view class="recitation-footer" :class="{'practice-action-pending':practiceLoading}"><button class="button secondary wide" hover-class="none" :disabled="busy" @click="$emit('importWords')"><Icon name="plus"/><Bi zh="导入单词" fr="Importer"/></button><button hover-class="none" class="button primary wide" :class="{'practice-pending-action':practiceLoading}" :aria-busy="practiceLoading" :disabled="busy" @click="$emit('practice')"><Bi zh="进入练习" fr="Pratiquer" /><Icon name="arrow" /></button></view>
     <Transition name="page-fade"><ConjugationDetails v-if="detailWord" :key="detailWord.id" :word="detailWord" :pkg="pkg" @close="closeConjugation" @audio="$emit('audio',$event)" /></Transition>
   </view>
 </template>
@@ -24,13 +24,10 @@ import Bi from './Bi.vue';import Icon from './Icon.vue';
 import {primaryMeaning} from '../domain/meanings.js';
 import {uniqueVocabularyWords} from '../domain/vocabulary-identity.js';
 import ConjugationDetails from './ConjugationDetails.vue';
-import {isConjugationVerb,isVocabularyWord,conjugationPracticeWords,conjugationUnits} from '../conjugation/catalog.js';
+import {isConjugationVerb,isVocabularyWord,conjugationUnits} from '../conjugation/catalog.js';
 import {cardPartOfSpeech,testsBothGenders,displayForm} from '../domain/word-display.js';import {getProgress,wordKey} from '../domain/learning.js';
-const props=defineProps({pkg:Object,data:Object,playing:String,busy:Boolean});
-const emit=defineEmits(['audio','detail','practice','audio-stop','conjugation']);const flipped=ref({}),timers=new Map();
-const resumeConjugation=computed(()=>Object.entries(props.data.conjugationSessions||{}).some(([key,s])=>key.startsWith(props.pkg.book.id+':'+props.pkg.lesson.id+':')&&!s.done&&!s.retired));
-const practiceForms=computed(()=>conjugationPracticeWords(props.data,props.pkg));
-const hasConjugations=computed(()=>practiceForms.value.length>0);
+const props=defineProps({pkg:Object,data:Object,playing:String,busy:Boolean,practiceLoading:Boolean});
+const emit=defineEmits(['audio','detail','practice','audio-stop','importWords']);const flipped=ref({}),timers=new Map();
 const detailWord=ref(null);
 const unitRows=computed(()=>conjugationUnits(props.data,props.pkg));
 const learned=w=>{const cards=w.conjugationUnit?unitRows.value.find(u=>u.w.id===w.id)?.cards||[]:[w];return cards.length>0&&cards.every(c=>getProgress(props.data,props.pkg,c).notebook!=='practice');};

@@ -110,11 +110,11 @@
 @media(max-width:720px){.daily-review-dock,.errors-practice-dock{padding:10px 11px;gap:9px}.app-frame .notebook-practice-action{width:128px;min-width:128px;flex-basis:128px;height:46px;min-height:46px;padding:7px 10px;gap:7px}.app-frame .notebook-practice-action .bi-zh{font-size:11px}.app-frame .notebook-practice-action .bi-fr{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.app-frame :where(uni-button).tap-feedback{animation:none}}
 
-.preview-favorite{width:34px;height:34px;flex:none}.preview-location{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.word-card,.word-preview-content,.definition-screen{min-width:0}.word-card .source,.word-card .word-meaning,.exercise-option>text{min-width:0;overflow-wrap:anywhere}.word-heading{gap:10px;align-items:flex-start}.french-word{line-height:1.6}
+.preview-location{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.word-card,.word-preview-content,.definition-screen{min-width:0}.word-card .source,.word-card .word-meaning,.exercise-option>text{min-width:0;overflow-wrap:anywhere}.word-heading{gap:10px;align-items:flex-start}.french-word{line-height:1.6}
 
 .preview-location{flex-direction:column;align-items:flex-start;gap:2px}.grammar-rule-card{overflow:visible}
 
-.preview-location{min-width:0}.preview-lesson-line{display:flex;align-items:center;gap:9px}.preview-favorite.marked{color:var(--ui-9de80d8618d7,#c57a92);background:var(--ui-ab9a1e35288a,#faedf3)}.preview-favorite.marked .icon{fill:var(--ui-dfd69b772ebc,#efd0dd)}.wrong-option-word{display:block;margin-top:5px;font:italic 14px/1.5 Georgia,serif;color:var(--ui-31848b2aaef5,#a3646b)}.exercise-option{height:auto;min-height:68px;box-sizing:border-box;overflow:visible}.exercise-option>text:nth-child(2){flex:1;line-height:1.5;min-width:0;padding:2px 0}.word-card .source{line-height:1.7}.word-card .word-meaning{line-height:1.6}.word-card .source>text{min-width:0;overflow-wrap:anywhere}
+.preview-location{min-width:0}.preview-lesson-line{display:flex;align-items:center;gap:9px}.wrong-option-word{display:block;margin-top:5px;font:italic 14px/1.5 Georgia,serif;color:var(--ui-31848b2aaef5,#a3646b)}.exercise-option{height:auto;min-height:68px;box-sizing:border-box;overflow:visible}.exercise-option>text:nth-child(2){flex:1;line-height:1.5;min-width:0;padding:2px 0}.word-card .source{line-height:1.7}.word-card .word-meaning{line-height:1.6}.word-card .source>text{min-width:0;overflow-wrap:anywhere}
 
 .recitation-face{padding:14px 12px}.recitation-face>text:first-child{flex-shrink:0;padding:2px 0;line-height:1.45}.recitation-details{flex-shrink:0;min-height:27px}.recitation-back{gap:5px}@media(max-width:720px){.recitation-face{padding:10px 8px}.recitation-face>text:first-child{line-height:1.45}.recitation-back{gap:4px}}
 
@@ -136,11 +136,11 @@
 
 .lesson-word-info{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}.lesson-word-info>.imported-date{font-size:8px;white-space:nowrap}.lesson-word-main>.lesson-word-info{margin-left:auto}
 
-.definition-senses{display:flex;flex-direction:column;gap:10px;margin-top:19px;padding-top:16px;border-top:1px solid var(--ui-e3ab1fbf2772,#e1e7f0);font-size:13px;line-height:1.8;color:var(--ui-ba588e10acb9,#6d7d94)}.definition-senses>.bi{color:var(--ui-1600efc5a6a7,#99a8bd)}.review-word-row>.remove-imported{flex:0 0 32px;width:32px;height:36px;color:var(--ui-ed09e56d46ca,#b48f97)}.preview-favorite.marked{background:var(--ui-9b2520cc1861,#fff4d9);color:var(--ui-6853fc86781e,#b69652)}.preview-favorite.marked .icon{fill:var(--ui-078d7d7d67a2,#edda9d)}
+.definition-senses{display:flex;flex-direction:column;gap:10px;margin-top:19px;padding-top:16px;border-top:1px solid var(--ui-e3ab1fbf2772,#e1e7f0);font-size:13px;line-height:1.8;color:var(--ui-ba588e10acb9,#6d7d94)}.definition-senses>.bi{color:var(--ui-1600efc5a6a7,#99a8bd)}.review-word-row>.remove-imported{flex:0 0 32px;width:32px;height:36px;color:var(--ui-ed09e56d46ca,#b48f97)}
 
 .is-oral.no-home-bar .oral-content,.is-grammar.no-home-bar .grammar-content{height:var(--app-height,100dvh);padding-top:max(9px,env(safe-area-inset-top))}
 
-.page-notebook .notebook-tabs{gap:4px}.page-notebook .notebook-tabs .bi-zh{font-size:10px}.page-notebook .notebook-tabs .bi-fr{font-size:7px}.lesson-word-row>.remove-imported{flex:none;width:32px;height:36px;color:var(--ui-ed09e56d46ca,#b48f97)}
+.page-notebook .notebook-tabs{gap:4px}.page-notebook .notebook-tabs .bi-zh{font-size:10px}.page-notebook .notebook-tabs .bi-fr{font-size:7px}.lesson-word-row>:is(.remove-imported,.remove-lesson-word){flex:none;width:34px;height:36px;color:var(--ui-ed09e56d46ca,#b48f97)}
 
 /* Rounded focus rings are drawn outside word entries, never over their text. */
 .app-frame .notebook-entry-main,.app-frame .lesson-word-main,.app-frame .quick-word-choice,.app-frame .conj-match-card{border-radius:16px;box-sizing:border-box}
@@ -202,6 +202,34 @@ button.prompt-definition:focus-visible{outline:2px solid var(--ui-c4092ca8e583,#
 
 .exercise-prompt.spelling-prompt>.spelling-initial{color:var(--muted);font-family:Georgia,serif}
 
-.notebook-search{position:relative}.notebook-search input{padding-right:34px;box-sizing:border-box;min-width:0}.notebook-search>.search-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ui-ac74441efc95,#7387a6);flex:none}.notebook-search>.search-clear>.icon{width:14px;height:14px}.notebook-search>.search-clear:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 
 .all-notebook>.notebook-spacer,.all-notebook>.notebook-load-sentinel{grid-column:1/-1;flex:none;pointer-events:none;min-width:0}
+
+/* Keep nearby actions visually steady while the tapped action is pending. */
+.practice-action-pending .button[disabled]{opacity:1}
+.practice-pending-action,.practice-continuing .primary{opacity:1!important;position:relative}
+.practice-pending-action::before,.practice-continuing .primary::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.1;pointer-events:none;animation:practice-action-pulse .9s ease-in-out infinite}
+@keyframes practice-action-pulse{0%{opacity:.16}55%{opacity:.05}100%{opacity:.16}}
+@media(prefers-reduced-motion:reduce){.practice-pending-action::before,.practice-continuing .primary::before{animation:none}}
+.exercise-screen .exercise-options>.exercise-option,.exercise-screen .exercise-entry{transition:none}
+.exercise-screen .exercise-entry,.exercise-screen .answer-submit{position:relative}
+.exercise-screen .answer-pressed:not(.correct):not(.incorrect)::before,
+.exercise-screen :is(.exercise-option,.answer-submit):not([disabled]):active::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:currentColor;opacity:.13
+}
+.lesson-preview-note{align-self:flex-start;max-width:100%;min-height:38px;text-align:left}
+.lesson-note-input{display:block;box-sizing:border-box;width:100%;min-height:88px;margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--ink);font:inherit}
+
+/* Shared controls keep their own column when labels wrap on small screens. */
+.practice-top .practice-location,.definition-title .definition-tools,.review-word-row .notebook-entry-main{min-width:0}
+.practice-top>.icon-button,.definition-title>.favorite,.review-word-row>.icon-button{flex-shrink:0}
+.word-preview-content .definition-scroll,.other-senses-page .other-senses-scroll,.quick-import-page .quick-import-body{min-height:0;overscroll-behavior:contain}
+.recitation-footer>.button,.definition-actions>.button{min-width:0}
+.word-move-panel{display:flex;flex-direction:column;gap:8px}
+.word-move-panel>.move-word{overflow-wrap:anywhere;margin:0 0 6px}
+.word-move-panel>.setting-action{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:48px}
+.word-move-panel>.known-action{width:100%;flex:none;margin-top:auto;position:sticky;bottom:0;z-index:1}
+.word-move-panel>.notebook-selection{margin:4px 0}
+.definition-actions>.known-action,.word-move-panel>.known-action{min-height:52px;box-sizing:border-box}
+@media(max-width:380px){.practice-top{column-gap:5px}.definition-title{flex-wrap:wrap}.recitation-footer{gap:6px}.recitation-footer>.button{padding-inline:8px}}

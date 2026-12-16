@@ -1,5 +1,6 @@
 import {reactive} from 'vue'
 import {acquireGameAudio, listenForPracticeStop, registerPlayer, supportsGameAudio} from '../../oral-assistant/web/practice-audio-gate.js'
+import {manageMediaSound,masterSoundEnabled} from '../../oral-assistant/web/master-audio.js'
 import {LIBRARY_KEY, RADIO_KEY, loadRadioState, localTracks, localTrackBlob, saveRadioState} from './radioStore.js'
 
 const defaultUrl = '/api/game/radio/default'
@@ -60,7 +61,7 @@ export function createRadioPlayer() {
   }
 
   function settingsForSlot(slot) {
-    slot.audio.muted = state.muted
+    slot.audio.muted = state.muted || !masterSoundEnabled()
     slot.audio.volume = state.volume * slot.gain
   }
 
@@ -140,7 +141,7 @@ export function createRadioPlayer() {
   }
 
   function slotForPreparation() {
-    slots ??= Array.from({length:2}, () => ({audio:new Audio(), gain:0, url:null}))
+    slots ??= Array.from({length:2}, () => ({audio:manageMediaSound(new Audio(),()=>state.muted), gain:0, url:null}))
     return slots.find(slot => slot !== active)
   }
 

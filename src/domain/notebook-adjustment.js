@@ -1,7 +1,7 @@
 import {day,wordKey,packageKey,getProgress,moveWord,markWordKnown} from './learning.js';
 import {TENSES,lemmaFor,conjugations,isConjugationVerb} from '../conjugation/catalog.js';
 import {tenseCards,moveTense} from '../conjugation/tense-actions.js';
-import {ensureImportedLessons,learnedNotebook,makeLearnedImportLookup,makeLearnedTenseLookup,removeImportedEntry,pruneImportedPractice,importedUnitScope,createAutomaticImportAllocator,importedMembershipSize,assertImportScopeCanExpand} from './quick-import.js';
+import {ensureImportedLessons,learnedNotebook,makeLearnedImportLookup,makeLearnedTenseLookup,removeImportedEntry,pruneImportedPractice,importedUnitScope,createAutomaticImportAllocator,importedMembershipSize,assertImportScopeCanExpand,appendImportedLessonOrder} from './quick-import.js';
 
 export function notebookChoices(word){
  const lemma=word?.conjugation||isConjugationVerb(word)?lemmaFor(word):null;
@@ -24,7 +24,8 @@ export function notebookSelectionStatus(data,entry,selection){
  const units=[...(s.infinitive?[{p,w}]:[]),...cards],count=Number(s.infinitive)+s.tenses.length;
  const books=new Set(units.map(e=>learnedBook(data,e))),known=books.has('known'),review=books.has('review');
  const removeLearned=known&&review?removeFromLearnedBooks.both:known?removeFromLearnedBooks.known:review?removeFromLearnedBooks.review:null;
- return {selected:count,imported:count>0&&contains(importedUnitScope(data,p,w),s),favorite:units.length>0&&s.tenses.every(t=>tenseCards(data,entry,t).length>0)&&units.every(e=>!!data.favorites[wordKey(e.p,e.w)]),removeLearned};
+ const allKnown=units.length>0&&s.tenses.every(t=>tenseCards(data,entry,t).length>0)&&units.every(e=>learnedBook(data,e)==='known');
+ return {selected:count,allKnown,imported:count>0&&contains(importedUnitScope(data,p,w),s),favorite:units.length>0&&s.tenses.every(t=>tenseCards(data,entry,t).length>0)&&units.every(e=>!!data.favorites[wordKey(e.p,e.w)]),removeLearned};
 }
 function retireImportedTenses(data,entry,tenses){
  if(!tenses.length)return;
@@ -60,8 +61,10 @@ export function applyNotebookSelection(data,entry,selection,action,at=Date.now()
   const allocator=!data.importedWords[key]?createAutomaticImportAllocator(data):null;
   const member=data.importedWords[key]||={at,date:day(new Date(at))};
   member.units={infinitive:prior.infinitive||accepted.infinitive,tenses:[...new Set([...prior.tenses,...accepted.tenses])]};
-  if(allocator)member.lessonId=allocator.take(importedMembershipSize(w,member));
-  if(!data.importedWordOrder[key])data.importedWordOrder[key]=++data.importedWordSerial;
+  if(allocator){
+   member.lessonId=allocator.take(importedMembershipSize(w,member));
+   appendImportedLessonOrder(data,key,member,member.lessonId);
+  }
   ensureImportedLessons(data);return {skipped};
  }
  if(action==='remove-imported'){

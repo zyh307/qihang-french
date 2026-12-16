@@ -1,4 +1,4 @@
-"""Extract the -ir verbs already present in the app from Verbiste 0.1.49."""
+"""Extract attested -ir or -re paradigms for verbs in the app from Verbiste 0.1.49."""
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -22,7 +22,12 @@ REFLEXIVE = ('me', 'te', 'se', 'nous', 'vous', 'se')
 WITH_ETRE = {'advenir', 'intervenir', 'parvenir', 'provenir', 'repartir', 'ressortir', 'survenir'}
 REFLEXIVE_ONLY = {'abstenir', 'enfuir', 'entresouvenir', 'évanouir', 'repentir', 'souvenir'}
 TEMPLATE_OVERRIDES = {'raidir': 'fin:ir', 'faillir': 'fin:ir'}
+RE_MODE = '--re' in sys.argv[2:]
 VERB = re.compile(r"(?:se |s')?([^\W\d_]+[iï]r)$", re.UNICODE)
+
+if RE_MODE:
+    VERB = re.compile(r"(?:se |s')?([^\W\d_]+(?:-[^\W\d_]+)*re)$", re.UNICODE)
+    WITH_ETRE.update({'descendre', 'redescendre', 'naître', 'renaître', 'reparaître'})
 
 def normalized(value):
     return unicodedata.normalize('NFC', value).replace('’', "'").strip().lower()
@@ -80,7 +85,8 @@ def paradigm(word, template_name, templates):
     auxiliary = ETRE if use_etre else AVOIR
     for index, verb in enumerate(auxiliary):
         plural = participles[1] if len(participles) > 1 else participles[0] + 's'
-        participle = plural if use_etre and index >= 3 else participles[0]
+        agree = use_etre and word not in {'se dire', 'se permettre'}
+        participle = plural if agree and index >= 3 else participles[0]
         past.append(verb + ' ' + participle)
         if reflexive:
             present[index] = with_reflexive(present[index], index) if present[index] != '—' else '—'
@@ -101,14 +107,19 @@ def main():
     for word in sorted(eligible() - original.keys()):
         bare = VERB.fullmatch(word)[1]
         model = TEMPLATE_OVERRIDES.get(bare) or verbs.get(bare)
+        if RE_MODE and bare == 'auto-détruire':
+            model = verbs.get('détruire')
         tenses = paradigm(word, model, templates) if model else None
         if tenses:
             result[word] = tenses
             models[model] += 1
         else:
             skipped.append(word)
-    assert result['finir']['现在时'] == dict(zip(PERSONS, ('finis','finis','finit','finissons','finissez','finissent')))
-    target = ROOT / 'src/conjugation/ir-catalog.json'
+    if RE_MODE:
+        assert result['descendre']['复合过去时']['nous'] == 'sommes descendus'
+    else:
+        assert result['finir']['现在时'] == dict(zip(PERSONS, ('finis','finis','finit','finissons','finissez','finissent')))
+    target = ROOT / ('src/conjugation/re-catalog.json' if RE_MODE else 'src/conjugation/ir-catalog.json')
     target.write_text(json.dumps(result, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(json.dumps({'lemmas':len(result), 'models':models, 'skipped':skipped}, ensure_ascii=False))
 

@@ -654,7 +654,7 @@ def make_app(data_dir, port=8127, provider_factory=Hosted, examples_dir=None, *,
         name = request.match_info['name']
         if name in ('desktop.js', 'desktop.css', 'opening-comic.png'):
             return web.FileResponse(ROOT / '.desktop' / name)
-        if name not in ('app.js', 'style.css', 'capture.js', 'practice-audio-gate.js'):
+        if name not in ('app.js', 'style.css', 'capture.js', 'practice-audio-gate.js', 'master-audio.js'):
             raise web.HTTPNotFound()
         return web.FileResponse(ROOT / 'web' / name)
 

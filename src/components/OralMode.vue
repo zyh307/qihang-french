@@ -19,10 +19,10 @@
    <span>口语模式在本机识别录音。设备性能较低时，可能出现卡顿或长时间等待回复。</span>
   </aside>
   <view v-if="!prepared" class="oral-local-setup"><OralSetup auto-enter @status="receiveStatus" @notice="emit('notice',$event)" @ready="enter" /></view>
-  <iframe v-if="prepared" ref="frame" class="oral-local-frame" :src="frameURL" title="DELF A1–B2 口语练习 / Expression orale" allow="microphone; autoplay" referrerpolicy="no-referrer" />
+  <iframe v-if="prepared" ref="frame" class="oral-local-frame" :src="frameURL" title="DELF A1–B2 口语练习 / Expression orale" allow="microphone; autoplay" referrerpolicy="no-referrer" @load="syncFrameSound" />
   </template>
-  <iframe v-else-if="workshopURL" :src="workshopURL" class="oral-workshop-frame" title="口语练习室 / Atelier oral"
-   allow="microphone; autoplay" referrerpolicy="no-referrer" />
+  <iframe v-else-if="workshopURL" ref="workshopFrame" :src="workshopURL" class="oral-workshop-frame" title="口语练习室 / Atelier oral"
+   allow="microphone; autoplay" referrerpolicy="no-referrer" @load="syncFrameSound" />
   <section v-else class="oral-workshop-state" aria-live="polite">
    <Bi v-if="!workshopError" zh="正在打开…" fr="Ouverture…" />
    <template v-else>
@@ -36,8 +36,10 @@
 </template>
 <script setup>
 import {rememberFadeBounds,retireFadePane} from '../platform/page-motion.js';
+import {masterSoundMessage,masterSoundRequest} from '../../oral-assistant/web/master-audio.js';
 import {computed,ref,onMounted,onUnmounted,watch} from 'vue';import Bi from './Bi.vue';import Icon from './Icon.vue';import OralSetup from './OralSetup.vue';import {oralCall} from '../oral/native-bridge.js';import {download} from '../platform/files.js';import {oralSessionArchive} from '../platform/records-backup.js';
-const emit=defineEmits(['notice','modes','settings','home','restore-file']),prepared=ref(localStorage.getItem('qihang-oral-prepared-v2')==='1'),oralHome=ref(true),frame=ref(null);let timer,alive=true;
+const props=defineProps({masterSound:{type:Boolean,default:true}});
+const emit=defineEmits(['notice','modes','settings','home','restore-file']),prepared=ref(localStorage.getItem('qihang-oral-prepared-v2')==='1'),oralHome=ref(true),frame=ref(null),workshopFrame=ref(null);let timer,alive=true;
 const frameURL=new URL('static/oral/index.html',window.location.href).href;
 const desktop=window.chrome?.webview;
 const sections=[
@@ -54,6 +56,14 @@ const workshopURL=computed(()=>{
  url.searchParams.set(section.value,'1');
  return url.href;
 });
+function soundFrames(){
+ return [[frame.value,frameURL],[workshopFrame.value,workshopURL.value]].filter(([element,url])=>element&&url)
+  .map(([element,url])=>({window:(element.$el||element).contentWindow,origin:new URL(url).origin}));
+}
+function syncFrameSound(){
+ for(const frame of soundFrames())frame.window?.postMessage({type:masterSoundMessage,enabled:props.masterSound},frame.origin);
+}
+watch(()=>props.masterSound,syncFrameSound,{flush:'post'});
 const oralPane=computed(()=>section.value+(section.value==='delf'?prepared.value?':ready':':setup':workshopURL.value?':ready':workshopError.value?':error':':loading'));
 const screenStage=ref(null);
 watch(oralPane,()=>{
@@ -84,7 +94,10 @@ function select(id){
 function enter(){prepared.value=true;localStorage.setItem('qihang-oral-prepared-v2','1');}
 function receiveStatus(value){if(value.recognizer?.ready===false||!value.model?.ready&&value.model?.state!=='checking')prepared.value=false;else if(!prepared.value&&localStorage.getItem('qihang-oral-prepared-v2')==='1'&&value.provider?.status==='connected'&&value.microphone)enter();}
 async function refresh(){try{const status=await oralCall('status');if(!alive)return;const native=window.QihangNative;if(typeof native?.microphonePermission==='function'&&native.microphonePermission()!=='granted'){prepared.value=false;return;}if(status.recognizer?.ready===false||!status.model.ready&&status.model.state!=='checking')prepared.value=false;else if(!prepared.value&&localStorage.getItem('qihang-oral-prepared-v2')==='1'&&status.model.ready)prepared.value=true;}catch{}}
-async function receive(event){if(event.origin!==location.origin||event.source!==(frame.value?.$el||frame.value)?.contentWindow)return;const data=event.data;
+async function receive(event){
+ const data=event.data;
+ if(data?.type===masterSoundRequest){if(soundFrames().some(frame=>event.source===frame.window&&event.origin===frame.origin))syncFrameSound();return;}
+ if(event.origin!==location.origin||event.source!==(frame.value?.$el||frame.value)?.contentWindow)return;
  if(data?.type==='qihang-oral-restore-file'&&data.file instanceof File)emit('restore-file',data.file);
  if(data?.type==='qihang-oral-view'){oralHome.value=data.home===true;emit('home',oralHome.value);}
  if(data?.type==='qihang-oral-error')emit('notice',data.message);

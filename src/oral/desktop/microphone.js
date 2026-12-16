@@ -1,4 +1,5 @@
 import {enterCapture} from '../../../oral-assistant/web/practice-audio-gate.js'
+import {masterSoundEnabled,onMasterSoundChange} from '../../../oral-assistant/web/master-audio.js'
 
 // Own the stream for a single press, including permission prompts and cancellation.
 export function openMicrophone({onSamples, withCue = false} = {}) {
@@ -69,6 +70,9 @@ export function openMicrophone({onSamples, withCue = false} = {}) {
 
     const tone = ctx.createOscillator()
     const gain = ctx.createGain()
+    const output = ctx.createGain()
+    output.gain.value = masterSoundEnabled() ? 1 : 0
+    const disconnectSound = onMasterSoundChange(enabled => { output.gain.value = enabled ? 1 : 0 })
     const start = ctx.currentTime + .025
     const end = start + .085
     tone.frequency.value = 980
@@ -76,7 +80,7 @@ export function openMicrophone({onSamples, withCue = false} = {}) {
     gain.gain.linearRampToValueAtTime(.14, start + .008)
     gain.gain.setValueAtTime(.14, end - .018)
     gain.gain.linearRampToValueAtTime(0, end)
-    tone.connect(gain).connect(ctx.destination)
+    tone.connect(gain).connect(output).connect(ctx.destination)
 
     const endedAt = await new Promise(resolve => {
       const timeout = setTimeout(() => endCue?.(null), 2000)
@@ -85,6 +89,8 @@ export function openMicrophone({onSamples, withCue = false} = {}) {
         tone.onended = null
         tone.disconnect()
         gain.disconnect()
+        output.disconnect()
+        disconnectSound()
         endCue = null
         resolve(time)
       }

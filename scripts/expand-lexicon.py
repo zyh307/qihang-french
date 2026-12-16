@@ -45,16 +45,17 @@ for line in bz2.open(WORK/'fra_sentences_detailed.tsv.bz2','rt',encoding='utf-8'
   row=extra.get(token)
   if row and not row['example']:row['example']={'fr':text,'zh':'','source':f'Tatoeba #{parts[0]} · {parts[3]} · CC BY 2.0','url':'https://tatoeba.org/en/sentences/show/'+parts[0]}
 # Reviewed common senses and original context sentences.
-curated={
- 'rester':{'pos':'v.','gender':None,'meanings':['留下；停留','保持某种状态；剩余'],'ipa':'/ʁɛs.te/','example':{'fr':'Je préfère rester à la maison ce soir.','zh':'今晚我更愿意待在家里。','authored':True,'source':'启航法语 · 例句'}},
- 'radical':{'pos':'adj.','gender':None,'meanings':['根本的；彻底的','激进的','n.m. 词根；词干'],'ipa':'/ʁa.di.kal/','example':{'fr':'Ce projet exige un changement radical.','zh':'这个项目需要一次彻底的改变。','authored':True,'source':'启航法语 · 例句'}}
-}
+curated=json.loads((ROOT/'src/lexicon/reviewed-supplement.json').read_text(encoding='utf-8'))
+existing_rows={(row['word'],row['pos']):row for row in original['entries']}
 for word,fields in curated.items():
+ present=existing_rows.get((word,fields['pos']))
+ if present is not None:
+  present.update(fields)
+  continue
  row=extra.setdefault(word,{'id':'lex'+hashlib.sha256(word.encode()).hexdigest()[:20],'word':word,'frequency':zipf_frequency(word,'fr'),'source':'Wiktionary · Lexique','sourceUrl':'https://fr.wiktionary.org/wiki/'+word})
  row.update(fields)
 accepted=[r for r in extra.values() if r.get('example') and (r['pos']!='n.' or r.get('gender'))]
 original['entries']+=accepted;original['entries'].sort(key=lambda r:(-r.get('frequency',0),r['word']))
 path.write_text(json.dumps(original,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 manifest=ROOT/'src/static/lexicon/manifest.json';m=json.loads(manifest.read_text(encoding='utf-8'));m['sha256']=hashlib.sha256(path.read_bytes()).hexdigest();m['supplement']={'lexiqueRepository':'https://github.com/chrplr/openlexicon','lexiqueCommit':'9009f488f664536940965453c127f43cf18b84a4','ecdictRepository':'https://github.com/skywind3000/ECDICT','ecdictCommit':'39cfb9672c0906b63569e0453c2e6abfb9ab182a','added':len(accepted),'lexiqueSHA256':hashlib.sha256((WORK/'Lexique383.zip').read_bytes()).hexdigest(),'ecdictSHA256':hashlib.sha256((WORK/'ecdict.csv').read_bytes()).hexdigest()};m['stats']['words']=len(original['entries']);m['stats']['ipa']=len(original['entries']);m['stats']['examples']=len(original['entries']);m['stats']['translatedExamples']=sum(bool(r['example'].get('zh')) for r in original['entries']);m['stats']['authoredExamples']=sum(bool(r['example'].get('authored')) for r in original['entries']);manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-(ROOT/'src/lexicon/reviewed-supplement.json').write_text(json.dumps(curated,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'added':len(accepted),'total':len(original['entries']),'requiredWords':{w:any(r['word']==w for r in original['entries']) for w in curated}},ensure_ascii=False),flush=True)

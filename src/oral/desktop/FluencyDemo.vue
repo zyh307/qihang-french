@@ -1,5 +1,6 @@
 <script setup>
 import {canPlayPracticeAudio, registerPlayer} from '../../../oral-assistant/web/practice-audio-gate.js'
+import {manageMediaSound} from '../../../oral-assistant/web/master-audio.js'
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import {openRecordingWindow} from './recording-window.js'
 import {recoverAdventure} from '../../game/practiceBridge.js'
@@ -126,7 +127,7 @@ async function listen() {
     const blob = await response.blob()
     if (disposed || !playing.value || !canPlayPracticeAudio()) return
     audioUrl = URL.createObjectURL(blob)
-    player = new Audio(audioUrl)
+    player = manageMediaSound(new Audio(audioUrl))
     player.playbackRate = .8
     player.onended = stopPlayer
     player.onerror = () => { error.value = '播放失败，可以直接看提示开口。'; stopPlayer() }

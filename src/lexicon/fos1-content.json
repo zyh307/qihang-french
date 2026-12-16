@@ -3800,7 +3800,10 @@
                 "source": "FOS 1 · L02 · 配套例句",
                 "audioKey": "d844ff5b779210d1f3fb481063feb59d452a4e5f6a097071a6103ee1b7f8e051",
                 "audioOrigin": "fos-synthetic",
-                "translationOrigin": "fos"
+                "translationOrigin": "fos",
+                "highlight": [
+                  "être équivalente à"
+                ]
               },
               "literal": true
             }
@@ -5566,8 +5569,7 @@
           "sourcePos": "adj.",
           "pos": "adj.",
           "meanings": [
-            "刻度的",
-            "女大学毕业生"
+            "刻度的"
           ],
           "primaryMeaning": "刻度的",
           "curriculumAuthority": {
@@ -5583,7 +5585,7 @@
             {
               "id": "w600121-base",
               "text": "gradué",
-              "gender": null,
+              "gender": "m",
               "tested": true,
               "audio": null,
               "audioKey": "81de95a18503c72aff81d6b539cf86790689b7ae3c34a3fc151798df55f11730",
@@ -5605,7 +5607,7 @@
             {
               "id": "w600121-v2",
               "text": "graduée",
-              "gender": null,
+              "gender": "f",
               "tested": false,
               "audio": null,
               "audioKey": "596dfa1474693f1f94294f92b9505d28e5817b698ae57308989f33261140ea17",
@@ -5634,8 +5636,7 @@
           "sourcePos": "n. f.",
           "pos": "n.",
           "meanings": [
-            "刻度",
-            "分度\n* 正体: 分度[电机工程]"
+            "刻度"
           ],
           "primaryMeaning": "刻度",
           "curriculumAuthority": {
@@ -6065,12 +6066,11 @@
           "sourcePos": "v.",
           "pos": "v.",
           "meanings": [
-            "表示/指出",
             "表示",
-            "指示",
-            "指出"
+            "指出",
+            "指示"
           ],
-          "primaryMeaning": "表示/指出",
+          "primaryMeaning": "表示",
           "curriculumAuthority": {
             "book": "fos1",
             "lesson": "L04",
@@ -6094,7 +6094,7 @@
               "example": {
                 "fr": "Δ indique la variation de température.",
                 "zh": "Δ表示温度变化。",
-                "meaning": "表示/指出",
+                "meaning": "表示",
                 "sourceKind": "textbook",
                 "source": "FOS 1 · L04",
                 "audioKey": "d0d86516811fccffd5bdaa0ff9fa8199647b9b6441146f500392009a3f39fcf7",
@@ -6528,9 +6528,9 @@
           "sourcePos": "loc.",
           "pos": "loc.",
           "meanings": [
-            "表示"
+            "X 表示……"
           ],
-          "primaryMeaning": "表示",
+          "primaryMeaning": "X 表示……",
           "curriculumAuthority": {
             "book": "fos1",
             "lesson": "L04",
@@ -6554,7 +6554,7 @@
               "example": {
                 "fr": "ΔT représente la variation de température.",
                 "zh": "ΔT表示温度变化。",
-                "meaning": "表示",
+                "meaning": "X 表示……",
                 "sourceKind": "textbook",
                 "source": "FOS 1 · L04",
                 "audioKey": "18ede2934735d1a3bf2aebd4bd4291f690256ad9be367c90219ca5d4de9fdae0",
@@ -6574,9 +6574,9 @@
           "sourcePos": "loc.",
           "pos": "loc.",
           "meanings": [
-            "用于"
+            "用 X 来……"
           ],
-          "primaryMeaning": "用于",
+          "primaryMeaning": "用 X 来……",
           "curriculumAuthority": {
             "book": "fos1",
             "lesson": "L04",
@@ -6600,7 +6600,7 @@
               "example": {
                 "fr": "On utilise λ pour mesurer la longueur d’onde.",
                 "zh": "我们用λ来测量波长。",
-                "meaning": "用于",
+                "meaning": "用 X 来……",
                 "sourceKind": "textbook",
                 "source": "FOS 1 · L04",
                 "audioKey": "b100c54be24af272401fc38640143432abca81f6d0ffe2f56b6ec1b7f61a42d0",
@@ -6620,9 +6620,9 @@
           "sourcePos": "loc.",
           "pos": "loc.",
           "meanings": [
-            "指代"
+            "这里的 X 指……"
           ],
-          "primaryMeaning": "指代",
+          "primaryMeaning": "这里的 X 指……",
           "curriculumAuthority": {
             "book": "fos1",
             "lesson": "L04",
@@ -6646,7 +6646,7 @@
               "example": {
                 "fr": "Ici, σ désigne la contrainte mécanique.",
                 "zh": "这里，σ指代机械应力。",
-                "meaning": "指代",
+                "meaning": "这里的 X 指……",
                 "sourceKind": "textbook",
                 "source": "FOS 1 · L04",
                 "audioKey": "db27f16cd2af183d3afbdd1cc7ac2c3cd4edc6676909130be838051470e12d5a",
@@ -6666,9 +6666,9 @@
           "sourcePos": "loc.",
           "pos": "loc.",
           "meanings": [
-            "这个值以……表示"
+            "这个数值用……表示"
           ],
-          "primaryMeaning": "这个值以……表示",
+          "primaryMeaning": "这个数值用……表示",
           "curriculumAuthority": {
             "book": "fos1",
             "lesson": "L04",
@@ -6692,12 +6692,15 @@
               "example": {
                 "fr": "La résistance est exprimée en ohms (Ω).",
                 "zh": "电阻以欧姆（Ω）表示。",
-                "meaning": "这个值以……表示",
+                "meaning": "这个数值用……表示",
                 "sourceKind": "textbook",
                 "source": "FOS 1 · L04",
                 "audioKey": "2420cf4bd6b46a901c13a4bed7bd79b37952153eb531f87926c0db965257078d",
                 "audioOrigin": "fos-synthetic",
-                "translationOrigin": "fos"
+                "translationOrigin": "fos",
+                "highlight": [
+                  "est exprimée en"
+                ]
               },
               "literal": true
             }
@@ -8374,7 +8377,11 @@
                 "source": "FOS 1 · L05 · 配套例句",
                 "audioKey": "11929c9916f715e3e66ad13f158dbf20e29636ce6d36fcacdc44e9b8c60c80c5",
                 "audioOrigin": "fos-synthetic",
-                "translationOrigin": "fos"
+                "translationOrigin": "fos",
+                "highlight": [
+                  "d₁ est perpendiculaire à",
+                  "d₂"
+                ]
               },
               "literal": true
             }
@@ -8420,7 +8427,11 @@
                 "source": "FOS 1 · L05 · 配套例句",
                 "audioKey": "d713e138509fe6f395fa867c7218bab01f685b81f1748e1181ccb955ee7ebe02",
                 "audioOrigin": "fos-synthetic",
-                "translationOrigin": "fos"
+                "translationOrigin": "fos",
+                "highlight": [
+                  "d₁ est parallèle à",
+                  "d₂"
+                ]
               },
               "literal": true
             }
@@ -10415,7 +10426,10 @@
                 "source": "FOS 1 · L06 · 配套例句",
                 "audioKey": "2ceb0eba02cd156c5a2604a54fea6c2fb81054de90801be07e3aaa4c70f96b1f",
                 "audioOrigin": "fos-synthetic",
-                "translationOrigin": "fos"
+                "translationOrigin": "fos",
+                "highlight": [
+                  "est égale à"
+                ]
               },
               "literal": true
             }

@@ -83,7 +83,7 @@ const oralWorkspaceFiles=[
  'scripts/prepare_model.py','scripts/prepare_fluency_demo.py','scripts/prepare_slot_demo.py','scripts/preview_daily_practice.py',
  'scripts/validate_daily_practice.py',
  '.desktop/desktop.html','.desktop/desktop.js','.desktop/desktop.css','.desktop/opening-comic.png',
- ...['index.html','app.js','capture.js','style.css','practice-audio-gate.js','bank.json'].map(name=>'web/'+name),
+ ...['index.html','app.js','capture.js','style.css','practice-audio-gate.js','master-audio.js','bank.json'].map(name=>'web/'+name),
 ];
 const workshop='桌面口语练习室';
 async function stageWorkshop(relative, source) {

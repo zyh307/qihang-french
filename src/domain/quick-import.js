@@ -1,20 +1,46 @@
-import {notebookSearch} from './notebook-search.js';
-import {searchLemmas} from '../conjugation/search.js';
+import {notebookSearch,oneLetterApart} from './notebook-search.js';
+import {searchLemmas,inflectionReferences} from '../conjugation/search.js';
 import {vocabularyIdentity,logicalVocabularyKey,preferVocabularyEntry,uniqueVocabularyEntries,textbookPackage} from './vocabulary-identity.js';
-import {primaryMeaning,primaryMeaningOptions} from './meanings.js';
+import {MAX_PRIMARY_MEANINGS,primaryMeaningOptions,selectedMeanings} from './meanings.js';
 import {runCooperatively} from '../platform/ui-work.js';
 import {clone,day,wordKey,packageKey,getProgress,normalize,advance,reviewPackage,lessonStats,resetLessonProgress,wordContext,appendLearningWords,testedForms,lessonWithAdditions} from './learning.js';
-import {displayForm,preferredNounAudio,splitNounArticle} from './word-display.js';
+import {displayForm,preferredNounAudio,splitNounArticle,isBasicPhraseWord} from './word-display.js';
 import {applyFormRelations} from './form-relations.js';
-import {isSupportedLemma,sourceVerbEntries,recording,normalizePlan,isConjugationVerb,conjugations,lemmaFor} from '../conjugation/catalog.js';
+import {isSupportedLemma,sourceVerbEntries,recording,normalizePlan,isConjugationVerb,conjugations,lemmaFor,TENSES} from '../conjugation/catalog.js';
 import {sourceOrderedLibrary,lessonSourceLabel} from './word-source.js';
-import {applyDictionaryReadings,applyReviewedReading,grammaticalKind,reviewedReading,readingSpellings} from './word-readings.js';
-export const needsConjugationChoice=entry=>/^(v\.|v$|verb)/i.test(entry?.pos||'')&&isSupportedLemma(String(entry.word).normalize('NFC').trim().toLocaleLowerCase('fr'));
+import {applyDictionaryReadings,applyReviewedReading,applyStoredNumberReading,numberReadingRow,grammaticalKind,reviewedReading,readingSpellings,distinctReadings} from './word-readings.js';
+export function importTenses(entry){
+ if(!/^(v\.|v$|verb)/i.test(entry?.pos||'')||!isSupportedLemma(entry.word))return [];
+ return TENSES.filter(tense=>Object.values(conjugations(entry.word,tense.id)).some(form=>form&&form!=='—')).map(tense=>tense.id);
+}
+export const needsConjugationChoice=entry=>importTenses(entry).length>0;
+const sourceRows=new WeakMap();
 function withSourceVerbs(entries){
+ const input=entries;
+ if(sourceRows.has(input))return sourceRows.get(input);
  entries=applyDictionaryReadings(entries);
  const source=new Map(sourceVerbEntries().map(e=>[e.word,e])),names=new Set();
- const rows=entries.map(entry=>{const name=exact(entry.word).toLocaleLowerCase('fr');names.add(name);const verb=source.get(name);return verb&&!/^(v\.|v$|verb)/i.test(entry.pos)?{...entry,pos:'v.',meanings:verb.meanings}:entry;});
- return [...rows,...[...source.values()].filter(e=>!names.has(e.word))];
+ const inflections=new Map(),rows=[];
+ for(const entry of entries){
+  const name=exact(entry.word).toLocaleLowerCase('fr');
+  const lemmas=inflectionReferences(entry).filter(lemma=>lemma!==name);
+  if(lemmas.length){
+   for(const lemma of lemmas){
+    if(!inflections.has(lemma))inflections.set(lemma,new Set());
+    inflections.get(lemma).add(name);
+   }
+   continue;
+  }
+  names.add(name);
+  const verb=source.get(name);
+  rows.push(verb&&!/^(v\.|v$|verb)/i.test(entry.pos)?{...entry,pos:'v.',meanings:verb.meanings}:entry);
+ }
+ const prepared=[...rows,...[...source.values()].filter(e=>!names.has(e.word))].map(entry=>{
+  const aliases=inflections.get(exact(entry.word).toLocaleLowerCase('fr'));
+  return aliases&&grammaticalKind(entry.pos)==='v'?{...entry,aliases:[...new Set([...(entry.aliases||[]),...aliases])]}:entry;
+ });
+ sourceRows.set(input,prepared);
+ return prepared;
 }
 export const spokenKey=text=>'tts:'+encodeURIComponent(text);
 export const splitWords=text=>[...new Set(String(text).normalize('NFC').split(/[,，\n;；]+/).map(v=>v.trim().replace(/\s+/g,' ')).filter(Boolean))];
@@ -24,8 +50,9 @@ const bare=text=>{const value=exact(text),p=splitNounArticle(value);return p.ans
 function distance(a,b,limit=2){if(Math.abs(a.length-b.length)>limit)return limit+1;let older,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const curr=[i];for(let j=1;j<=b.length;j++){curr[j]=Math.min(curr[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])curr[j]=Math.min(curr[j],older[j-2]+1);}if(Math.min(...curr)>limit)return limit+1;older=prev;prev=curr;}return prev[b.length];}
 function* makeLookupSteps(entries,library=[]){
  entries=withSourceVerbs(entries);
- const dictionary=new Map();for(const entry of entries)for(const name of readingSpellings(entry)){if(!dictionary.has(name))dictionary.set(name,[]);dictionary.get(name).push(entry);}
+ let work=0;const dictionary=new Map();for(const entry of entries){if(++work%64===0)yield;for(const name of readingSpellings(entry)){if(!dictionary.has(name))dictionary.set(name,[]);dictionary.get(name).push(entry);}}
  const courseRows=sourceOrderedLibrary(library).flatMap(p=>p.words.flatMap(w=>{
+  if(w.conjugation||w.studyDisabled||inflectionReferences(w).length)return [];
   const reading=reviewedReading(w);
   return w.forms.map(f=>{
    const word=displayForm(w,f),name=exact(bare(word)).toLocaleLowerCase('fr');
@@ -34,7 +61,7 @@ function* makeLookupSteps(entries,library=[]){
   });
  }));
  const rows=[...courseRows,...entries];
- const byExact=new Map(),byNormal=new Map(),byAlias=new Map(),byAliasNormal=new Map();let work=0;
+ const byExact=new Map(),byNormal=new Map(),byAlias=new Map(),byAliasNormal=new Map();
  // Course words retain their written articles. Index both the display form
  // and its bare noun so an existing un condiment also matches condiment.
  for(const r of rows){for(const k of new Set([exact(r.word),exact(bare(r.word))])){const n=importNormal(k);if(!byExact.has(k))byExact.set(k,[]);byExact.get(k).push(r);if(!byNormal.has(n))byNormal.set(n,[]);byNormal.get(n).push(r);}if(++work%64===0)yield;}
@@ -49,18 +76,21 @@ function* makeLookupSteps(entries,library=[]){
   }
   return [...m.values()];
  };
- return (input,{allowTypos=true}={})=>{const key=exact(input),plain=bare(key);let found=byExact.get(key),kind='exact';if(!found){found=byExact.get(plain);kind='article';}const aliases=[...(byAlias.get(key)||[]),...(plain===key?[]:byAlias.get(plain)||[])];if(aliases.length){if(!found)kind='alias';found=[...(found||[]),...aliases];}if(!found){found=byNormal.get(importNormal(key))||byNormal.get(importNormal(plain))||byAliasNormal.get(importNormal(key));kind='fuzzy';}const inflected=[...searchLemmas(key)].flatMap(lemma=>(byExact.get(lemma)||[]).filter(row=>/^v(?:[.\s]|$)|^verb/iu.test(row.pos)));if(inflected.length){if(!found)kind='alias';found=[...(found||[]),...inflected];}if(!found&&allowTypos){const n=importNormal(plain),hits=[];let min=3;for(const [candidate,items] of byNormal){if(candidate[0]!==n[0]||Math.abs(candidate.length-n.length)>2)continue;const d=distance(n,candidate,2);if(d<min){min=d;hits.length=0;}if(d===min&&d<=2)hits.push(...items);}found=hits;kind='typo';}
-  const options=unique(found||[]).sort((a,b)=>(b.frequency||0)-(a.frequency||0)).slice(0,6);
-  const reviewedNames=options.map(reviewedReading).filter(Boolean).map(row=>row.word);
+ return (input,{allowTypos=true,omitBasic=false}={})=>{const key=exact(input),plain=bare(key);let found=byExact.get(key),kind='exact';if(!found){found=byExact.get(plain);kind='article';}const aliases=[...(byAlias.get(key)||[]),...(plain===key?[]:byAlias.get(plain)||[])];if(aliases.length){if(!found)kind='alias';found=[...(found||[]),...aliases];}if(!found){found=byNormal.get(importNormal(key))||byNormal.get(importNormal(plain))||byAliasNormal.get(importNormal(key));kind='fuzzy';}const inflected=[...searchLemmas(key)].flatMap(lemma=>(byExact.get(lemma)||[]).filter(row=>/^v(?:[.\s]|$)|^verb/iu.test(row.pos)));if(inflected.length){if(!found)kind='alias';found=[...(found||[]),...inflected];}if(!found&&allowTypos){const n=importNormal(plain),hits=[];let min=3;for(const [candidate,items] of byNormal){if(Math.abs(candidate.length-n.length)>2)continue;const d=oneLetterApart(n,candidate)?1:candidate[0]===n[0]&&min>1?distance(n,candidate,2):3;if(d<min){min=d;hits.length=0;}if(d===min&&d<=2)hits.push(...items);}found=hits;kind='typo';}
+  const candidates=found||[];
+  const options=unique(omitBasic?candidates.filter(row=>!isBasicPhraseWord(row.word)):candidates).sort((a,b)=>(b.frequency||0)-(a.frequency||0)).slice(0,6);
+  const reviewedNames=options.map(row=>reviewedReading(row)?.word||exact(bare(row.word)).toLocaleLowerCase('fr'));
   return {input,kind,options,requiresPartOfSpeech:new Set(options.map(row=>grammaticalKind(row.pos))).size>1,requiresSense:new Set(reviewedNames).size<reviewedNames.length,selected:options.length===1?options[0].id:'',missing:!options.length};
  };
 }
 export function makeLookup(entries,library=[]){const steps=makeLookupSteps(entries,library);let next;do{next=steps.next();}while(!next.done);return next.value;}
 export const makeLookupAsync=(entries,library=[],options)=>runCooperatively(makeLookupSteps(entries,library),options);
 export function resolveImportInput(lookup,input){
- const row=lookup(input);if(!row.missing)return [row];
  const parts=String(input).trim().split(/\s+/u).filter(Boolean);
- return parts.length>1?[...new Set(parts)].map(part=>({...lookup(part),phrase:input})): [row];
+ const phrase=parts.length>1,content=[...new Set(parts)].filter(part=>!isBasicPhraseWord(part));
+ const row=lookup(input,{omitBasic:phrase,allowTypos:!phrase||content.length>0});
+ if(!phrase||!row.missing)return [row];
+ return content.length?content.map(part=>({...lookup(part,{omitBasic:true}),phrase:input})):[row];
 }
 export const importBookTitle=book=>'导入本 · Mots importés';
 const importFields=()=>['importedWords','importedWordOrder','importedWordSerial','importedLessonCatalog'];
@@ -70,6 +100,11 @@ export function importedUnitScope(data,p,w,book='imported'){
  return record.units?{infinitive:record.units.infinitive===true,tenses:[...normalizePlan(record.units).tenses]}:{infinitive:!isConjugationVerb(w)||normalizePlan(w.conjugationPlan).infinitive,tenses:isConjugationVerb(w)?[...normalizePlan(w.conjugationPlan).tenses]:[]};
 }
 const memberLessons=(record,sequence)=>record?.lessonIds?.length?record.lessonIds:[record?.lessonId||importedLessonId(sequence)];
+export function appendImportedLessonOrder(data,key,record,lessonId){
+ const order=++data.importedWordSerial;
+ if(!data.importedWordOrder[key])data.importedWordOrder[key]=order;
+ else (record.lessonOrders||={})[lessonId]=order;
+}
 export const isCompletedImportedLesson=(data,id)=>!!data.lessonCompletions?.['imported:'+id];
 export function assertImportScopeCanExpand(data,key,before,requested){
  const member=data.importedWords?.[key];
@@ -86,6 +121,17 @@ export function createImportedLesson(data,book='imported'){
  if(empty)throw Error('请先为 '+empty[0]+' 添加单词 / Ajoutez des mots à '+empty[0]+'.');
  const number=Math.max(0,...[...counts.keys()].map(id=>Number(id.slice(1))))+1;if(!Number.isSafeInteger(number))throw Error('课次编号无效 / Numéro invalide.');
  const id='L'+String(number).padStart(2,'0');data[catalog]||={};data[catalog][id]={id,order:number};return id;
+}
+export const IMPORTED_LESSON_NOTE_LIMIT=160;
+export function setImportedLessonNote(data,id,note){
+ const catalog=data.importedLessonCatalog,lesson=catalog?.[id];
+ if(!lesson)throw Error('课次不存在 / Leçon introuvable.');
+ const text=note.trim();
+ if(text.length>IMPORTED_LESSON_NOTE_LIMIT)throw Error('备注最多 160 字 / 160 caractères maximum.');
+ const updated={...lesson};
+ if(text)updated.note=text;
+ else delete updated.note;
+ data.importedLessonCatalog={...catalog,[id]:updated};
 }
 // Keep legacy order-to-lesson mapping stable; new allocation is explicit.
 export const IMPORTED_LESSON_SIZE=30;
@@ -127,7 +173,7 @@ export function makeLearnedImportLookup(data){
   const part=pos(entry.pos||w?.pos),gender=entry.gender||w?.forms?.[0]?.gender;
   return (byName.get(name(word))||[]).find(item=>{
    const requested=reviewedReading(w||entry),existingReading=reviewedReading(item.w);
-   if(requested&&existingReading&&requested.id!==existingReading.id)return false;
+   if(distinctReadings(requested,existingReading))return false;
    if(part&&pos(item.w.pos)&&part!==pos(item.w.pos))return false;
    const genders=item.w.forms.filter(f=>f.tested).map(f=>f.gender).filter(Boolean);
    return part!=='n'||!gender||!genders.length||genders.includes(gender);
@@ -170,7 +216,7 @@ export function makeImportLocationLookup(data){
   const name=locationKey(bare(entry.word)),part=String(entry.pos||'').split(/[.\s]/u)[0],groups=new Map(),reading=reviewedReading(entry);
   for(const item of index.get(name)||[]){
    const {p,w}=item;if(part&&String(w.pos||'').split(/[.\s]/u)[0]!==part)continue;
-   const current=reviewedReading(w);if(reading&&current&&reading.id!==current.id)continue;
+   const current=reviewedReading(w);if(distinctReadings(reading,current))continue;
    const form=w.forms.find(f=>locationKey(bare(displayForm(w,f)))===name&&(!entry.gender||!f.gender||entry.gender===f.gender));if(!form)continue;
    const identity=vocabularyIdentity({...w,forms:[form]}),group=groups.get(identity)||{key:identity,preferred:item,locations:new Map(),tenses:new Set()};
    if(preferVocabularyEntry(item,group.preferred,data))group.preferred=item;
@@ -178,7 +224,12 @@ export function makeImportLocationLookup(data){
    for(const tense of item.tenses)group.tenses.add(tense);
    groups.set(identity,group);
   }
-  return [...groups.values()].map(group=>({key:group.key,word:group.preferred.w.forms.map(f=>displayForm(group.preferred.w,f)).join(' / '),pos:group.preferred.w.sourcePos||group.preferred.w.pos,locations:[...group.locations.values()],tenses:[...group.tenses]}));
+  return [...groups.values()].map(group=>{
+   const locations=[...group.locations.values()];
+   const textbook=locations.find(location=>/^(?:inspire[1-4]|fos1):/u.test(location.key));
+   return {key:group.key,word:group.preferred.w.forms.map(f=>displayForm(group.preferred.w,f)).join(' / '),pos:group.preferred.w.sourcePos||group.preferred.w.pos,
+    locations:locations.filter(location=>location===textbook||!/^(?:inspire[1-4]|fos1):/u.test(location.key)),tenses:[...group.tenses]};
+  });
  };
 }
 export function importedWordResults(data,result){
@@ -202,7 +253,7 @@ export function ensureImportedLessons(data){
  for(const book of ['imported']){const [members,orders,serialKey,catalog]=importFields(book);data[members]||={};data[orders]||={};data[catalog]||={};let serial=Math.max(0,Number(data[serialKey])||0,...Object.values(data[orders]).filter(Number.isSafeInteger));const order=new Map(Object.keys(data[members]).map((key,i)=>[key,i]));for(const entry of rawImportedEntries(data).sort((a,b)=>a.imported.at-b.imported.at||order.get(wordKey(a.p,a.w))-order.get(wordKey(b.p,b.w)))){const key=wordKey(entry.p,entry.w);if(!Number.isSafeInteger(data[orders][key])||data[orders][key]<1)data[orders][key]=++serial;for(const id of memberLessons(entry.imported,data[orders][key]))data[catalog][id]||={id,order:Number(id.slice(1))};}data[serialKey]=serial;}
  const lessons=importedLessons(data);data.lessonCompletions||={};
  if(data.importedRecitationIds?.length&&!data.importedRecitationLesson){const lesson=lessons.find(p=>p.words.some(w=>w.id===data.importedRecitationIds[0]));if(lesson)data.importedRecitationLesson=packageKey(lesson);}
- for(const p of lessons){const key=packageKey(p);if(lessonStats(data,p).total>0&&lessonStats(data,p).practice===0)data.lessonCompletions[key]||=day();else delete data.lessonCompletions[key];}
+ for(const p of lessons){const key=packageKey(p),stats=lessonStats(data,p);if(stats.total>0&&stats.practice===0)data.lessonCompletions[key]||=day();else delete data.lessonCompletions[key];}
  for(const s of Object.values(data.sessions||{}))if(s.importedPractice&&!s.importedLessonKey){const id=s.group?.[0],lesson=lessons.find(p=>p.words.some(w=>w.id===id||w.origin.wordId===id&&w.origin.lessonKey===s.lessonKey));if(lesson)s.importedLessonKey=packageKey(lesson);}
  const byLesson=new Map(lessons.map(p=>[packageKey(p),p]));
  for(const s of Object.values(data.sessions||{}))if(s.importedCourseLearning===true&&!s.importedRelearning){const course=byLesson.get(s.importedLessonKey);if(course)appendLearningWords(data,course,s);}
@@ -211,10 +262,18 @@ export function ensureImportedLessons(data){
 export function importedLessons(data,book='imported'){
  if(book==='special')return [];
  const [members,orders,,catalog]=importFields(book),groups=new Map();
- const make=id=>{if(!groups.has(id)){const number=Number(id.slice(1));groups.set(id,{reviewPool:true,importedLesson:true,book:{id:book,title:importBookTitle(book)},lesson:{id,title:'Lesson '+number,order:number,version:1},words:[]});}return groups.get(id);};
+ const make=id=>{if(!groups.has(id)){const number=Number(id.slice(1));groups.set(id,{reviewPool:true,importedLesson:true,book:{id:book,title:importBookTitle(book)},lesson:{id,title:'Lesson '+number,order:number,version:1,note:data[catalog]?.[id]?.note||''},words:[]});}return groups.get(id);};
  for(const id of Object.keys(data[catalog]||{}))make(id);
  for(const p of data.library){const byBase=new Map();for(const card of p.words)if(card.conjugation){const id=card.conjugation.baseWordId;if(!byBase.has(id))byBase.set(id,[]);byBase.get(id).push(card);}for(const w of p.words){const key=wordKey(p,w),record=data[members]?.[key],sequence=data[orders]?.[key];if(w.conjugation||!record||!Number.isSafeInteger(sequence)||sequence<1)continue;
-  for(const id of memberLessons(record,sequence)){const group=make(id),scoped=record.units?{...w,conjugationPlan:{...normalizePlan(w.conjugationPlan),infinitive:record.units.infinitive,tenses:[...record.units.tenses]},importedUnitTenses:[...record.units.tenses]}:w;group.words.push({...scoped,id:key,order:sequence,origin:{progressKey:key,lessonKey:packageKey(p),wordId:w.id,bookId:p.book.id}});for(const [i,card]of (byBase.get(w.id)||[]).entries()){const cardKey=wordKey(p,card);group.words.push({...card,id:cardKey,order:sequence+(i+1)/100,conjugation:{...card.conjugation,baseWordId:key},origin:{progressKey:cardKey,lessonKey:packageKey(p),wordId:card.id,bookId:p.book.id}});}}
+  for(const id of memberLessons(record,sequence)){
+   const group=make(id),scoped=record.units?{...w,conjugationPlan:{...normalizePlan(w.conjugationPlan),infinitive:record.units.infinitive,tenses:[...record.units.tenses]},importedUnitTenses:[...record.units.tenses]}:w;
+   const order=record.lessonOrders?.[id]||sequence;
+   group.words.push({...scoped,id:key,order,origin:{progressKey:key,lessonKey:packageKey(p),wordId:w.id,bookId:p.book.id}});
+   for(const [i,card] of (byBase.get(w.id)||[]).entries()){
+    const cardKey=wordKey(p,card);
+    group.words.push({...card,id:cardKey,order:order+(i+1)/100,conjugation:{...card.conjugation,baseWordId:key},origin:{progressKey:cardKey,lessonKey:packageKey(p),wordId:card.id,bookId:p.book.id}});
+   }
+  }
  }}
  return [...groups.values()].sort((a,b)=>a.lesson.order-b.lesson.order).map(p=>({...p,words:p.words.sort((a,b)=>a.order-b.order)}));
 }
@@ -229,7 +288,7 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
  if(addToImported&&isCompletedImportedLesson(data,destination.lessonId))throw Error('此课已背完 / Leçon terminée.');
  const learnedLookup=addToImported?makeLearnedImportLookup(data):null,tenseLookup=addToImported?makeLearnedTenseLookup(data):null,skippedReview=[],skippedKnown=[];
  const skip=(hit,unit)=>{(hit.notebook==='known'?skippedKnown:skippedReview).push({lesson:packageKey(hit.p),word:hit.w.id,unit});};
- const book='imported',[members,orders,serial,catalog]=importFields(book);if(addToImported&&destination.lessonId&&!data[catalog]?.[destination.lessonId]&&!importedLessons(data,book).some(p=>p.lesson.id===destination.lessonId))throw Error('请选择 Lesson / Choisissez une leçon.');let added=0,duplicates=0;const resolved=[],addedKeys=[];const date=day(new Date(at));let personal=data.library.find(p=>p.book.id==='personal');
+ const book='imported',[members,orders,,catalog]=importFields(book);if(addToImported&&destination.lessonId&&!data[catalog]?.[destination.lessonId]&&!importedLessons(data,book).some(p=>p.lesson.id===destination.lessonId))throw Error('请选择 Lesson / Choisissez une leçon.');let added=0,duplicates=0;const resolved=[],addedKeys=[];const date=day(new Date(at));let personal=data.library.find(p=>p.book.id==='personal');
  const allocator=addToImported&&!destination.lessonId?createAutomaticImportAllocator(data,book):null;
  const wordIndex=new Map(),newIds=[];for(const p of sourceOrderedLibrary(data.library))for(const w of p.words){if(w.conjugation)continue;for(const f of w.forms){const key=vocabularyIdentity({...w,forms:[f]}),entry={p,w};if(preferVocabularyEntry(entry,wordIndex.get(key),data,{reuseImported:true}))wordIndex.set(key,entry);}}
  const used=new Set([...(data.reservedWordIds||[]),...data.library.flatMap(p=>p.words.map(w=>w.id)),...Object.keys(data.progress).map(k=>k.split(':').at(-1))]);let counter=800000;
@@ -258,6 +317,7 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
    w={id,lexiconId:entry.id,lexiconWord:entry.word,provenance:{dictionary:entry.textbookSource||entry.fosSource|| (entry.conjugationSource?'法语变位器3.0':entry.sourceUrl||'https://zh.wiktionary.org/'),license:entry.textbookSource||entry.fosSource?'用户提供的课程资料':entry.conjugationSource?'MIT':'CC BY-SA 4.0',sentence:entry.example?.url||entry.sourceUrl||'',sentenceSource:entry.example?.source||'',authored:!!entry.example?.authored},order:p.words.length+1,pos,sourcePos:entry.pos||pos,meanings:entry.meanings,primaryMeaning:entry.primaryMeaning,forms:[form]};p.words.push(w);p.lesson.version++;newIds.push(id);wordIndex.set(vocabularyIdentity(entry),{p,w});
   }
   applyReviewedReading(w);
+  applyStoredNumberReading(w);
   applyFormRelations(w);
   preferredNounAudio(w);
   const previousMember=data[members]?.[wordKey(p,w)],previousSize=previousMember?importedMembershipSize(w,previousMember):0,previousScope=previousMember?importedUnitScope(data,p,w):{infinitive:false,tenses:[]};
@@ -276,8 +336,15 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
    if(previous){previous.units={infinitive:previousScope.infinitive||accepted.infinitive,tenses:[...new Set([...previousScope.tenses,...accepted.tenses])]};allocator?.adjust(memberLessons(previous,data[orders][key]),importedMembershipSize(w,previous)-previousSize);}
    if(previous&&(!target||memberLessons(previous,data[orders][key]).includes(target))){if(unitsAdded){added++;addedKeys.push(key);}else duplicates++;}
    else{
-    if(previous)previous.lessonIds=[...new Set([...memberLessons(previous,data[orders][key]),target])];
-    else{const member={at,date,units:accepted};member.lessonId=target||allocator.take(importedMembershipSize(w,member));data[members][key]=member;if(!data[orders][key])data[orders][key]=++data[serial];}
+    if(previous){
+     previous.lessonIds=[...new Set([...memberLessons(previous,data[orders][key]),target])];
+     appendImportedLessonOrder(data,key,previous,target);
+    }else{
+     const member={at,date,units:accepted};
+     member.lessonId=target||allocator.take(importedMembershipSize(w,member));
+     appendImportedLessonOrder(data,key,member,member.lessonId);
+     data[members][key]=member;
+    }
     added++;addedKeys.push(key);
    }
   }
@@ -287,26 +354,36 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
 export function addLessonWords(data, lessonKey, entries) {
  const lesson = data.library.find(p => packageKey(p) === lessonKey && textbookPackage(p));
  if (!lesson) throw Error('课次不存在 / Leçon introuvable.');
- const seen = new Set(lessonWithAdditions(data, lesson).words.filter(w=>!w.studyDisabled).map(w=>logicalVocabularyKey(lesson,w)));
- const input = entries.map(entry=>({...entry,conjugationPlan:{infinitive:true,tenses:[]}}));
- const {resolved} = addImportedEntries(data,input,Date.now(),false,{preserveExisting:true});
- const refs = data.lessonAdditions?.[lessonKey] || [];
- const rows = new Map();
- for (const ref of resolved) {
-  const source = data.library.find(p=>packageKey(p)===ref.lesson);
-  const word = source?.words.find(w=>w.id===ref.word&&!w.conjugation&&!w.studyDisabled);
-  if (!word) continue;
-  const identity = logicalVocabularyKey(source,word);
-  if (rows.has(identity)) continue;
-  const added = !seen.has(identity);
-  if (added) {
-   refs.push(ref);
-   seen.add(identity);
-  }
-  rows.set(identity,{key:wordKey(source,word),word:word.forms.map(f=>displayForm(word,f)).join(' / '),
-    lesson:lessonSourceLabel(lesson),added});
+ const identityOf=({p,w})=>logicalVocabularyKey(p,w);
+ const sourceWords=new Map(data.library.flatMap(p=>p.words.map(w=>[wordKey(p,w),{p,w}])));
+ const original=new Set(lesson.words.filter(w=>!w.conjugation&&!w.studyDisabled).map(w=>logicalVocabularyKey(lesson,w)));
+ const refs=data.lessonAdditions?.[lessonKey]||[];
+ const additions=new Map();
+ for(const ref of refs){
+  const source=sourceWords.get(ref.lesson+':'+ref.word);
+  if(source)additions.set(identityOf(source),ref);
  }
- if (refs.length) (data.lessonAdditions ||= {})[lessonKey] = refs;
+ const originalOnly={infinitive:true,tenses:[]};
+ const input=entries.map(entry=>({...entry,conjugationPlan:originalOnly}));
+ const {resolved}=addImportedEntries(data,input,Date.now(),false,{preserveExisting:true});
+ for(const p of data.library)for(const w of p.words)sourceWords.set(wordKey(p,w),{p,w});
+ const rows=new Map();
+ for(const [index,ref] of resolved.entries()){
+  const source=sourceWords.get(ref.lesson+':'+ref.word);
+  if(!source||source.w.conjugation||source.w.studyDisabled)continue;
+  const identity=identityOf(source),existing=additions.get(identity);
+  const requested=isConjugationVerb(source.w)?normalizePlan(entries[index]?.conjugationPlan||originalOnly):originalOnly;
+  const before=existing?normalizePlan(existing.units||originalOnly):{infinitive:false,tenses:[]};
+  const added=!original.has(identity)&&(requested.infinitive&&!before.infinitive||requested.tenses.some(tense=>!before.tenses.includes(tense)));
+  if(added){
+   const units={infinitive:before.infinitive||requested.infinitive,tenses:[...new Set([...before.tenses,...requested.tenses])]};
+   if(existing)existing.units=units;
+   else{ref.units=units;refs.push(ref);additions.set(identity,ref);}
+  }
+  rows.set(identity,{key:wordKey(source.p,source.w),word:source.w.forms.map(form=>displayForm(source.w,form)).join(' / '),
+   lesson:lessonSourceLabel(lesson),added:added||!!rows.get(identity)?.added});
+ }
+ if(refs.length)(data.lessonAdditions||={})[lessonKey]=refs;
  const updated = lessonWithAdditions(data,lesson);
  for (const session of Object.values(data.sessions).filter(s=>s.lessonKey===lessonKey&&s.mode==='learn')) {
   appendLearningWords(data,updated,session);
@@ -321,6 +398,10 @@ export function removeLessonWord(data, lessonKey, id) {
  if (!word) return false;
  const origin = word.origin;
  const refs = data.lessonAdditions[lessonKey].filter(ref=>ref.lesson!==origin.lessonKey||ref.word!==origin.wordId);
+ const cards=new Set((data.conjugationDecks?.[origin.lessonKey]||[]).filter(card=>card.conjugation.baseWordId===origin.wordId).map(card=>card.id));
+ for(const [key,session] of Object.entries(data.conjugationSessions||{})){
+  if(key.startsWith(lessonKey+':')&&!session.done&&Object.values(session.refs||{}).flat().some(ref=>ref.lesson===origin.lessonKey&&cards.has(ref.wordId)))session.retired=true;
+ }
  if (refs.length) data.lessonAdditions[lessonKey]=refs;
  else delete data.lessonAdditions[lessonKey];
  return true;
@@ -369,15 +450,41 @@ export function practiceOptionEntry(data,p,option,rows){
  return entries.reduce((best,entry)=>preferVocabularyEntry(entry,best,data)?entry:best,null);
 }
 
-export function dictionaryEntry(row){const gender=row.gender||null,pos=row.pos==='n.'&&!gender?'loc.':row.pos;let text=row.textbookText||(pos==='n.'&&row.plural?'des '+row.word:row.word);const spoken=displayForm({pos,primaryMeaning:row.primaryMeaning,meanings:row.meanings},{text,gender,literal:!!row.literal});const word={id:row.id,lexiconId:row.id,lexiconWord:row.word,...(row.vocabularySource?{vocabularyMerge:{revision:1,key:vocabularyIdentity(row),source:row.vocabularySource}}:{}),order:1,pos,sourcePos:row.pos,meanings:row.meanings,primaryMeaning:row.primaryMeaning,forms:[{id:row.id+'-base',text,gender,tested:true,literal:!!row.literal||pos!=='n.'&&!!splitNounArticle(text).prefix,ipa:row.ipa,source:row.textbookSource||row.fosSource||'',audio:null,audioKey:row.conjugationSource?recording(row.word).audioKey:row.audioKey||spokenKey(spoken),...(row.conjugationSource?{conjugationAudio:true}:{}),example:row.example?{...row.example,...(!row.example.noAudio?{audioKey:row.example.audioKey||spokenKey(row.example.fr)}:{})}:undefined}]};applyReviewedReading(word);applyFormRelations(word);preferredNounAudio(word);return word;}
+export function dictionaryEntry(row){row=numberReadingRow(row);const gender=row.gender||null,pos=row.pos==='n.'&&!gender?'loc.':row.pos;let text=row.textbookText||(pos==='n.'&&row.plural?'des '+row.word:row.word);const spoken=displayForm({pos,primaryMeaning:row.primaryMeaning,meanings:row.meanings},{text,gender,literal:!!row.literal});const word={id:row.id,lexiconId:row.id,lexiconWord:row.word,...(row.vocabularySource?{vocabularyMerge:{revision:1,key:vocabularyIdentity(row),source:row.vocabularySource}}:{}),order:1,pos,sourcePos:row.pos,meanings:row.meanings,primaryMeaning:row.primaryMeaning,forms:[{id:row.id+'-base',text,gender,tested:true,literal:!!row.literal||pos!=='n.'&&!!splitNounArticle(text).prefix,ipa:row.ipa,source:row.textbookSource||row.fosSource||'',audio:null,audioKey:row.conjugationSource?recording(row.word).audioKey:row.audioKey||spokenKey(spoken),...(row.conjugationSource?{conjugationAudio:true}:{}),example:row.example?{...row.example,...(!row.example.noAudio?{audioKey:row.example.audioKey||spokenKey(row.example.fr)}:{})}:undefined}]};applyReviewedReading(word);applyStoredNumberReading(word);applyFormRelations(word);preferredNounAudio(word);return word;}
 const preparedRows=new WeakMap(),rowWords=new WeakMap(),rowIdentities=new WeakMap(),librarySources=new WeakMap();
 export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity}={}){
  let work=0;let prepared=preparedRows.get(rows);if(!prepared){prepared=withSourceVerbs(rows);preparedRows.set(rows,prepared);}
- let source=librarySources.get(data.library);if(!source){const existing=new Map(),all=[];for(const p of sourceOrderedLibrary(data.library))for(const w of p.words){if(++work%64===0)yield;if(w.conjugation)continue;const e={p,w};all.push(e);for(const f of w.forms){const name=vocabularyIdentity({...w,forms:[f]});const old=existing.get(name),keys=new Set(w.forms.map(f=>vocabularyIdentity({...w,forms:[f]}))),oldKeys=old&&new Set(old.w.forms.map(f=>vocabularyIdentity({...old.w,forms:[f]})));const superset=oldKeys&&keys.size>oldKeys.size&&[...oldKeys].every(key=>keys.has(key)),subset=oldKeys&&oldKeys.size>keys.size&&[...keys].every(key=>oldKeys.has(key));if(superset||!subset&&preferVocabularyEntry(e,old,data))existing.set(name,e);}}source={existing,all:uniqueVocabularyEntries(all,data)};librarySources.set(data.library,source);}
+ let source=librarySources.get(data.library);
+ if(!source){
+  const existing=new Map(),all=[],options={preferCompleteForms:true};
+  for(const p of sourceOrderedLibrary(data.library))for(const w of p.words){
+   if(++work%64===0)yield;
+   if(w.conjugation||inflectionReferences(w).length)continue;
+   const entry={p,w},keys=new Set(w.forms.map(form=>vocabularyIdentity({...w,forms:[form]})));
+   all.push(entry);
+   for(const key of keys){
+    const prior=existing.get(key);
+    const priorKeys=prior&&new Set(prior.w.forms.map(form=>vocabularyIdentity({...prior.w,forms:[form]})));
+    const superset=priorKeys&&keys.size>priorKeys.size&&[...priorKeys].every(form=>keys.has(form));
+    const subset=priorKeys&&priorKeys.size>keys.size&&[...keys].every(form=>priorKeys.has(form));
+    if(superset||!subset&&preferVocabularyEntry(entry,prior,data,options))existing.set(key,entry);
+   }
+  }
+  source={existing,all:uniqueVocabularyEntries(all,data,options),formKeys:new WeakMap()};
+  librarySources.set(data.library,source);
+ }
+ const identityOf=w=>{
+  if(!rowIdentities.has(w))rowIdentities.set(w,vocabularyIdentity(w));
+  return rowIdentities.get(w);
+ };
+ const formKeys=w=>{
+  if(!source.formKeys.has(w))source.formKeys.set(w,w.forms.map(f=>vocabularyIdentity({...w,forms:[f]})));
+  return source.formKeys.get(w);
+ };
  const p=dictionaryNotebookPackage,seen=new Set(),seenWords=new Set(),result=[];
- const score=notebookSearch(query),ranked=[[],[],[],[],[]];
+ const score=notebookSearch(query),ranked=[];
  const collect=(tier,entry)=>{
-  const bucket=score?ranked[tier]:result;
+  const bucket=score?(ranked[tier]??=[]):result;
   if(bucket.length<limit)bucket.push(entry());
   return !score&&result.length>=limit;
  };
@@ -386,10 +493,10 @@ export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity
   if(identity&&seenWords.has(identity))continue;
   const e=source.existing.get(identity);
   if(e){const key=wordKey(e.p,e.w);if(seen.has(key)){if(identity)seenWords.add(identity);continue;}seen.add(key);}
-  const tier=score?.(e?.w||row)??0;
+  const tier=score?Math.min(e?score(e.w):Infinity,score(row)):0;
   if(tier===Infinity)continue;
   if(identity)seenWords.add(identity);
-  if(e){const key=vocabularyIdentity(e.w);if(key)seenWords.add(key);for(const f of e.w.forms)seenWords.add(vocabularyIdentity({...e.w,forms:[f]}));}
+  if(e){const key=identityOf(e.w);if(key)seenWords.add(key);for(const form of formKeys(e.w))seenWords.add(form);}
   if(collect(tier,()=>{
    if(e)return e;
    let w=rowWords.get(row);if(!w){w=dictionaryEntry(row);rowWords.set(row,w);}
@@ -398,7 +505,7 @@ export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity
  }
  for(const e of source.all){
   if(++work%64===0)yield;
-  const identity=vocabularyIdentity(e.w),key=wordKey(e.p,e.w);
+  const identity=identityOf(e.w),key=wordKey(e.p,e.w);
   if(seen.has(key)||identity&&seenWords.has(identity))continue;
   seen.add(key);
   const tier=score?.(e.w)??0;
@@ -429,9 +536,10 @@ export function setWordPrimaryMeaning(data,entry,meaning){
  const resolved=resolveDictionaryEntry(data,entry.dictionaryRow||!entry.p.dictionary?entry:{...entry,dictionaryRow:{...entry.w,id:entry.w.lexiconId,word:entry.w.lexiconWord,gender:entry.w.forms[0]?.gender,example:entry.w.forms.find(form=>form.example)?.example}}),source=wordContext(data,resolved.p,resolved.w);
  const p=data.library.find(lesson=>packageKey(lesson)===packageKey(source.p)),w=p?.words.find(word=>word.id===source.w.id);
  if(!w)throw Error('找不到词条 / Mot introuvable.');
- if(!primaryMeaningOptions(w).includes(meaning)&&!primaryMeaningOptions(entry.w).includes(meaning))throw Error('请选择已有释义 / Choisissez un sens existant.');
- if(!w.primaryMeaningChosen)w.primaryMeaningBeforeChoice=primaryMeaning(w);
- w.primaryMeaning=meaning;w.primaryMeaningChosen=true;
+ const picked=Array.isArray(meaning)?meaning:[meaning],options=new Set([...primaryMeaningOptions(w),...primaryMeaningOptions(entry.w)]);
+ if(!picked.length||picked.length>MAX_PRIMARY_MEANINGS||new Set(picked).size!==picked.length||picked.some(item=>!options.has(item)))throw Error('请选择已有释义 / Choisissez un sens existant.');
+ if(!w.primaryMeaningChosen)w.primaryMeaningBeforeChoice=selectedMeanings(w)[0];
+ w.primaryMeanings=[...picked];w.primaryMeaning=picked[0];w.primaryMeaningChosen=true;
  preferredNounAudio(w);
  return {...entry,p,w};
 }

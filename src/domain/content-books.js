@@ -1,28 +1,28 @@
 export const ADDITIONAL_BUNDLED_BOOKS = [
   {
     "id": "inspire2",
-    "contentId": "428ff1bb1d26618f319d6de892dceba9278e547a54fc0c0ca804a76fa0bb3c66",
+    "contentId": "8e488c3c7452fab311b8a2ba521687f2d5e0128d3c178b934f1d66fd4761beef",
     "file": "inspire2.zip",
     "lessons": 24,
     "words": 759
   },
   {
     "id": "inspire3",
-    "contentId": "c32d390f5012f9889426c448d40866706130aea38124c54d5190147ca487151a",
+    "contentId": "61191eade7ae65258b6f21cdb77110c380154263b1979111d4a0fa89e65c5297",
     "file": "inspire3.zip",
     "lessons": 27,
     "words": 718
   },
   {
     "id": "inspire4",
-    "contentId": "3c1301d0de4d672e438d395575a495410cc97084f7ca312e2b94ff732e7ff234",
+    "contentId": "3248aadc68a543c96614d931d8bc7b5aab68f4940480b9747cfaee6b13d15344",
     "file": "inspire4.zip",
     "lessons": 27,
     "words": 737
   },
   {
     "id": "fos1",
-    "contentId": "b4d0f1c5f6fe85b1f091b80f2539bfe553ed813ceb8e229b6ced2be8ca4f4b37",
+    "contentId": "8e0a0be5a0c8a22e07a129515b5d8ea8ec80efb5a3e2528440b993bf3deeb484",
     "file": "fos1.zip",
     "lessons": 6,
     "words": 236,

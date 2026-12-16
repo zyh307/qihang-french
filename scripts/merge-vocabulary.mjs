@@ -23,6 +23,6 @@ const byId=new Map(dictionary.entries.map(row=>[row.id,row])),distractors=await 
 for(const row of distractors){const source=byId.get(row.id);if(source)for(const field of ['meanings','primaryMeaning','pos','gender'])row[field]=source[field];}
 await fs.writeFile(new URL('src/static/lexicon/distractors.json',root),JSON.stringify(distractors));
 const manifest=await read('src/static/lexicon/manifest.json');manifest.sha256=createHash('sha256').update(bytes).digest('hex');
-manifest.textbookVocabulary={method:'Exact French spelling, grammatical kind and gender; textbook content and recorded voices take precedence; original identifiers retained',...stats};
+manifest.textbookVocabulary={method:'Exact spelling, grammatical kind and gender, with reviewed equivalences and homograph readings; textbook content and recordings take precedence; original identifiers retained',...stats};
 await fs.writeFile(new URL('src/static/lexicon/manifest.json',root),JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify({dictionaryRows:dictionary.entries.length,...stats,duplicateGroups:[...vocabularyGroups(library).values()].filter(rows=>rows.length>1).length}));

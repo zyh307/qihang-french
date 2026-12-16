@@ -29,6 +29,7 @@ import Bi from './Bi.vue'; import Icon from './Icon.vue';
 import { day } from '../domain/learning.js';
 import { monthCells, monthSummary, shiftMonth } from '../domain/calendar.js';
 import { displayForm } from '../domain/word-display.js';
+import { MAX_PRIMARY_MEANINGS, primaryMeaningOptions } from '../domain/meanings.js';
 import { lemmaFor } from '../conjugation/catalog.js';
 const props=defineProps({activity:Object,library:Array}); defineEmits(['word']);
 const today=ref(day()),month=ref(today.value.slice(0,7)),selected=ref(today.value);
@@ -43,7 +44,8 @@ const words=computed(()=>record.value.words.map(id=>{
   const p=props.library.find(item=>item.book.id===book&&(!full||item.lesson.id===part)&&item.words.some(word=>word.id===wid)),base=p?.words.find(word=>word.id===wid);
   const lemma=tense&&base?lemmaFor(base):null;
   const w=lemma?{...base,conjugationUnit:true,conjugation:{lemma,tense,baseWordId:base.id}}:base;
-  return{id,package:p,word:w,text:lemma?`${lemma} · ${tense}`:w?w.forms.map(f=>displayForm(w,f)).join(' / '):wid,meaning:w?.meanings.join('；')||'词条已归档 · Entrée archivée',label:p?`${p.book.title} · ${p.lesson.id}`:book};
+  const meaning=base?primaryMeaningOptions(base).slice(0,MAX_PRIMARY_MEANINGS).join('；'):'';
+  return{id,package:p,word:w,text:lemma?`${lemma} · ${tense}`:w?w.forms.map(f=>displayForm(w,f)).join(' / '):wid,meaning:meaning||'词条已归档 · Entrée archivée',label:p?`${p.book.title} · ${p.lesson.id}`:book};
 }));
 function selectDate(date){selected.value=date;month.value=date.slice(0,7);}
 function changeMonth(offset){month.value=shiftMonth(month.value,offset);selected.value=month.value===today.value.slice(0,7)?today.value:`${month.value}-01`;}

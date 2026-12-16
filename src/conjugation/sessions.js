@@ -1,8 +1,8 @@
 import {conjugationSpeech} from './speech-text.js';
-import {studyPaused,studyPressureKey,conjugationReviewPaused,isNormalConjugationReview,recordConjugationReviewFailure} from '../domain/study-pressure.js';
-import {MatchSession,smallGroups,wordKey as entryKey} from './match-engine.js';
+import {studyPaused,studyPressureKey,isNormalConjugationReview,recordConjugationReviewFailure} from '../domain/study-pressure.js';
+import {COMPOUND_PAST,MatchSession,smallGroups,wordKey as entryKey} from './match-engine.js';
 import {primaryMeaning} from '../domain/meanings.js';
-import {conjugations,conjugationPracticeWords,conjugationPackages,ensureConjugationCards,normalizePlan,lemmaFor,isIrregularLemma,sourceVerbEntries} from './catalog.js';
+import {conjugations,conjugationPracticeWords,conjugationPackages,ensureConjugationCards,normalizePlan,lemmaFor,hasFocusedPractice,sourceVerbEntries} from './catalog.js';
 import {day,packageKey,wordKey,getProgress,dueForms,checkAnswer,completeConjugationWord,recordConjugationAttempt,wordContext,errorPracticeEligible} from '../domain/learning.js';
 const keyFor=(v,t,p)=>`${v}|${t}|${p}`;
 export const CONJUGATION_GROUP_SIZE=3;
@@ -29,20 +29,19 @@ function mergeDailyReview(data,key,s){
  const sameDay=!s.reviewQueueDate&&day(new Date(s.updatedAt||s.created))===today;const completed=sameDay?[...s.engine.completed_words]:[];s.reviewQueueDate=today;s.reviewDailyUnits=[...new Set([...queued,...added.keys(),...completed])];s.reviewDoneToday=completed;
 }
 export function pendingConjugations(data,pkg=null,mode='learn'){
- const packages=pkg?[{...pkg,words:conjugationPracticeWords(data,pkg)}]:conjugationPackages(data),unit=(p,w)=>packageKey(p)+':'+w.conjugation.baseWordId+':'+w.conjugation.tense,eligible=new Set();
+ const packages=pkg?[{...pkg,words:conjugationPracticeWords(data,pkg,{lessonOnly:true})}]:conjugationPackages(data),unit=(p,w)=>packageKey(p)+':'+w.conjugation.baseWordId+':'+w.conjugation.tense,eligible=new Set();
  if(['review','errors'].includes(mode))for(const p of packages)for(const w of p.words)if(!w.studyDisabled&&(mode==='review'?dueForms(data,p,w).length:errorPracticeEligible(data,p,w)))eligible.add(unit(p,w));
  return packages.flatMap(p=>p.words.filter(w=>!w.studyDisabled&&!studyPaused(data,p,w,day())&&(['review','errors'].includes(mode)?eligible.has(unit(p,w)):mode==='learn'?getProgress(data,p,w).notebook==='practice':mode==='favorites'?!!data.favorites[wordKey(p,w)]:true)).map(w=>wordContext(data,p,w)));
 }
 export function startConjugationSession(data,pkg=null,mode='learn',scope=null){
  data.conjugationSessions||={};const key=(pkg?packageKey(pkg):'all')+':'+mode+(scope?':word:'+scope.baseWordId+':'+encodeURIComponent(scope.tense):''),old=data.conjugationSessions[key];
  if(old?.answerReview&&!old.retired){data.lastConjugationKey=key;return key;}
- if(old&&!old.done&&!old.retired){restoreMeanings(data,old);mergeDailyReview(data,key,old);const engine=engineFor(data,old);for(const e of [...(old.engine.entries||[]),...old.engine.groups.flatMap(g=>g.entries)])if((mode==='review'&&conjugationReviewPaused(data,e.verbe,day()))||contexts(data,old,{...e,personne:e.personnes[0]}).some(({p,w})=>studyPaused(data,p,w,day()))){engine.defer(e);if(old.reviewDailyUnits){
-   if(mode==='review'&&conjugationReviewPaused(data,e.verbe,day()))old.reviewDailyUnits=old.reviewDailyUnits.filter(id=>id.split('|')[0]!==e.verbe);
-   else if(!old.reviewDoneToday?.includes(entryKey(e)))old.reviewDailyUnits=old.reviewDailyUnits.filter(id=>id!==entryKey(e));
+ if(old&&!old.done&&!old.retired){restoreMeanings(data,old);mergeDailyReview(data,key,old);const engine=engineFor(data,old);for(const e of [...(old.engine.entries||[]),...old.engine.groups.flatMap(g=>g.entries)])if(contexts(data,old,{...e,personne:e.personnes[0]}).some(({p,w})=>studyPaused(data,p,w,day()))){engine.defer(e);if(old.reviewDailyUnits){
+   if(!old.reviewDoneToday?.includes(entryKey(e)))old.reviewDailyUnits=old.reviewDailyUnits.filter(id=>id!==entryKey(e));
   }}if(!old.engine.question){delete old.nextQuestion;conjugationQuestion(data,key);}if(old.nextQuestion){old.viewQuestion=old.nextQuestion;delete old.nextQuestion;}return key;}
  if(old?.retired){data.conjugationSessionArchive||=[];data.conjugationSessionArchive.push({key,...old});}
  const candidates=pendingConjugations(data,pkg,mode).filter(({w})=>!scope||(w.conjugation.baseWordId===scope.baseWordId&&w.conjugation.tense===scope.tense));if(!candidates.length)throw Error('暂无待练变位 / Aucune conjugaison à pratiquer.');const refs={},entries=new Map();
- for(const {p,w} of candidates){const c=w.conjugation,id=keyFor(c.lemma,c.tense,c.person);(refs[id]||=[]).push({lesson:packageKey(p),wordId:w.id});const base=p.words.find(base=>base.id===c.baseWordId),e=entries.get(c.lemma+'|'+c.tense)||{verbe:c.lemma,temps:c.tense,personnes:[],meaning:primaryMeaning(base)||primaryMeaning(w)};if(!e.personnes.includes(c.person))e.personnes.push(c.person);entries.set(c.lemma+'|'+c.tense,e);}
+ for(const {p,w} of candidates){const c=w.conjugation,id=keyFor(c.lemma,c.tense,c.person);(refs[id]||=[]).push({lesson:packageKey(p),wordId:w.id});const base=p.words.find(base=>base.id===c.baseWordId),e=entries.get(c.lemma+'|'+c.tense)||{verbe:c.lemma,temps:c.tense,personnes:[],meaning:primaryMeaning(base)||primaryMeaning(w)};if(!e.personnes.includes(c.person))e.personnes.push(c.person);if(mode==='errors'&&c.tense===COMPOUND_PAST&&errorPracticeEligible(data,p,w))(e.priorityPersons||=[]).push(c.person);entries.set(c.lemma+'|'+c.tense,e);}
  const engine=MatchSession.create([...entries.values()],{mode:mode==='review'?'review':'learn',direct:true,groupSize:CONJUGATION_GROUP_SIZE,settings:{fuzzy:data.settings.fuzzy}},{}).s;
  data.conjugationSessions[key]={schema:1,engine,refs,mode,paused:false,done:false,completedForms:[],mistakeWordIds:[],failedForms:[],created:Date.now(),updatedAt:Date.now(),...(mode==='review'?{reviewQueueDate:day(),reviewDailyUnits:[...entries.keys()],reviewDoneToday:[]}: {})};data.lastConjugationKey=key;conjugationQuestion(data,key);return key;
 }
@@ -73,10 +72,10 @@ export function conjugationOriginal(data,session,lemma,tense){
 }
 function countConjugationVisit(s,e){const today=day(),engine=s.engine,unit=s.mode==='review'?e.verbe:entryKey(e),token=today+':'+engine.phase+':'+(engine.phase==='match'?engine.board?.id:keyFor(e.verbe,e.temps,e.personne)+':'+(engine.pressureTurn||0));s.pressureFailureVisits||={};if(s.pressureFailureVisits[unit]===token)return false;s.pressureFailureVisits[unit]=token;return true;}
 function supplementaryEntries(data,s){
- const tense=s.engine.entries?.[0]?.temps,seen=new Set(),entries=[];
+ const tense=s.engine.entries?.find(e=>e.temps!==COMPOUND_PAST)?.temps,seen=new Set(),entries=[];
  for(const p of conjugationPackages(data))for(const w of p.words){const c=w.conjugation,key=c.lemma+'|'+c.tense;if(c.tense!==tense||seen.has(key))continue;seen.add(key);entries.push({verbe:c.lemma,temps:c.tense});}
  for(const row of sourceVerbEntries()){const key=row.word+'|'+tense;if(!seen.has(key)&&Object.keys(conjugations(row.word,tense)).length){seen.add(key);entries.push({verbe:row.word,temps:tense});}}
- return s.mode==='review'?entries.filter(e=>!conjugationReviewPaused(data,e.verbe,day())):entries;
+ return entries;
 }
 function recordAttempts(data,s,e,correct,reason='answer'){
  const today=day(),entries=contexts(data,s,e),review=s.mode==='review';
@@ -96,10 +95,7 @@ function recordAttempts(data,s,e,correct,reason='answer'){
   deferred=!!recordConjugationAttempt(data,p,w,correct,s,reason,today,first,countPressure&&!review&&first)||deferred;
   pressures.add(pressure);
  }
- if(normal&&countPressure&&recordConjugationReviewFailure(data,e.verbe,today)){
-  s.reviewDailyUnits=s.reviewDailyUnits?.filter(id=>id.split('|')[0]!==e.verbe);
-  deferred=true;
- }
+ if(normal&&countPressure)recordConjugationReviewFailure(data,e.verbe,today);
  if(!correct){
   const id=keyFor(e.verbe,e.temps,e.personne);
   s.failedForms||=[];
@@ -109,9 +105,9 @@ function recordAttempts(data,s,e,correct,reason='answer'){
 }
 function engineFor(data,s){
  restoreMeanings(data,s);
+ s.engine.settings.fuzzy=data.settings.fuzzy!==false;
  const engine=new MatchSession(s.engine,{
   deferToTail:e=>contexts(data,s,e).some(({w})=>s.learningTailIds?.includes(w.id)),
-  deferWholeLemma:e=>s.mode==='review'&&conjugationReviewPaused(data,e.verbe,day()),
   groupSize:CONJUGATION_GROUP_SIZE,supplementary:()=>supplementaryEntries(data,s),forms:conjugations,
   check:(a,b,f)=>checkAnswer(a,b,f).correct,known:()=>{},complete:()=>{},
   record:(correct,e)=>recordAttempts(data,s,e,correct)
@@ -126,16 +122,20 @@ function engineFor(data,s){
  return engine;
 }
 export function conjugationQuestion(data,key){const s=data.conjugationSessions?.[key];if(!s)return null;const engine=engineFor(data,s);let q=engine.question();while(q.round==='judge')q=engine.answer({id:q.id,choice:3}).next;if(q.completed)s.done=true;s.viewQuestion=q;return q;}
-export function answerConjugation(data,key,body){const s=data.conjugationSessions[key];if(s.paused||s.done||s.answerReview)throw Error('请继续练习 / Reprenez la série.');mergeDailyReview(data,key,s);const engine=engineFor(data,s),q=s.engine.question,cursor=s.engine.cursor;const entry={verbe:q.verbe,temps:q.temps,personne:q.personne};const previousView=s.viewQuestion;const result=engine.answer(body);result.input=body.answer||'';if(q.round==='fill'){
+export function answerConjugation(data,key,body){const s=data.conjugationSessions[key];if(s.paused||s.done||s.answerReview)throw Error('请继续练习 / Reprenez la série.');mergeDailyReview(data,key,s);const engine=engineFor(data,s),q=s.engine.question,cursor=s.engine.cursor;const entry={verbe:q.verbe,temps:q.temps,personne:q.personne};const unit=s.engine.entries.find(e=>entryKey(e)===entryKey(entry));const previousView=s.viewQuestion;const result=engine.answer(body);result.input=body.answer||'';if(q.round==='fill'){
   const spelling=checkAnswer(result.input,result.expected,data.settings.fuzzy);
   result.formatted=spelling.formatted;
   result.fuzzy=spelling.fuzzy;
  }result.spoken=result.correct?conjugationSpeech(q.round==='fill'?q.personne:(q.board.left_persons?.[body.person_key]||q.board.cards.find(card=>card.key===body.person_key)?.personne),result.expected):'';
  if(result.correct&&q.round==='fill'){
-  const id=keyFor(entry.verbe,entry.temps,entry.personne);
-  if(!s.engine.pending.some(e=>keyFor(e.verbe,e.temps,e.personne)===id)&&!s.completedForms.includes(id)){
-   // Conjugation retries are scheduled by lemma when the second review visit fails.
-   for(const {p,w} of contexts(data,s,entry))completeConjugationWord(data,p,w,s.mode);s.completedForms.push(id);
+  const grouped=unit?.fillPersons&&['learn','review','direct'].includes(s.mode);
+  // A sampled tense completes as a unit after the last selected person passes.
+  const persons=grouped?(s.engine.completed_words.includes(entryKey(entry))?unit.personnes:[]):[entry.personne];
+  for(const personne of persons){
+   const id=keyFor(entry.verbe,entry.temps,personne);
+   if(s.completedForms.includes(id)||s.engine.pending.some(e=>e.key===id))continue;
+   for(const {p,w} of contexts(data,s,{...entry,personne}))completeConjugationWord(data,p,w,s.mode);
+   s.completedForms.push(id);
   }
   if(s.mode==='review'&&!s.engine.pending.some(e=>entryKey(e)===entryKey(entry))&&!s.engine.groups.slice(s.engine.cursor+1).some(g=>g.entries.some(e=>entryKey(e)===entryKey(entry)))){s.reviewDoneToday||=[];if(!s.reviewDoneToday.includes(entryKey(entry)))s.reviewDoneToday.push(entryKey(entry));}
  }
@@ -185,7 +185,7 @@ export function advanceConjugationUI(data,key,automatic=false,acknowledge=false)
 
 export function startWordConjugationPractice(data,entry,tense){
  const source=wordContext(data,entry.p,entry.w),p=data.library.find(item=>packageKey(item)===packageKey(source.p))||source.p,w=p.words.find(item=>item.id===source.w.id)||source.w,lemma=lemmaFor(w);
- if(!isIrregularLemma(lemma)||!Object.keys(conjugations(lemma,tense)).length)throw Error('暂无这个时态 / Temps indisponible.');
+ if(!hasFocusedPractice(lemma)||!Object.keys(conjugations(lemma,tense)).length)throw Error('暂无这个时态 / Temps indisponible.');
  const plan=normalizePlan(w.conjugationPlan);w.conjugationPlan={...plan,tenses:[...new Set([...plan.tenses,tense])]};
  ensureConjugationCards(data);
  return startConjugationSession(data,{...p,words:[w]},'direct',{baseWordId:w.id,tense});

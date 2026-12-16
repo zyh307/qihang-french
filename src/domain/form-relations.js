@@ -10,7 +10,48 @@ export function registerForm(word,form){
 export const relationGender=(word,form)=>registerForm(word,form)?null:form.gender;
 export function applyFormRelations(word){
  if(!word||word.conjugation)return false;
+ const id=word.origin?.wordId||word.id;
+ if(id==='w429008'||id==='w305028'){
+  const female=word.forms?.find(f=>f.gender==='f'&&/^une (indépendant|réfugié)$/u.test(f.text));
+  if(female){
+   female.text+='e';
+   female.audio=null;female.audioKey='tts:'+encodeURIComponent(female.text);female.audioOrigin='synthesized';
+  }
+ }
+ if(id==='w429008'||id==='w302037'||id==='w000550'){
+  const [meaning,zh]=id==='w429008'?['自由职业者','这是一位自由职业者。']:
+   id==='w302037'?['追求完美的','他做事追求完美。']:['在……后面',null];
+  word.meanings=[meaning];
+  if(!word.primaryMeaningChosen)word.primaryMeaning=meaning;
+  for(const f of word.forms||[])if(f.example){
+   f.example.meaning=meaning;
+   if(zh)f.example.zh=zh;
+  }
+ }
  const names=(word.forms||[]).map(form=>spelling(form.text));
+ // Clock times stand alone. Keep the textbook form ID and recording.
+ if(word.pos==='n.'&&names.length===1&&/^(?:un )?(?:midi|minuit)$/u.test(names[0])){
+  const time=names[0].replace(/^un /u,'');
+  Object.assign(word.forms[0],{text:time,literal:true,ipa:time==='midi'?'/mi.di/':'/mi.nɥi/'});
+ }
+ if(word.pos==='loc.'&&names[0]==='midi et demie'){
+  const f=word.forms[0];
+  f.text='midi et demi';
+  if(f.example?.fr)f.example.fr=f.example.fr.replace(/midi et demie/iu,'midi et demi');
+ }
+ if(word.pos==='n.'&&names[0]==='le jour'&&word.meanings?.includes('日')){
+  if(!word.meanings.includes('白天'))word.meanings.push('白天');
+  for(const f of word.forms)if(f.example?.fr==='Quel jour sommes-nous ?'&&f.example.authored){
+   const fr='Il reste trois jours avant le départ.';
+   f.example={fr,zh:'离出发还有三天。',meaning:'日',authored:true,audioKey:'tts:'+encodeURIComponent(fr)};
+  }
+ }
+ if(word.pos==='loc.'&&names[0]==='un jour'&&word.meanings?.includes('有一天')){
+  for(const f of word.forms)if(f.example?.fr==='Dans quelques jours, vous ressentirez de la fatigue.'){
+   const fr='Un jour, je visiterai Paris.';
+   f.example={fr,zh:'有一天，我会去巴黎看看。',meaning:'有一天',authored:true,audioKey:'tts:'+encodeURIComponent(fr)};
+  }
+ }
  const lexiconWord=spelling(word.lexiconWord);
  const withoutArticle=text=>text.replace(/^(?:un|une) /u,'');
  const head=names[0]&&withoutArticle(names[0]);
@@ -46,6 +87,7 @@ export function applyFormRelations(word){
  if(word.pos==='n.')for(const form of word.forms||[]){
   if(!/^(?:(?:un|le|les|des) )?repas$/u.test(spelling(form.text)))continue;
   form.text='un repas';form.gender='m';word.sourcePos='n.m.';
+  if(form.ipa==='/le ʁəpa/')form.ipa='/œ̃ ʁə.pa/';
   form.audioKey='tts:un%20repas';form.audio=null;form.audioOrigin='synthesized';
  }
  const reading=reviewedReading(word);

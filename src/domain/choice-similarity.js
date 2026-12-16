@@ -33,16 +33,18 @@ export function sameWordFamily(left,right){
  // A phrase and its content word/derivative are ambiguous Chinese choices:
  // deuxième rue / deuxième, première rue / premier. Two different phrases
  // sharing a verb or article remain eligible; do not merge negated phrases.
- if(/\s/u.test(l)||/\s/u.test(r)){
+ const multi=text=>/[\s‐‑-]/u.test(text);
+ if(multi(l)||multi(r)){
   if(phraseNegation.test(l)||phraseNegation.test(r))return false;
   const left=phraseWords(l),right=phraseWords(r);
-  if(!/\s/u.test(l)&&left.length===1)return right.some(word=>sameWordFamily(left[0],word));
-  if(!/\s/u.test(r)&&right.length===1)return left.some(word=>sameWordFamily(word,right[0]));
+  if(!multi(l)&&left.length===1)return right.some(word=>sameWordFamily(left[0],word));
+  if(!multi(r)&&right.length===1)return left.some(word=>sameWordFamily(word,right[0]));
   return false;
  }
  // These spellings resemble each other without being noun/adjective derivatives.
  if((a.startsWith('heureu')&&b==='heure')||(b.startsWith('heureu')&&a==='heure'))return false;
  if((a.startsWith('terribl')&&b==='terre')||(b.startsWith('terribl')&&a==='terre'))return false;
+ if((a==='file'&&b==='fille')||(a==='fille'&&b==='file'))return false;
  const roots=familyRoots(a);return [...familyRoots(b)].some(root=>roots.has(root));
 }
 export function spellingSimilarity(left,right){

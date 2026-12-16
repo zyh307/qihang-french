@@ -1,18 +1,27 @@
-<template><view class="group-size-setting"><Bi :zh="zh" :fr="fr" small/><view ref="bar" :class="['group-size-slider',{dragging,adjusting:showValue}]" role="slider" tabindex="0" aria-valuemin="3" aria-valuemax="15" :aria-valuenow="Math.round(visual)" :aria-valuetext="Math.round(visual)+' / 15'" :aria-label="zh+' / '+fr" :aria-disabled="disabled" :style="{'--position':((visual-3)/12*100)+'%'}"><text class="group-size-value">{{ Math.round(visual) }}</text><view class="group-size-track"><view class="group-size-fill"/></view><view class="group-size-thumb"/></view></view></template>
+<template><view class="group-size-setting"><Bi :zh="zh" :fr="fr" small/><view ref="bar" :class="['group-size-slider',{dragging,adjusting:showValue}]" role="slider" tabindex="0" :aria-valuemin="min" :aria-valuemax="max" :aria-valuenow="snap(visual)" :aria-label="zh+' / '+fr" :aria-disabled="disabled" :style="{'--position':((visual-min)/(max-min)*100)+'%'}"><text class="group-size-value">{{ snap(visual) }}</text><view class="group-size-track"><view class="group-size-fill"/></view><view class="group-size-thumb"/></view></view></template>
 <script setup>
-import {ref,watch,onMounted,onUnmounted} from 'vue';import Bi from './Bi.vue';import {groupSize} from '../domain/group-size.js';
-const props=defineProps({value:Number,zh:String,fr:String,disabled:Boolean}),emit=defineEmits(['change']),visual=ref(groupSize(props.value)),bar=ref(null),dragging=ref(false),showValue=ref(false);let frame,rect,pointer,el,keyTarget;
-function animateTo(value){cancelAnimationFrame(frame);if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){visual.value=groupSize(value);return;}const from=visual.value,to=groupSize(value),start=performance.now();const step=now=>{const t=Math.min(1,(now-start)/180),ease=1-(1-t)**3;visual.value=from+(to-from)*ease;if(t<1)frame=requestAnimationFrame(step);};frame=requestAnimationFrame(step);}
-function update(e){if(!rect?.width)return;const ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));visual.value=3+ratio*12;}
+import {ref,watch,onMounted,onUnmounted} from 'vue';import Bi from './Bi.vue';
+const props=defineProps({value:{type:Number,required:true},min:{type:Number,default:3},max:{type:Number,default:15},step:{type:Number,default:1},zh:String,fr:String,disabled:Boolean}),emit=defineEmits(['change']);
+const clamp=value=>Math.max(props.min,Math.min(props.max,Math.round(Number.isFinite(value)?value:props.min)));
+const snap=value=>clamp(props.min+Math.round((value-props.min)/props.step)*props.step);
+const visual=ref(clamp(props.value)),bar=ref(null),dragging=ref(false),showValue=ref(false);
+let frame,rect,pointer,el,keyTarget;
+function animateTo(value){cancelAnimationFrame(frame);const to=clamp(value);if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){visual.value=to;return;}const from=visual.value,start=performance.now();const step=now=>{const t=Math.min(1,(now-start)/180),ease=1-(1-t)**3;visual.value=from+(to-from)*ease;if(t<1)frame=requestAnimationFrame(step);};frame=requestAnimationFrame(step);}
+function update(e){if(!rect?.width)return;const ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));visual.value=props.min+ratio*(props.max-props.min);}
 function down(e){if(props.disabled||e.button!==0||e.isPrimary===false||dragging.value)return;e.preventDefault();cancelAnimationFrame(frame);rect=el.getBoundingClientRect();pointer=e.pointerId;dragging.value=true;showValue.value=true;el.setPointerCapture?.(pointer);update(e);}
 function move(e){if(dragging.value&&e.pointerId===pointer){e.preventDefault();update(e);}}
-function endPointer(save){if(!dragging.value)return;dragging.value=false;showValue.value=false;const id=pointer;pointer=null;try{el.releasePointerCapture?.(id);}catch{}if(!save)animateTo(props.value);else{const next=groupSize(visual.value);animateTo(next);emit('change',next);}}
+function endPointer(save){if(!dragging.value)return;dragging.value=false;showValue.value=false;const id=pointer;pointer=null;try{el.releasePointerCapture?.(id);}catch{}if(!save)animateTo(props.value);else{const next=snap(visual.value);animateTo(next);emit('change',next);}}
 function up(e){if(!dragging.value||e.pointerId!==pointer)return;if(e.type==='pointerup')update(e);endPointer(e.type==='pointerup');}
-function key(e){if(props.disabled||dragging.value)return;const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(delta||['Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?3:e.key==='End'?15:groupSize((keyTarget??Math.round(visual.value))+delta);keyTarget=next;showValue.value=true;animateTo(next);emit('change',next);}}
+function nextKeyValue(delta){
+ const offset=((keyTarget??props.value)-props.min)/props.step;
+ const tick=delta>0?Math.floor(offset)+1:Math.ceil(offset)-1;
+ return clamp(props.min+tick*props.step);
+}
+function key(e){if(props.disabled||dragging.value)return;const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(delta||['Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?props.min:e.key==='End'?props.max:nextKeyValue(delta);keyTarget=next;showValue.value=true;animateTo(next);emit('change',next);}}
 function keyup(e){if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key)){showValue.value=false;keyTarget=undefined;}}
 function cancel(){endPointer(false);showValue.value=false;keyTarget=undefined;}
 function hide(){if(document.hidden)cancel();}
-watch(()=>props.value,value=>{if(!dragging.value)animateTo(value);});watch(()=>props.disabled,disabled=>{if(!disabled&&!dragging.value&&Math.round(visual.value)!==groupSize(props.value))animateTo(props.value);});
+watch(()=>props.value,value=>{if(!dragging.value)animateTo(value);});watch(()=>props.disabled,disabled=>{if(!disabled&&!dragging.value&&Math.round(visual.value)!==clamp(props.value))animateTo(props.value);});
 onMounted(()=>{el=bar.value?.$el||bar.value;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('keydown',key);el.addEventListener('keyup',keyup);el.addEventListener('lostpointercapture',cancel);el.addEventListener('blur',cancel);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',hide);});
 onUnmounted(()=>{cancelAnimationFrame(frame);if(el){el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('keydown',key);el.removeEventListener('keyup',keyup);el.removeEventListener('lostpointercapture',cancel);el.removeEventListener('blur',cancel);}window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',hide);});
 </script>

@@ -1,4 +1,11 @@
 {
+  "issu": {"fr":"De quelle école quelqu'un est issu, ne joue absolument aucun rôle.","meaning":"出自……的","meanings":["出自……的"],"previousMeanings":["出自的，来自的"],"pos":"adj.","gender":null},
+  "gêné": {"fr":"Je me suis senti très gêné.","meaning":"尴尬的","meanings":["尴尬的","拘谨的","手头拮据的"],"previousMeanings":["害羞的，拘谨的","手头拮据的"],"pos":"adj.","gender":null},
+  "accueillant": {"fr":"Les îliens sont aussi très accueillants.","meaning":"好客的","meanings":["好客的"],"previousMeanings":["好客的"],"pos":"adj.","gender":null},
+  "fuyant": {"fr":"un caractère fuyant","meaning":"躲闪的","meanings":["躲闪的","逃避的"],"previousMeanings":["逃亡的"],"pos":"adj.","gender":null},
+  "galant": {"fr":"Dans la réalité, aussi bien que dans les apparences, il était un parfait galant homme, d’une droiture impeccable, fidèle en amitié, ignorant les roueries habituelles aux politiciens, […].","meaning":"殷勤有礼的","meanings":["殷勤有礼的"],"previousMeanings":["绅士的"],"pos":"adj.","gender":null},
+  "aberrant": {"fr":"Penser sans apprendre est aberrant, apprendre sans penser est néfaste.","meaning":"反常的","meanings":["反常的","荒谬的"],"previousMeanings":["反常的","畸变的"],"pos":"adj.","gender":null},
+  "mouvant": {"fr":"Sous une toilette criarde, ton corps mouvant laisse derrière lui flotter un sillage embaumé.","meaning":"移动的","meanings":["移动的"],"previousMeanings":[":Template:之现在分词","移动的"],"pos":"adj.","gender":null},
   "moment": {
     "fr": "J'aimerais pouvoir m'inquiéter plus pour mes notes mais il semblerait qu'à un certain moment de ma vie, j'ai décidé que cela n'était finalement pas si important.",
     "meaning": "时刻"
@@ -3472,6 +3479,10 @@
       "奖项"
     ]
   },
+  "prix\nIl a eu un prix.": {
+    "fr": "Il a eu un prix.",
+    "meaning": "奖项"
+  },
   "travail": {
     "fr": "Il est difficilement amical avec ses compagnons de travail.",
     "meaning": "工作",
@@ -3566,7 +3577,7 @@
   },
   "protocole": {
     "fr": "Le protocole des notaires, des avoués, des huissiers.",
-    "meaning": "文书记录",
+    "meaning": "公文登记簿",
     "meanings": [
       "协议，规程",
       "礼仪",
@@ -3576,7 +3587,8 @@
       "议定书",
       "外交礼仪，礼节",
       ":Template:计算机 协议"
-    ]
+    ],
+    "zh": "公证人、诉讼代理人和执达员的公文登记簿。"
   },
   "colonialisme": {
     "fr": "Le colonialisme et l'impérialisme ne sont pas quittes avec nous quand ils ont retiré de nos territoires leurs drapeaux et leurs forces de police.",
@@ -4671,7 +4683,7 @@
   },
   "set": {
     "fr": "Ils ont fait un set d'une heure seulement, mais on est resté scotchés.",
-    "meaning": "一场演出",
+    "meaning": "一段现场演出",
     "meanings": [
       "一盘，一局",
       "一组",
@@ -4679,7 +4691,8 @@
     ],
     "previousMeanings": [
       "日落"
-    ]
+    ],
+    "zh": "他们只演了一个小时，我们却看得入了迷。"
   },
   "embauche": {
     "fr": "Une cravate classique est préférable à une cravate criarde pour un entretien d'embauche.",
@@ -5750,7 +5763,8 @@
     ],
     "previousMeanings": [
       "背诵"
-    ]
+    ],
+    "zh": "教我孩子们唱歌的格林夫人下周日将举办一场独唱会。"
   },
   "duvet": {
     "fr": "Nana était toute velue, un duvet de rousse faisait de son corps un velours.",
@@ -6193,7 +6207,7 @@
   },
   "hachoir": {
     "fr": "Le boucher affûte son hachoir.",
-    "meaning": "砍刀",
+    "meaning": "砍肉刀",
     "meanings": [
       "绞肉机",
       "切碎机",
@@ -6201,7 +6215,8 @@
     ],
     "previousMeanings": [
       "(Mezzaluna)人名"
-    ]
+    ],
+    "zh": "肉贩正在磨他的砍肉刀。"
   },
   "enfanter": {
     "fr": "Tu es blanche, et je suis noir ; mais le jour a besoin de s’unir à la nuit pour enfanter l’aurore et le couchant, qui sont plus beaux que lui !",
@@ -7627,8 +7642,8 @@
   },
   "rêve": {
     "fr": "Allez partout en rêve.",
-    "meaning": "梦，梦境",
-    "zh": "去你梦想中的任何地方。",
+    "meaning": "梦境",
+    "zh": "在梦里，哪里都能去。",
     "meanings": [
       "梦，梦境",
       "一个梦",
@@ -7936,5 +7951,391 @@
       "吸引，引诱，诱惑",
       "诱奸，勾引"
     ]
+  },
+  "carafe d'eau": {
+    "fr": "Une carafe d'eau, s'il vous plaît.",
+    "zh": "请给我一壶水。",
+    "meaning": "一壶水",
+    "meanings": [
+      "一壶水"
+    ],
+    "previousMeanings": [
+      "（玻璃）水瓶"
+    ],
+    "applyToCurriculum": true
+  },
+  "chambre": {
+    "fr": "On partage - partageait notre chambre.",
+    "meaning": "卧室",
+    "zh": "我们现在合住一间卧室……我是说，以前合住一间。",
+    "applyToCurriculum": true
+  },
+  "conférence": {
+    "fr": "Tu me conseilles d'aller à quelles conférences ?",
+    "meaning": "讲座",
+    "zh": "你推荐我去听哪些讲座？",
+    "applyToCurriculum": true
+  },
+  "licence": {
+    "fr": "Voici une licence.",
+    "meaning": "许可证",
+    "zh": "这是一张许可证。",
+    "applyToCurriculum": true
+  },
+  "juste": {
+    "fr": "Cette décision est juste.",
+    "meaning": "公正的",
+    "zh": "这个决定是公正的。"
+  },
+  "ailleurs": {
+    "fr": "Par ailleurs, il doit s'informer régulièrement sur les recherches.",
+    "meaning": "此外（用于补充另一点）",
+    "zh": "此外，他还得经常了解这些研究的进展。"
+  },
+  "force": {
+    "fr": "Les rebelles ont été évacués de la place par la force.",
+    "meaning": "武力",
+    "zh": "反叛者被武力逐出广场。"
+  },
+  "télévision": {
+    "fr": "Nous parlons de la télévision.",
+    "meaning": "电视",
+    "zh": "我们在聊电视。"
+  },
+  "produire": {
+    "fr": "Cette absence de repères indique que cela pourrait se produire partout, à n'importe quelle époque.",
+    "meaning": "发生（代动词用法）",
+    "zh": "缺少这些参照，意味着这种事在任何地方、任何时代都有可能发生。"
+  },
+  "circuit": {
+    "fr": "Puis, à certains tournants, quelques quinquets rougeoyaient indiquant le circuit que l’on décrivait dans ces atermoiements de lumière et d’ombre.",
+    "meaning": "环行路线",
+    "zh": "几处转角的油灯泛着红光，照出了我们在明暗之间迂回走过的路线。"
+  },
+  "mensuel": {
+    "fr": "Or, la partie adverse est défendue par un texte anonyme, extrait d’un mensuel britannique publié à Shanghai, qui est bien loin de remplir la fonction prévue.",
+    "meaning": "月刊",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "dé": {
+    "fr": "Ma tante, voici le dé de ma mère, je le gardais précieusement dans ma toilette de voyage, dit Charles en présentant un joli dé d’or à madame Grandet, qui depuis dix ans en désirait un,",
+    "meaning": "顶针",
+    "zh": "夏尔亮出一枚漂亮的金顶针，对格朗台太太说：“姨妈，这是我母亲的顶针，我一直把它珍藏在旅行用的梳洗包里。”她盼这样的顶针已经十年了。"
+  },
+  "évoquer": {
+    "fr": "Les nécromanciens prétendaient évoquer les âmes des morts, les esprits, les démons.",
+    "meaning": "召唤（亡灵）",
+    "zh": "通灵者声称自己能召来亡魂、精灵和恶魔。"
+  },
+  "toilette": {
+    "fr": "Nous parlons de la toilette.",
+    "meaning": "梳洗",
+    "zh": "我们在谈日常梳洗。"
+  },
+  "sympathie": {
+    "fr": "Nous parlons de la sympathie.",
+    "meaning": "好感",
+    "zh": "我们在谈人与人之间的好感。"
+  },
+  "cran": {
+    "fr": "Ce garçon a du cran, pour oser sauter en parachute.",
+    "meaning": "胆量",
+    "zh": "这小伙子敢跳伞，真有胆量。"
+  },
+  "suspendre": {
+    "fr": "Suspendre l’exécution d’un arrêt. — On reprit les poursuites qui avaient été suspendues.",
+    "meaning": "暂停",
+    "zh": "暂缓执行一项判决。此前暂停的诉讼程序又恢复了。"
+  },
+  "abstention": {
+    "fr": "L'abstention de vote. L'abstention des électeurs.",
+    "meaning": "弃权",
+    "zh": "投票时弃权。选民弃权。"
+  },
+  "spéculation": {
+    "fr": "Entre Confucius et Socrate, il y a plusieurs analogies qu’on a remarquées. Nés vers le même temps, ils ont eu même tendance pratique, même éloignement pour la spéculation.",
+    "meaning": "思辨",
+    "zh": "人们注意到孔子与苏格拉底有不少相似之处：两人出生年代相近，都重实践，也都不热衷于抽象思辨。"
+  },
+  "porcelaine": {
+    "fr": "On voyait un petit Dunkerque assez bien garni, des jardinières en porcelaine chinoise luxueusement montées.",
+    "meaning": "瓷器"
+  },
+  "soulèvement": {
+    "fr": "Les soulèvements du sol s’y tenaient dans une proportion modeste.",
+    "meaning": "隆起",
+    "zh": "当地地面的隆起幅度很小。"
+  },
+  "dépistage": {
+    "fr": "En France, un programme national de dépistage systématique du cancer du sein a été établi par la direction générale de la Santé (DGS) en 1994.",
+    "meaning": "筛查"
+  },
+  "mortier": {
+    "fr": "Grâce à la bonté des mortiers, ces masses renversées ne se sont point disjointes et sont là comme des rochers […].",
+    "meaning": "砂浆",
+    "zh": "砂浆很牢固，这些倒塌的构件仍连在一起，像岩石一样立在那里。"
+  },
+  "sanctionner": {
+    "fr": "Il vaudrait mieux responsabiliser au lieu de sanctionner.",
+    "meaning": "惩罚",
+    "zh": "让人学会承担责任，比一味惩罚更好。"
+  },
+  "étalon": {
+    "fr": "— Le diamètre a été mesuré à l’aide d’un microscope muni d'un micromètre oculaire qui avait été comparé préalablement à un micromètre étalon placé dans l’objectif.",
+    "meaning": "标准的（用作校准基准）"
+  },
+  "embouchure": {
+    "fr": "Je ne trouve pas l'embouchure de ma trompette.",
+    "meaning": "吹嘴",
+    "zh": "我找不到小号的吹嘴了。"
+  },
+  "pignon": {
+    "fr": "Termonde était vide. Termonde n’était plus. Çà et là, un pignon subsistait, ou un monument, pour montrer que sur cet emplacement avait fleuri une cité.",
+    "meaning": "山墙"
+  },
+  "mélancolie": {
+    "fr": "Alors qu'à l’époque on ne portait ce diagnostic que pour des mélancolies profondes et que le mot « dépression » était tabou, il concernerait aujourd’hui entre 5 et 10 millions de Français.",
+    "meaning": "忧郁",
+    "zh": "过去只有严重忧郁时才会这样诊断，当时人们还忌讳谈抑郁症。如今法国可能有五百万到一千万人受其影响。"
+  },
+  "ciao": {
+    "fr": "Il nous a dit « Ciao, à demain ! » Ciao, un mot nouveau, ça nous a fait de l’impression.",
+    "meaning": "再见",
+    "zh": "他对我们说：“再见，明天见！”这个新听到的告别语给我们留下了印象。"
+  },
+  "gaspiller": {
+    "fr": "Il ne faut pas gaspiller l'eau.",
+    "meaning": "浪费",
+    "zh": "不要浪费水。"
+  },
+  "mandarin": {
+    "fr": "Ça ce n'est pas du chinois mandarin, mais du dialecte shangaïen.",
+    "meaning": "普通话",
+    "zh": "那不是普通话，是上海话。"
+  },
+  "dérivée": {
+    "fr": "Si une fonction f inversible est dérivable et de dérivée non nulle, la fonction inverse f⁻¹ est dérivable et l'on a : […].",
+    "meaning": "导数"
+  },
+  "mûre": {
+    "fr": "À la saison des mûres, il montait sur l’arbre pour emplir son mouchoir de fruits savoureux.",
+    "meaning": "桑葚",
+    "zh": "桑葚成熟时，他爬上树，用手帕兜满了可口的果子。"
+  },
+  "carrousel": {
+    "fr": "Je vis, au-dessus du pont, un groupe d’avions qui formait carrousel. D’après leur silhouette, je les pris pour des Potez 63, bien que cela m’étonnât de voir voler des avions français.",
+    "meaning": "盘旋",
+    "zh": "我看见桥上方有一群飞机在盘旋。从轮廓看像是波泰63型，见到法国飞机在飞倒让我有些意外。"
+  },
+  "chevalet": {
+    "fr": "Sa table, son chevalet, son manche, son fond en érable, le sillet d’ébène, les chevilles qui sont en buis, tout est magnifique dans cet instrument de musique.",
+    "meaning": "琴马"
+  },
+  "décortiquer": {
+    "fr": "Essayons de décortiquer le discours du chef de l’État.",
+    "meaning": "剖析",
+    "zh": "我们试着剖析一下国家元首的讲话。"
+  },
+  "bidet": {
+    "fr": "Un double bidet : une botte de foing, une de paille, & trois piccotins d’avoine.",
+    "meaning": "矮种马",
+    "zh": "一匹较大的矮种马所需的饲料：一捆干草、一捆稻草和三小份燕麦。"
+  },
+  "stériliser": {
+    "fr": "Stériliser un bistouri. — Stériliser une plaie.",
+    "meaning": "灭菌，消毒",
+    "zh": "给手术刀灭菌。给伤口消毒。"
+  },
+  "tétine": {
+    "fr": "Tétine de vache.",
+    "meaning": "乳头",
+    "zh": "母牛的乳头。"
+  },
+  "marche\nAnalyser les raisons de la popularité de la marche.": {
+    "fr": "Analyser les raisons de la popularité de la marche.",
+    "meaning": "步行",
+    "zh": "分析步行广受欢迎的原因。",
+    "applyToCurriculum": true
+  },
+  "manifestation\nVoici une manifestation.": {
+    "fr": "Voici une manifestation.",
+    "meaning": "示威活动",
+    "zh": "这是一场示威活动。",
+    "applyToCurriculum": false
+  },
+  "flacon\nVoici un flacon.": {
+    "fr": "Voici un flacon.",
+    "meaning": "小瓶",
+    "zh": "这是一个小瓶子。",
+    "applyToCurriculum": true
+  },
+  "confiance\nEn général, faites-vous confiance aux médias suivants ?": {
+    "fr": "En général, faites-vous confiance aux médias suivants ?",
+    "meaning": "信任",
+    "zh": "总体来说，您信任下列媒体吗？",
+    "applyToCurriculum": false
+  },
+  "démonstration": {
+    "fr": "Je commence à leur montrer que ça vaut n(n-1)/2, avec une méthode simple – un grand classique. Je n'irai pas jusqu'à dire que c'est une démonstration élégante.",
+    "meaning": "数学证明",
+    "zh": "我先用一个经典的简单方法证明结果是 n(n−1)/2。要说这个证明有多漂亮，倒也谈不上。"
+  },
+  "terrasse\nOn s'assoit en terrasse ?": {
+    "fr": "On s'assoit en terrasse ?",
+    "meaning": "露天座位",
+    "zh": "我们坐外面吧？"
+  },
+  "consultant": {
+    "fr": "J’ai cru comprendre qu’il était « expert ». À présent, tout le monde est expert ou consultant.",
+    "meaning": "顾问",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "observateur": {
+    "fr": "[…], l’observateur vouloit s'assurer si ce mieux étoit dû à la vertu vermifuge de la valériane, ou à ses propriétés nervines : […].",
+    "meaning": "观察者",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "tireur": {
+    "fr": "Les nouaïb […] sont des hordes absolument indisciplinées, mais parmi lesquelles on trouve certainement d’excellents cavaliers, des fantassins durs à la fatigue et de bons tireurs.",
+    "meaning": "射手"
+  },
+  "hollandais": {
+    "fr": "Mme de Fontanin perçut une courte discussion en hollandais.",
+    "meaning": "荷兰语",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "séduction": {
+    "fr": "[…], ces femmes d’une nature à part. Tout en elles est, en effet, plein de séduction : leurs poses sont aussi ravissantes que leur démarche ; […]",
+    "meaning": "魅力",
+    "zh": "这些女子自有过人之处，一举手一投足，连走路的姿态都让人着迷。"
+  },
+  "relâche": {
+    "fr": "Le chevalier des Grieux ayant employé plus d’une heure à ce récit, je le priai de prendre un peu de relâche, et de nous tenir compagnie à souper.",
+    "meaning": "休息，喘息"
+  },
+  "annuaire": {
+    "fr": "L’annuaire du Commerce maritime, de l’Institut, du Bureau des longitudes, des téléphones.",
+    "meaning": "名录",
+    "zh": "海运业名录、学会名录、经度局名录，还有电话号码簿。"
+  },
+  "alcoolique": {
+    "fr": "Ma mère était alcoolique.",
+    "meaning": "有酒精依赖的",
+    "zh": "我母亲有酒精依赖。"
+  },
+  "sélectionneur": {
+    "fr": "Qu’en dit le sélectionneur sénégalais Aliou Cissé ?",
+    "meaning": "国家队主教练"
+  },
+  "capsule": {
+    "fr": "La balsamine porte des capsules qui éclatent dès qu’on les touche. — Les têtes de pavot sont des capsules.",
+    "meaning": "蒴果",
+    "zh": "凤仙花的蒴果一碰就裂。罂粟结的也是蒴果。"
+  },
+  "lanceur": {
+    "fr": "Le décès de l’ancien lanceur gaucher originaire de Saint-André-Leblanc au Nouveau-Brunswick a fait écho jusqu’à l’intérieur du vestiaire du Canadien.",
+    "meaning": "投手"
+  },
+  "succéder": {
+    "fr": "Succéder à un royaume, succéder à l’empire, succéder à la couronne : Parvenir à la dignité royale, à l’empire, à la couronne, après un autre.",
+    "meaning": "继承（王位）",
+    "zh": "继承王位、帝位或王冠，指接替前任登上王位或帝位。"
+  },
+  "baigner": {
+    "fr": "Il est dangereux de se baigner dans cette rivière.",
+    "meaning": "下水游泳（代动词用法）",
+    "zh": "在这条河里游泳很危险。"
+  },
+  "dépassement": {
+    "fr": "À l’approche des passages prévus à l’intention des piétons, les conducteurs ne doivent effectuer de dépassement qu’après s’être assurés qu’aucun piéton n’est engagé sur le passage.",
+    "meaning": "超车"
+  },
+  "caramel": {
+    "fr": "Les mélasses, dont on extrait encore du sucre blanc […] servent aussi à la fabrication du caramel ; souvent même on les utilise en guise de sucre.",
+    "meaning": "焦糖"
+  },
+  "appréhender": {
+    "fr": "Aussi rien n'est-il plus naturel que de voir des policiers […] prendre, pour ne pas effaroucher leur proie, l'apparence des gars qu'ils ont la mission d'appréhender.",
+    "meaning": "逮捕"
+  },
+  "abc": {
+    "fr": "l'abc des mathématiques",
+    "meaning": "入门知识",
+    "zh": "数学入门知识。"
+  },
+  "enduit": {
+    "fr": "Quand l’enduit fin de finition a commencé à faire sa prise, on peut le talocher en faisant des 8 vers le haut et en ré-étalant la matière qui se dépose sur la taloche-éponge.",
+    "meaning": "抹灰层",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "compresseur": {
+    "fr": "Un matin, j’ai vu un propriétaire de SUV, qui avait un tract collé sur sa vitre, regonfler son pneu avec un petit compresseur manuel.",
+    "meaning": "压缩机",
+    "zh": "一天早上，我看见一位车主用小型手动气泵给轮胎补气，他的越野车窗上还贴着一张传单。",
+    "pos": "n.",
+    "gender": "m"
+  },
+  "condensation": {
+    "fr": "La nitratation s'opère dans des cuves en grès par 5 kilogrammes à la fois. Il se dégage d'abondantes vapeurs rutilantes qu'on récupère dans des tours de condensation.",
+    "meaning": "冷凝"
+  },
+  "épineux": {
+    "fr": "un problème épineux",
+    "meaning": "棘手的",
+    "zh": "一个棘手的问题。"
+  },
+  "abdos": {
+    "fr": "Tu fais trois-cents abdos par jour ? Ça me semble totalement impossible !",
+    "meaning": "腹肌练习",
+    "zh": "你每天做三百个腹肌练习？我觉得这根本做不到！"
+  },
+  "relaxer": {
+    "fr": "Pourquoi ne pas garder au moins une journée pour relaxer?",
+    "meaning": "放松"
+  },
+  "dériver": {
+    "fr": "On a dû plusieurs fois dériver la Bièvre.",
+    "meaning": "使改道",
+    "zh": "人们曾多次让比埃夫尔河改道。"
+  },
+  "abdication": {
+    "fr": "Après l'abdication expresse ou légale, le roi sera dans la classe des citoyens, et pourra être accusé et jugé comme eux pour les actes postérieurs à son abdication.",
+    "meaning": "退位"
+  },
+  "attiser": {
+    "fr": "Attiser les haines, la discorde.",
+    "meaning": "煽动",
+    "zh": "煽动仇恨，挑起不和。"
+  },
+  "décompresser": {
+    "fr": "J’ai besoin de décompresser après cette semaine de travail intense.",
+    "meaning": "放松",
+    "zh": "这周工作这么紧张，我得好好放松一下。"
+  },
+  "expirer": {
+    "fr": "Bien que sur le point d’expirer le Bouddha se sent encore la force de recevoir une foule d’arhats les uns après les autres et de leur adresser des exhortations.",
+    "meaning": "临终，断气"
+  },
+  "méfait": {
+    "fr": "Je mentionne, en passant, les méfaits du micronationalisme.",
+    "meaning": "危害"
+  },
+  "ravisseur": {
+    "fr": "Arnaud, le fils de l’opérateur en bois de rose de Toamasina a été retrouvé, hier, en fin d’après-midi à Andranomadio. Un des ravisseurs a été arrêté lors de l’accrochage avec la police.",
+    "meaning": "绑匪"
+  },
+  "réinitialiser": {
+    "fr": "Mais m’sieur, wèche ! J'en ai encore pour dix minutes, le temps de réinitialiser la plateforme et tout quoi. Allez à pied, ce sera plus rapide !",
+    "meaning": "重置"
+  },
+  "aiguiller": {
+    "fr": "Aiguiller une discussion, c’est la diriger vers un certain objet, d’ordinaire en la détournant de son objet initial",
+    "meaning": "引导",
+    "zh": "引导讨论，就是把话题引向某个方向，通常会使它偏离原来的主题。"
   }
 }

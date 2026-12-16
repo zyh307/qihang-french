@@ -10,6 +10,8 @@ import {wordAudioEntries} from '../domain/word-display.js';
 import {recordSnapshot} from './browser-database.js';
 import {addBrowserRecords,readBrowserRecords,zipRecords} from './records-backup.js';
 import {registerForm} from '../domain/form-relations.js';
+import {IMPORTED_LESSON_NOTE_LIMIT} from '../domain/quick-import.js';
+import {masterSoundEnabled} from '../../oral-assistant/web/master-audio.js';
 export function chooseFile(accept,multiple=false) {
   return new Promise(resolve => {
     const input = document.createElement('input'); input.type = 'file'; input.accept = accept; input.multiple=multiple; input.style.display = 'none'; document.body.appendChild(input);
@@ -43,6 +45,7 @@ export async function readBackup(file) {
   const records=await readBrowserRecords(files),data = await parseJSONText(strFromU8(files['snapshot.json']));
   for(const name of ['learnGroupSize','reviewGroupSize'])if(data.settings?.[name]!==undefined&&(!Number.isInteger(data.settings[name])||data.settings[name]<3||data.settings[name]>15))throw new Error('每组词数应为3—15 / De 3 à 15 mots par série.');
   if(data.settings?.sounds!==undefined&&typeof data.settings.sounds!=='boolean')throw new Error('声音设置无效 / Sons invalides.');
+  if(data.settings?.masterSound!==undefined&&typeof data.settings.masterSound!=='boolean')throw Error('声音设置无效 / Sons invalides.');
   if(data.settings?.builtInKeyboard!==undefined&&typeof data.settings.builtInKeyboard!=='boolean')throw new Error('键盘设置无效 / Clavier invalide.');
   if(data.settings?.articleMode&&!['choice','typed'].includes(data.settings.articleMode))throw new Error('冠词设置无效 / Mode des articles invalide.');
   if(data.settings?.reviewMode&&!['both','spelling'].includes(data.settings.reviewMode))throw new Error('复习设置无效 / Mode de révision invalide.');
@@ -64,15 +67,18 @@ export async function readBackup(file) {
    const validId=id=>typeof id==='string'&&/^L\d{2,}$/.test(id)&&Number.isSafeInteger(Number(id.slice(1)))&&Number(id.slice(1))>0;
    if(data[members]!==undefined&&(!data[members]||Array.isArray(data[members])||typeof data[members]!=='object'||Object.values(data[members]).some(r=>!r||!Number.isFinite(r.at)||r.at<0||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||r.lessonId!==undefined&&!validId(r.lessonId)||r.lessonIds!==undefined&&(!Array.isArray(r.lessonIds)||!r.lessonIds.length||r.lessonIds.some(id=>!validId(id))||new Set(r.lessonIds).size!==r.lessonIds.length))))throw Error('导入课次无效 / Leçons importées invalides.');
    if(Object.values(data[members]||{}).some(r=>r.units!==undefined&&(!r.units||typeof r.units.infinitive!=='boolean'||!Array.isArray(r.units.tenses)||r.units.tenses.length>3||new Set(r.units.tenses).size!==r.units.tenses.length||r.units.tenses.some(t=>!TENSES.some(item=>item.id===t)))))throw Error('导入词条范围无效 / Éléments importés invalides.');
+   if(Object.values(data[members]||{}).some(r=>r.lessonOrders!==undefined&&(!r.lessonOrders||typeof r.lessonOrders!=='object'||Array.isArray(r.lessonOrders)||Object.entries(r.lessonOrders).some(([id,order])=>!validId(id)||!Number.isSafeInteger(order)||order<1||order>data[serial]))))throw Error('导入顺序无效 / Ordre invalide.');
    if(data[orders]!==undefined){const values=Object.values(data[orders]);if(!data[orders]||Array.isArray(data[orders])||values.some(n=>!Number.isSafeInteger(n)||n<1)||new Set(values).size!==values.length||!Number.isSafeInteger(data[serial])||data[serial]<Math.max(0,...values))throw Error('导入顺序无效 / Ordre invalide.');}
-   if(data[catalog]!==undefined&&(!data[catalog]||Array.isArray(data[catalog])||typeof data[catalog]!=='object'||Object.entries(data[catalog]).some(([id,r])=>!validId(id)||!r||r.id!==id||r.order!==Number(id.slice(1)))))throw Error('课次目录无效 / Catalogue invalide.');
+   if(data[catalog]!==undefined&&(!data[catalog]||Array.isArray(data[catalog])||typeof data[catalog]!=='object'||Object.entries(data[catalog]).some(([id,r])=>!validId(id)||!r||r.id!==id||r.order!==Number(id.slice(1))||(r.note!==undefined&&(typeof r.note!=='string'||r.note.length>IMPORTED_LESSON_NOTE_LIMIT)))))throw Error('课次目录无效 / Catalogue invalide.');
   }
   if(data.errorHistory!==undefined&&(!data.errorHistory||typeof data.errorHistory!=='object'||Array.isArray(data.errorHistory)||Object.values(data.errorHistory).some(h=>!h||['count','reviewCount','cycleReviews'].some(key=>!Number.isInteger(h[key])||h[key]<0)||['lastReviewDate','lastErrorDate'].some(key=>h[key]!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(h[key])))))throw new Error('错题历史无效 / Historique d’erreurs invalide.');
   if(data.reminders?.badges&&Object.values(data.reminders.badges).some(b=>!b||typeof b.pending!=='boolean'||!Array.isArray(b.acknowledged)||!b.acknowledged.every(id=>typeof id==='string')||(b.ackDate!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(b.ackDate))))throw new Error('提醒记录无效 / Rappels invalides.');
   for(const field of ['lastPopupDates','lastSentDates'])if(data.reminders?.[field]&&Object.values(data.reminders[field]).some(value=>typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)))throw new Error('提醒日期无效 / Date de rappel invalide.');
   if (data.lessonAdditions!==undefined && (!data.lessonAdditions || typeof data.lessonAdditions!=='object' || Array.isArray(data.lessonAdditions) ||
       Object.entries(data.lessonAdditions).some(([key,refs])=>!/^(inspire[1-4]|fos1):L\d+$/.test(key)||!Array.isArray(refs)||refs.some(ref=>
-        !ref||typeof ref.lesson!=='string'||!ref.lesson.includes(':')||typeof ref.word!=='string'||!/^w\d{6}$/.test(ref.word)))))
+        !ref||typeof ref.lesson!=='string'||!ref.lesson.includes(':')||typeof ref.word!=='string'||!/^w\d{6}$/.test(ref.word)||
+        ref.units!==undefined&&(!ref.units||typeof ref.units.infinitive!=='boolean'||!Array.isArray(ref.units.tenses)||ref.units.tenses.length>3||
+          new Set(ref.units.tenses).size!==ref.units.tenses.length||ref.units.tenses.some(tense=>!TENSES.some(item=>item.id===tense)))))))
     throw Error('课次补充词条无效 / Mots ajoutés invalides.');
   migrateSessions(data);
   const assets = [], seen = new Set();
@@ -138,6 +144,7 @@ let currentAudio, currentUrl, audioSerial=0;
 export function stopAudio() { stopSpeech();audioSerial++; if (currentAudio) { currentAudio.pause(); currentAudio.removeAttribute('src'); currentAudio = null; } if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; } }
 export async function playAudio(form, repository, ended) {
   stopAudio();
+  if(!masterSoundEnabled()){ended?.();return;}
   const token=audioSerial;
   if(form.audioKey?.startsWith('tts:')){const text=decodeURIComponent(form.audioKey.slice(4));if(!text.trim()||text.length>3000)throw Error('语音内容无效 / Texte invalide.');return await playSpeech(text,ended);}
   if (!form.audioKey) throw new Error('尚未提供录音 / Audio non disponible.');

@@ -1,6 +1,13 @@
-// Learning day is day one; regular reviews stay anchored to that date.
+// Learning day is day one. Reviews through day 90 are anchored to that date.
 export const REVIEW_DAYS=[2,4,7,15,30,60,90];
+export const reviewStrategies=['smart','spelling','both'];
+export function reviewStrategy(settings){
+ if(reviewStrategies.includes(settings?.reviewStrategy))return settings.reviewStrategy;
+ return settings?.reviewMode==='spelling'?'spelling':'smart';
+}
 const offsets=REVIEW_DAYS.map(n=>n-1),lastOffset=offsets.at(-1);
+const longReviewIntervals=[30,60,90,120,180];
+const recallOffset=15-1,minimumMasteryInterval=120,requiredLongReviewPasses=4;
 const datePattern=/^\d{4}-\d{2}-\d{2}$/;
 export function shiftDate(value,n){const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function elapsed(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);}
@@ -13,17 +20,46 @@ export function nextNormalReview(anchor,today){
  const cycle=Math.max(1,Math.floor((elapsed(anchor,today)-lastOffset)/30)+1);
  return {reviewIndex:offsets.length,due:shiftDate(anchor,lastOffset+cycle*30),longReview:true};
 }
+export function reviewHasExtraDue(form,today,settings){
+ const retry=settings?.reviewErrorRetry!==false&&datePattern.test(form?.retryDue||'')&&form.retryDue<=today;
+ return retry||!!form?.remedialDates?.some(date=>datePattern.test(date||'')&&date<=today);
+}
+export function reviewRequiresRecall(form,today){
+ const anchor=form?.reviewAnchor||form?.learnedAt;
+ return !!anchor&&today>=shiftDate(anchor,recallOffset);
+}
 export function isNormalReview(form,today){
  return !!form&&((!!form.due&&form.due<=today)||form.lastNormalReviewedAt===today);
 }
-export function completeReviewRecord(form,settings,today,failed){
+export function completeReviewRecord(form,settings,today,failed,{adaptive=true,independentRecall=false}={}){
  if(!form.learnedAt){const remedialDates=form.remedialDates||[];Object.assign(form,newReviewRecord(today),{remedialDates});delete form.pendingLearning;}
  const anchor=form.reviewAnchor||form.learnedAt;
  // A retry is a single extra visit, not a new daily review chain. A normal
  // review (including an overdue one) may create one next-day retry. Multiple
  // attempts on that normal-review day still belong to the same normal visit.
  const normalReview=isNormalReview(form,today);
- if(form.lastNormalReviewedAt!==today&&form.due&&form.due<=today){Object.assign(form,nextNormalReview(anchor,today));form.lastNormalReviewedAt=today;}
+ const firstNormalReviewToday=normalReview&&form.lastNormalReviewedAt!==today;
+ if(adaptive&&normalReview&&today>=shiftDate(anchor,lastOffset)){
+  if(failed)delete form.longReviewPasses;
+  if(firstNormalReviewToday){
+   const extraDue=reviewHasExtraDue(form,today,settings);
+   const eligible=independentRecall&&!failed&&!extraDue;
+   if(eligible)form.longReviewPasses=(form.longReviewPasses||0)+1;
+   if(eligible&&form.longReviewInterval>=minimumMasteryInterval&&form.longReviewPasses>=requiredLongReviewPasses){
+    Object.assign(form,{known:true,due:null,lastReviewedAt:today,lastNormalReviewedAt:today,scheduleVersion:3});
+    delete form.retryDue;
+    delete form.remedialDates;
+    return;
+   }
+  }
+  if(firstNormalReviewToday||failed){
+   const previousInterval=longReviewIntervals.indexOf(form.longReviewInterval);
+   const currentIndex=Math.max(0,previousInterval);
+   const interval=longReviewIntervals[failed?0:Math.min(currentIndex+1,longReviewIntervals.length-1)];
+   Object.assign(form,{reviewIndex:offsets.length,due:shiftDate(today,interval),longReview:true,longReviewInterval:interval});
+  }
+ }else if(firstNormalReviewToday)Object.assign(form,nextNormalReview(anchor,today));
+ if(firstNormalReviewToday)form.lastNormalReviewedAt=today;
  if(form.retryDue&&form.retryDue<=today)delete form.retryDue;
  if(failed&&normalReview&&settings.reviewErrorRetry!==false)form.retryDue=shiftDate(today,1);
  form.lastReviewedAt=today;form.known=false;form.scheduleVersion=3;

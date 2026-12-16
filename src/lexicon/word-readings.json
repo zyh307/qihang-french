@@ -1,5 +1,316 @@
 [
   {
+    "id":"lex87234b22ed2620bd6aac","word":"montrer","pos":"v.","gender":null,
+    "meanings":["显示","表明","展示","指给……看"],"primaryMeaning":"显示",
+    "forms":[{"text":"montrer","gender":null,"tested":true,"ipa":"/mɔ̃.tʁe/"}],
+    "example":{"fr":"Les résultats montrent une baisse des prix.","zh":"结果显示价格有所下降。","meaning":"显示","authored":true}
+  },
+  {
+    "id":"lex97a27eaa1d95f26de88b","word":"exprimer","pos":"v.","gender":null,
+    "meanings":["表达","表示","表现"],"primaryMeaning":"表达",
+    "forms":[{"text":"exprimer","gender":null,"tested":true,"ipa":"/ɛks.pʁi.me/"}],
+    "example":{"fr":"Elle exprime son opinion avec calme.","zh":"她平静地表达自己的看法。","meaning":"表达","authored":true}
+  },
+  {
+    "id":"lexb26482ae504ac9153851","word":"signifier","pos":"v.","gender":null,
+    "meanings":["意味着","意为","告知"],"primaryMeaning":"意味着",
+    "forms":[{"text":"signifier","gender":null,"tested":true,"ipa":"/si.ɲi.fje/"}],
+    "example":{"fr":"Que signifie ce symbole ?","zh":"这个符号是什么意思？","meaning":"意味着","authored":true}
+  },
+  {
+    "id":"lex219f4200e107e58ee249","word":"démontrer","pos":"v.","gender":null,
+    "meanings":["证明","演示"],"primaryMeaning":"证明",
+    "forms":[{"text":"démontrer","gender":null,"tested":true,"ipa":"/de.mɔ̃.tʁe/"}],
+    "example":{"fr":"Nous allons démontrer ce théorème.","zh":"我们将证明这条定理。","meaning":"证明","authored":true}
+  },
+  {
+    "id":"lex39f8237430500122477a","word":"révéler","pos":"v.","gender":null,
+    "meanings":["揭示","透露","使显影"],"primaryMeaning":"揭示",
+    "forms":[{"text":"révéler","gender":null,"tested":true,"ipa":"/ʁe.ve.le/"}],
+    "example":{"fr":"Cette étude révèle un lien entre les deux phénomènes.","zh":"这项研究揭示了两种现象之间的联系。","meaning":"揭示","authored":true}
+  },
+  {
+    "id":"lex49a1929e41eb768ccfa7","word":"témoigner","pos":"v.","gender":null,
+    "meanings":["表明","作证","表达"],"primaryMeaning":"表明",
+    "forms":[{"text":"témoigner","gender":null,"tested":true,"ipa":"/te.mwa.ɲe/"}],
+    "example":{"fr":"Ce geste témoigne de sa confiance.","zh":"这个举动表明了他的信任。","meaning":"表明","authored":true}
+  },
+  {
+    "id":"lex4acc7404da9bde55bf5c","word":"attester","pos":"v.","gender":null,
+    "meanings":["证实","作证"],"primaryMeaning":"证实",
+    "forms":[{"text":"attester","gender":null,"tested":true,"ipa":"/a.tɛs.te/"}],
+    "example":{"fr":"Ce document atteste son identité.","zh":"这份文件能证明他的身份。","meaning":"证实","authored":true}
+  },
+  {
+    "id":"lexef00594297f1ff8bd982","word":"prouver","pos":"v.","gender":null,
+    "meanings":["证明","表明"],"primaryMeaning":"证明",
+    "forms":[{"text":"prouver","gender":null,"tested":true,"ipa":"/pʁu.ve/"}],
+    "example":{"fr":"Ces chiffres prouvent que la méthode fonctionne.","zh":"这些数据证明了这个方法有效。","meaning":"证明","authored":true}
+  },
+  {
+    "id":"lex7b5454f75089acf2693b","word":"les","pos":"art.","gender":null,
+    "meanings":["复数定冠词"],"primaryMeaning":"复数定冠词",
+    "forms":[{"text":"les","gender":null,"tested":true,"ipa":"/le/"}],
+    "example":{"fr":"Les enfants jouent dans le jardin.","zh":"孩子们正在花园里玩。","meaning":"复数定冠词","authored":true}
+  },
+  {
+    "id":"lex088fa6915cd31b8d26d9","word":"pluriel","pos":"n.","gender":"m",
+    "meanings":["复数"],"primaryMeaning":"复数（语法）",
+    "forms":[{"text":"pluriel","gender":"m","tested":true,"ipa":"/ply.ʁjɛl/"}],
+    "example":{"fr":"En français, on ajoute souvent un s au pluriel.","zh":"法语中，变成复数时常在词尾加 s。","meaning":"复数","authored":true}
+  },
+  {
+    "id":"lex0d822e9205cf44303aee","word":"nombre complexe","pos":"n.","gender":"m",
+    "meanings":["复数"],"primaryMeaning":"复数（数学）",
+    "forms":[{"text":"nombre complexe","gender":"m","tested":true,"ipa":"/nɔ̃bʁ kɔ̃.plɛks/"}],
+    "example":{"fr":"Un nombre complexe a une partie réelle et une partie imaginaire.","zh":"复数有实部和虚部。","meaning":"复数","authored":true}
+  },
+  {
+    "id":"lexaa74a3bb1473bd3f9de7","word":"nourriture","pos":"n.","gender":"f",
+    "meanings":["食物","膳食"],"primaryMeaning":"食物",
+    "forms":[{"text":"nourriture","gender":"f","tested":true,"ipa":"/nu.ʁi.tyʁ/"}],
+    "example":{"fr":"Il reste de la nourriture dans le frigo.","zh":"冰箱里还剩些食物。","meaning":"食物","authored":true}
+  },
+  {
+    "id":"lexa4a8323e407f51dd2b3d","word":"chère","pos":"n.","gender":"f",
+    "meanings":["饭菜","膳食","菜肴"],"primaryMeaning":"饭菜",
+    "forms":[{"text":"chère","gender":"f","tested":true,"ipa":"/ʃɛʁ/"}],
+    "example":{"fr":"Mon grand-père aime la bonne chère.","zh":"我爷爷喜欢美食。","meaning":"饭菜","authored":true}
+  },
+  {
+    "id":"lexf4cd84cc10bc183119db","word":"bouffe","pos":"n.","gender":"f",
+    "meanings":["饭菜","食物"],"primaryMeaning":"饭菜",
+    "forms":[{"text":"bouffe","gender":"f","tested":true,"ipa":"/buf/"}],
+    "example":{"fr":"La bouffe est bonne ici !","zh":"这儿的饭真好吃！","meaning":"饭菜","authored":true}
+  },
+  {
+    "id":"lex695cd23d95a04afe5ab9","word":"mets","pos":"n.","gender":"m",
+    "meanings":["菜肴"],"primaryMeaning":"菜肴",
+    "forms":[{"text":"mets","gender":"m","tested":true,"ipa":"/mɛ/"}],
+    "example":{"fr":"Le chef a préparé un mets délicat.","zh":"主厨做了一道精致的菜。","meaning":"菜肴","authored":true}
+  },
+  {
+    "id":"lexa91792fb90afc8fe8bc8","word":"comptable","pos":"adj.","gender":null,
+    "meanings":["会计的","财务的","负有责任的"],"primaryMeaning":"会计的",
+    "forms":[{"text":"comptable","gender":null,"tested":true,"ipa":"/kɔ̃.tabl/"}],
+    "example":{"fr":"Nous utilisons un logiciel comptable.","zh":"我们使用一款会计软件。","meaning":"会计的","authored":true}
+  },
+  {
+    "id":"lex-comptable-profession","word":"comptable","pos":"n.","gender":"m",
+    "matchSpelling":true,"splitSense":true,
+    "legacyChoices":[{"id":"lexa91792fb90afc8fe8bc8","meaning":"会计，会计员，会计师"},{"id":"lexa91792fb90afc8fe8bc8","meaning":"会计"},{"id":"lexa91792fb90afc8fe8bc8","meaning":"会计员"},{"id":"lexa91792fb90afc8fe8bc8","meaning":"会计师"}],
+    "meanings":["会计","会计师"],"primaryMeaning":"会计",
+    "forms":[{"text":"comptable","gender":"m","tested":true,"ipa":"/kɔ̃.tabl/"},{"text":"comptable","gender":"f","tested":false,"ipa":"/kɔ̃.tabl/"}],
+    "example":{"fr":"La comptable vérifie les factures.","zh":"这位女会计正在核对发票。","meaning":"会计","authored":true}
+  },
+  {
+    "id":"lexfa78f2cf84bbbcf7e3a5","word":"comptabilité","pos":"n.","gender":"f",
+    "meanings":["会计学","会计工作","账目"],"primaryMeaning":"会计学",
+    "forms":[{"text":"comptabilité","gender":"f","tested":true,"ipa":"/kɔ̃.ta.bi.li.te/"}],
+    "example":{"fr":"Elle étudie la comptabilité.","zh":"她正在学会计学。","meaning":"会计学","authored":true}
+  },
+  {
+    "id":"lex4253b26276c403fde18d","word":"comptabiliser","pos":"v.","gender":null,
+    "meanings":["记账","计入","统计"],"primaryMeaning":"记账",
+    "forms":[{"text":"comptabiliser","gender":null,"tested":true,"ipa":"/kɔ̃.ta.bi.li.ze/"}],
+    "example":{"fr":"Il faut comptabiliser cette dépense.","zh":"这笔支出需要入账。","meaning":"记账","authored":true}
+  },
+  {
+    "id":"lex4103972208ac7de33e1e","word":"derrière","pos":"adv.","gender":null,
+    "meanings":["在后面"],"primaryMeaning":"在后面",
+    "forms":[{"text":"derrière","gender":null,"tested":true,"ipa":"/dɛ.ʁjɛʁ/"}],
+    "example":{"fr":"Le jardin est derrière.","zh":"花园在后面。","meaning":"在后面","authored":true}
+  },
+  {
+    "id":"lex-adv-droit","word":"droit","pos":"adv.","gender":null,
+    "meanings":["径直"],"primaryMeaning":"径直",
+    "forms":[{"text":"droit","gender":null,"tested":true,"ipa":"/dʁwa/"}],
+    "example":{"fr":"Continuez tout droit.","zh":"请继续直走。","meaning":"径直","authored":true}
+  },
+  {
+    "id":"lex1d442c2870b2f9943968","word":"gratin","pos":"n.","gender":"m",
+    "meanings":["焗烤菜","上流社会"],"primaryMeaning":"焗烤菜",
+    "forms":[{"text":"gratin","gender":"m","tested":true,"ipa":"/ɡʁa.tɛ̃/"}],
+    "example":{"fr":"Le gratin sort du four.","zh":"焗烤菜出炉了。","meaning":"焗烤菜","authored":true}
+  },
+  {
+    "id":"lex-adj-rectangle","word":"rectangle","pos":"adj.","gender":null,"aliases":[],
+    "meanings":["直角的"],"primaryMeaning":"直角的",
+    "forms":[{"text":"rectangle","gender":null,"tested":true,"ipa":"/ʁɛk.tɑ̃ɡl/"}],
+    "example":{"fr":"Un triangle rectangle possède un angle droit.","zh":"直角三角形有一个直角。","meaning":"直角的","authored":true}
+  },
+  {
+    "id":"lex-adj-secant","word":"sécant","pos":"adj.","gender":"m","aliases":["sécante"],
+    "meanings":["相交的"],"primaryMeaning":"相交的",
+    "forms":[{"text":"sécant","gender":"m","tested":true,"ipa":"/se.kɑ̃/"},{"text":"sécante","gender":"f","tested":true,"ipa":"/se.kɑ̃t/"}],
+    "example":{"fr":"Ces droites sécantes se coupent en un point.","zh":"这些相交线交于一点。","meaning":"相交的","authored":true}
+  },
+  {
+    "id":"lex-adj-correspondant","word":"correspondant","pos":"adj.","gender":"m","aliases":["correspondante"],
+    "meanings":["对应的"],"primaryMeaning":"对应的",
+    "forms":[{"text":"correspondant","gender":"m","tested":true,"ipa":"/kɔ.ʁɛs.pɔ̃.dɑ̃/"},{"text":"correspondante","gender":"f","tested":true,"ipa":"/kɔ.ʁɛs.pɔ̃.dɑ̃t/"}],
+    "example":{"fr":"Ces deux angles correspondants sont égaux.","zh":"这两个同位角相等。","meaning":"对应的","authored":true}
+  },
+  {
+    "id":"lex-adj-oppose","word":"opposé","pos":"adj.","gender":"m","aliases":["opposée"],
+    "meanings":["相对的"],"primaryMeaning":"相对的",
+    "forms":[{"text":"opposé","gender":"m","tested":true,"ipa":"/ɔ.po.ze/"},{"text":"opposée","gender":"f","tested":false,"ipa":"/ɔ.po.ze/"}],
+    "example":{"fr":"Les angles opposés par le sommet sont égaux.","zh":"对顶角相等。","meaning":"相对的","authored":true}
+  },
+  {
+    "id":"lex-adj-logique","word":"logique","pos":"adj.","gender":null,"aliases":[],
+    "meanings":["合乎逻辑的"],"primaryMeaning":"合乎逻辑的",
+    "forms":[{"text":"logique","gender":null,"tested":true,"ipa":"/lɔ.ʒik/"}],
+    "example":{"fr":"Le programme aide à prendre des décisions logiques.","zh":"这个程序有助于做出合理的决定。","meaning":"合乎逻辑的","authored":true}
+  },
+  {
+    "id":"lexb35bf2771008ffb95656","word":"rationnel","pos":"adj.","gender":"m","aliases":["rationnelle"],
+    "meanings":["合乎理性的","合理的"],"primaryMeaning":"合乎理性的",
+    "forms":[{"text":"rationnel","gender":"m","tested":true,"ipa":"/ʁa.sjɔ.nɛl/"},{"text":"rationnelle","gender":"f","tested":false,"ipa":"/ʁa.sjɔ.nɛl/"}],
+    "example":{"fr":"C’est un choix rationnel.","zh":"这是一个理性的选择。","meaning":"合乎理性的","authored":true}
+  },
+  {
+    "id":"lex0017e6def0eae4e7b597","word":"voisin","pos":"adj.","gender":"m","aliases":["voisine"],
+    "meanings":["相邻的","近似的"],"primaryMeaning":"相邻的",
+    "forms":[{"text":"voisin","gender":"m","tested":true,"ipa":"/vwa.zɛ̃/"},{"text":"voisine","gender":"f","tested":true,"ipa":"/vwa.zin/"}],
+    "example":{"fr":"Ils habitent dans le village voisin.","zh":"他们住在邻村。","meaning":"相邻的","authored":true}
+  },
+  {
+    "id":"lex8d16498453b03d4420d9","word":"chocolat","pos":"adj.","gender":null,"aliases":[],
+    "meanings":["巧克力色的"],"primaryMeaning":"巧克力色的",
+    "forms":[{"text":"chocolat","gender":null,"tested":true,"ipa":"/ʃɔ.kɔ.la/"}],
+    "example":{"fr":"Elle porte une robe chocolat.","zh":"她穿着一条巧克力色的连衣裙。","meaning":"巧克力色的","authored":true}
+  },
+  {
+    "id":"lexb89a199ea81b6a925de7","word":"cave","pos":"adj.","gender":null,"aliases":[],
+    "meanings":["凹陷的"],"primaryMeaning":"凹陷的",
+    "forms":[{"text":"cave","gender":null,"tested":true,"ipa":"/kav/"}],
+    "example":{"fr":"Il a les joues caves.","zh":"他的双颊凹陷。","meaning":"凹陷的","authored":true}
+  },
+  {
+    "id":"lexdb5c59b93f6cd5ed10e2","word":"tiers","pos":"adj.","gender":"m","aliases":["tierce"],
+    "meanings":["第三方的"],"primaryMeaning":"第三方的",
+    "forms":[{"text":"tiers","gender":"m","tested":true,"ipa":"/tjɛʁ/"},{"text":"tierce","gender":"f","tested":true,"ipa":"/tjɛʁs/"}],
+    "example":{"fr":"Une tierce personne a signé le document.","zh":"第三方在文件上签了字。","meaning":"第三方的","authored":true}
+  },
+  {
+    "id":"lexa6993f8f3f26eb9a2f2d","word":"droit","pos":"adj.","gender":"m","aliases":["droite"],
+    "meanings":["直的","正直的","右边的"],"primaryMeaning":"直的",
+    "forms":[{"text":"droit","gender":"m","tested":true,"ipa":"/dʁwa/"},{"text":"droite","gender":"f","tested":true,"ipa":"/dʁwat/"}],
+    "example":{"fr":"Un angle droit mesure quatre-vingt-dix degrés.","zh":"直角等于九十度。","meaning":"直的","authored":true}
+  },
+  {
+    "id":"lex59d8d8f6bad77d421c7d","word":"moyen","pos":"n.","gender":"m","aliases":[],
+    "meanings":["方式","手段"],"primaryMeaning":"方式",
+    "forms":[{"text":"moyen","gender":"m","tested":true,"ipa":"/mwa.jɛ̃/"}],
+    "example":{"fr":"La voiture est un moyen de transport.","zh":"汽车是一种交通工具。","meaning":"方式","authored":true}
+  },
+  {
+    "id":"lex60289ba022749934c391","word":"altruiste","pos":"n.","gender":"m","aliases":[],
+    "meanings":["利他主义者"],"primaryMeaning":"利他主义者",
+    "forms":[{"text":"altruiste","gender":"m","tested":true,"ipa":"/al.tʁɥist/"}],
+    "example":{"fr":"Un altruiste pense aux autres.","zh":"利他主义者会为他人着想。","meaning":"利他主义者","authored":true}
+  },
+  {
+    "id": "lex7cf774032be0fcc9edbd",
+    "word": "carré", "pos": "adj.", "gender": "m",
+    "aliases": ["carrée","carrés","carrées"],
+    "meanings": ["平方的","正方形的","棱角分明的","直截了当的"],
+    "primaryMeaning": "平方的",
+    "forms": [
+      {"text":"carré","gender":"m","tested":true,"ipa":"/ka.ʁe/"},
+      {"text":"carrée","gender":"f","tested":false,"ipa":"/ka.ʁe/"}
+    ],
+    "example": {"fr":"La racine carrée de neuf est trois.","zh":"九的平方根是三。","meaning":"平方的","source":"FOS 1 · L03"}
+  },
+  {
+    "id": "lexd2b7fdcec13b55cfca68",
+    "word":"carrée","pos":"n.","gender":"f","domain":"music","splitSense":true,
+    "meanings":["倍全音符"],"primaryMeaning":"倍全音符",
+    "forms":[{"text":"carrée","gender":"f","tested":true,"ipa":"/ka.ʁe/"}],
+    "example":{"fr":"Une carrée vaut deux rondes.","zh":"一个倍全音符的时值等于两个全音符。","meaning":"倍全音符","authored":true}
+  },
+  {
+    "id":"lex-moyen-adjective","word":"moyen","pos":"adj.","gender":"m",
+    "aliases":["moyenne","moyens","moyennes"],
+    "meanings":["平均的","中等的"],"primaryMeaning":"平均的",
+    "forms":[
+      {"text":"moyen","gender":"m","tested":true,"ipa":"/mwa.jɛ̃/"},
+      {"text":"moyenne","gender":"f","tested":true,"ipa":"/mwa.jɛn/"}
+    ],
+    "example":{"fr":"La vitesse moyenne est de cent kilomètres par heure.","zh":"平均速度为每小时一百公里。","meaning":"平均的","authored":true}
+  },
+  {
+    "id": "lexc13bab024988cdb33ada",
+    "legacyIds": ["lexd0b0999f603e3708ff4c", "fos-w600121-0", "fos-w600121-1"],
+    "courseIds": ["w600121"],
+    "word": "gradué", "aliases": ["graduée"], "pos": "adj.", "gender": "m",
+    "matchSpelling": true,
+    "meanings": ["刻度的"], "primaryMeaning": "刻度的",
+    "invalidMeanings": ["女大学毕业生", "分度的、大学毕业生", "大学毕业生"],
+    "forms": [
+      {"text":"gradué","gender":"m","tested":true,"ipa":"/ɡʁa.dɥe/"},
+      {"text":"graduée","gender":"f","tested":false,"ipa":"/ɡʁa.dɥe/"}
+    ],
+    "example": {
+      "fr":"Cette règle graduée permet de mesurer une longueur.",
+      "zh":"这把带刻度的尺可用于测量长度。","meaning":"刻度的","source":"FOS 1 · L03"
+    }
+  },
+  {
+    "id":"lex415473a357d9d696222e","courseIds":["w600122"],
+    "word":"graduation","pos":"n.","gender":"f",
+    "meanings":["刻度"],"primaryMeaning":"刻度",
+    "invalidMeanings":["分度\n* 正体: 分度[电机工程]"],
+    "forms":[{"text":"graduation","gender":"f","tested":true,"ipa":"/ɡʁa.dɥa.sjɔ̃/"}],
+    "example":{"fr":"Chaque graduation de la règle correspond à un millimètre.","zh":"尺上的每一格刻度表示一毫米。","meaning":"刻度","source":"FOS 1 · L03"}
+  },
+  {
+    "id": "lexbb7eb20b06af8a70c355",
+    "word": "policier",
+    "aliases": ["policière"],
+    "pos": "n.",
+    "gender": "m",
+    "matchSpelling": true,
+    "meanings": ["警察"],
+    "primaryMeaning": "警察",
+    "invalidMeanings": ["警察的", "警察题材电影"],
+    "forms": [
+      {"text": "policier", "gender": "m", "tested": true, "ipa": "/pɔ.li.sje/"},
+      {"text": "policière", "gender": "f", "tested": true, "ipa": "/pɔ.li.sjɛʁ/"}
+    ],
+    "example": {
+      "fr": "Si tu te perds dans une rue, demande à un policier.",
+      "zh": "如果你迷路了，请向警察问路。",
+      "meaning": "警察",
+      "source": "Tatoeba #565861 · qdii · CC BY 2.0",
+      "url": "https://tatoeba.org/en/sentences/show/565861"
+    }
+  },
+  {
+    "id": "lex-policier-adjectif",
+    "word": "policier",
+    "aliases": ["policière"],
+    "pos": "adj.",
+    "gender": "m",
+    "matchSpelling": true,
+    "meanings": ["警察的，警方的", "侦探题材的"],
+    "primaryMeaning": "警察的，警方的",
+    "forms": [
+      {"text": "policier", "gender": "m", "tested": true, "ipa": "/pɔ.li.sje/"},
+      {"text": "policière", "gender": "f", "tested": false, "ipa": "/pɔ.li.sjɛʁ/"}
+    ],
+    "source": "Dictionnaire de l’Académie française",
+    "sourceUrl": "https://www.dictionnaire-academie.fr/article/A9P3170",
+    "example": {
+      "fr": "Une patrouille policière est arrivée.",
+      "zh": "一支警察巡逻队到了。",
+      "meaning": "警察的，警方的",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
     "id": "lex79b996059587d5c6afb9",
     "legacyIds": [
       "lex85f7ceb545d1a2d55308"
@@ -957,7 +1268,8 @@
     "gender": "m",
     "splitSense": true,
     "meanings": [
-      "平坦的，平的"
+      "平坦的，平的",
+      "乏味的，平淡的"
     ],
     "primaryMeaning": "平坦的，平的",
     "forms": [
@@ -980,7 +1292,10 @@
       "meaning": "平坦的，平的",
       "source": "启航法语编写",
       "authored": true
-    }
+    },
+    "legacyIds": [
+      "lex3b56c3520006aaeb038c"
+    ]
   },
   {
     "id": "lex-plat-cuisine",
@@ -1972,11 +2287,11 @@
     "pos": "n.",
     "splitSense": true,
     "meanings": [
-      "定价套餐（几道菜合计一个价）",
-      "菜单（一餐供应的菜品）",
+      "定价套餐（点一套按总价算的菜，常在前菜、主菜、甜点中搭配）",
+      "菜单（说今天这顿有哪些菜，家宴或食堂也能用）",
       "功能菜单（软件中可选择的操作列表）"
     ],
-    "primaryMeaning": "定价套餐（几道菜合计一个价）",
+    "primaryMeaning": "定价套餐（点一套按总价算的菜，常在前菜、主菜、甜点中搭配）",
     "courseIds": [
       "w000380",
       "w218018"
@@ -1996,7 +2311,7 @@
       "audioKey": "cdf7c78f3a50ca78213ce048c55ec68024838bd6d91704c72939b2c22c966bcb",
       "translationOrigin": "bundled",
       "audioOrigin": "bundled",
-      "meaning": "定价套餐（几道菜合计一个价）"
+      "meaning": "定价套餐（点一套按总价算的菜，常在前菜、主菜、甜点中搭配）"
     }
   },
   {
@@ -2006,13 +2321,13 @@
     "pos": "n.",
     "splitSense": true,
     "meanings": [
-      "点菜单（各道菜分别标价）",
+      "点菜单（向服务员要来逐道挑菜，单点各算各的价）",
       "地图",
       "卡片",
       "证件（如身份证）",
       "纸牌"
     ],
-    "primaryMeaning": "点菜单（各道菜分别标价）",
+    "primaryMeaning": "点菜单（向服务员要来逐道挑菜，单点各算各的价）",
     "courseIds": [
       "w000381"
     ],
@@ -2031,7 +2346,7 @@
       "audioKey": "a2811ee0ca496cec7c7db5dce465f6d6a7189e4dab84ca9c5afe4789e6274ae6",
       "translationOrigin": "bundled",
       "audioOrigin": "bundled",
-      "meaning": "点菜单（各道菜分别标价）"
+      "meaning": "点菜单（向服务员要来逐道挑菜，单点各算各的价）"
     }
   },
   {
@@ -2071,5 +2386,1205 @@
         "meaning": "细小的"
       }
     ]
+  },
+  {
+    "id": "lex-premier-math",
+    "word": "premier",
+    "aliases": [
+      "première"
+    ],
+    "pos": "adj.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "质数的，素数的"
+    ],
+    "primaryMeaning": "质数的，素数的",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "premier",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pʁə.mje/"
+      },
+      {
+        "text": "première",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/pʁə.mjɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Treize est premier, car il a exactement deux diviseurs positifs.",
+      "zh": "十三是质数，因为它恰有两个正因数。",
+      "meaning": "质数的，素数的",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-facteur-math",
+    "word": "facteur",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "因数，因子"
+    ],
+    "primaryMeaning": "因数，因子",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "facteur",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/fak.tœʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Trois est un facteur de douze.",
+      "zh": "三是十二的一个因数。",
+      "meaning": "因数，因子",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-produit-math",
+    "word": "produit",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "积（乘法的结果）"
+    ],
+    "primaryMeaning": "积（乘法的结果）",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "produit",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pʁɔ.dɥi/"
+      }
+    ],
+    "example": {
+      "fr": "Le produit de trois par quatre est douze.",
+      "zh": "三乘四的积是十二。",
+      "meaning": "积（乘法的结果）",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-somme-math",
+    "word": "somme",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "meanings": [
+      "和（加法的结果）"
+    ],
+    "primaryMeaning": "和（加法的结果）",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "somme",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/sɔm/"
+      }
+    ],
+    "example": {
+      "fr": "La somme de sept et de cinq est douze.",
+      "zh": "七与五的和是十二。",
+      "meaning": "和（加法的结果）",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-difference-math",
+    "word": "différence",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "meanings": [
+      "差（减法的结果）"
+    ],
+    "primaryMeaning": "差（减法的结果）",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "différence",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/di.fe.ʁɑ̃s/"
+      }
+    ],
+    "example": {
+      "fr": "La différence entre douze et cinq est sept.",
+      "zh": "十二减五的差是七。",
+      "meaning": "差（减法的结果）",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-reste-math",
+    "word": "reste",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "余数"
+    ],
+    "primaryMeaning": "余数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "reste",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ʁɛst/"
+      }
+    ],
+    "example": {
+      "fr": "Dans la division de dix-sept par cinq, le reste est deux.",
+      "zh": "十七除以五，余数是二。",
+      "meaning": "余数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-terme-math",
+    "word": "terme",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "项"
+    ],
+    "primaryMeaning": "项",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "terme",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/tɛʁm/"
+      }
+    ],
+    "example": {
+      "fr": "Dans la somme de trois et de cinq, chaque nombre est un terme.",
+      "zh": "在三加五这个算式中，两个数各是一项。",
+      "meaning": "项",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-milieu-math",
+    "word": "milieu",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "中点"
+    ],
+    "primaryMeaning": "中点",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "milieu",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/mi.ljø/"
+      }
+    ],
+    "example": {
+      "fr": "Le milieu du segment est à égale distance de ses deux extrémités.",
+      "zh": "线段的中点到两个端点的距离相等。",
+      "meaning": "中点",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-racine-math",
+    "word": "racine",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "meanings": [
+      "根（使方程成立的值）",
+      "方根"
+    ],
+    "primaryMeaning": "根（使方程成立的值）",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "racine",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/ʁa.sin/"
+      }
+    ],
+    "example": {
+      "fr": "Pour l’équation où le carré de l’inconnue vaut quatre, deux est une racine.",
+      "zh": "对于未知数的平方等于四的方程，二是一个根。",
+      "meaning": "根（使方程成立的值）",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-oppose-math",
+    "word": "opposé",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "相反数"
+    ],
+    "primaryMeaning": "相反数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "opposé",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ɔ.po.ze/"
+      }
+    ],
+    "example": {
+      "fr": "L’opposé de cinq est moins cinq.",
+      "zh": "五的相反数是负五。",
+      "meaning": "相反数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-inverse-math",
+    "word": "inverse",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "倒数"
+    ],
+    "primaryMeaning": "倒数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "inverse",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ɛ̃.vɛʁs/"
+      }
+    ],
+    "example": {
+      "fr": "L’inverse de quatre est un quart.",
+      "zh": "四的倒数是四分之一。",
+      "meaning": "倒数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-rationnel-math",
+    "word": "rationnel",
+    "aliases": [
+      "rationnelle"
+    ],
+    "pos": "adj.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "有理数的"
+    ],
+    "primaryMeaning": "有理数的",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "rationnel",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ʁa.sjɔ.nɛl/"
+      },
+      {
+        "text": "rationnelle",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/ʁa.sjɔ.nɛl/"
+      }
+    ],
+    "example": {
+      "fr": "Un demi est un nombre rationnel.",
+      "zh": "二分之一是有理数。",
+      "meaning": "有理数的",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-facteur-premier-math",
+    "word": "facteur premier",
+    "aliases": [
+      "facteurs premiers"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "质因数"
+    ],
+    "primaryMeaning": "质因数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "facteur premier",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/fak.tœʁ pʁə.mje/"
+      }
+    ],
+    "example": {
+      "fr": "Deux est un facteur premier de douze.",
+      "zh": "二是十二的一个质因数。",
+      "meaning": "质因数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-premiers-entre-eux-math",
+    "word": "premiers entre eux",
+    "pos": "loc.",
+    "gender": null,
+    "splitSense": true,
+    "meanings": [
+      "互质"
+    ],
+    "primaryMeaning": "互质",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "premiers entre eux",
+        "gender": null,
+        "tested": true,
+        "ipa": "/pʁə.mje ɑ̃.tʁø/"
+      }
+    ],
+    "example": {
+      "fr": "Huit et quinze sont premiers entre eux.",
+      "zh": "八和十五互质。",
+      "meaning": "互质",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-nombre-compose-math",
+    "word": "nombre composé",
+    "aliases": [
+      "nombres composés"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "合数"
+    ],
+    "primaryMeaning": "合数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "nombre composé",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/nɔ̃.bʁə kɔ̃.po.ze/"
+      }
+    ],
+    "example": {
+      "fr": "Douze est un nombre composé.",
+      "zh": "十二是合数。",
+      "meaning": "合数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex-carre-parfait-math",
+    "word": "carré parfait",
+    "aliases": [
+      "carrés parfaits"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "完全平方数"
+    ],
+    "primaryMeaning": "完全平方数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "carré parfait",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ka.ʁe paʁ.fɛ/"
+      }
+    ],
+    "example": {
+      "fr": "Seize est un carré parfait.",
+      "zh": "十六是一个完全平方数。",
+      "meaning": "完全平方数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex4b0fe4560ca1e8ffdfc0",
+    "word": "nombre premier",
+    "aliases": [
+      "nombres premiers"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "meanings": [
+      "质数，素数"
+    ],
+    "primaryMeaning": "质数，素数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "nombre premier",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/nɔ̃.bʁə pʁə.mje/"
+      }
+    ],
+    "example": {
+      "fr": "Un nombre premier possède exactement deux diviseurs positifs.",
+      "zh": "质数恰有两个正因数。",
+      "meaning": "质数，素数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lexd861ee362e3823440ae6",
+    "word": "quotient",
+    "pos": "n.",
+    "gender": "m",
+    "meanings": [
+      "商"
+    ],
+    "primaryMeaning": "商",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "quotient",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/kɔ.sjɑ̃/"
+      }
+    ],
+    "example": {
+      "fr": "Dans la division de dix-sept par cinq, le quotient entier est trois.",
+      "zh": "十七除以五，整数商是三。",
+      "meaning": "商",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex47d8bd46877831ccd61c",
+    "word": "pair",
+    "pos": "adj.",
+    "gender": "m",
+    "meanings": [
+      "偶数的",
+      "相等的",
+      "同等者"
+    ],
+    "primaryMeaning": "偶数的",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "pair",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pɛʁ/"
+      },
+      {
+        "text": "paire",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/pɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Douze est un nombre pair.",
+      "zh": "十二是偶数。",
+      "meaning": "偶数的",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lexdaf3427e951dd4266c77",
+    "word": "impair",
+    "pos": "adj.",
+    "gender": "m",
+    "meanings": [
+      "奇数的"
+    ],
+    "primaryMeaning": "奇数的",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "impair",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ɛ̃.pɛʁ/"
+      },
+      {
+        "text": "impaire",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/ɛ̃.pɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Neuf est un nombre impair.",
+      "zh": "九是奇数。",
+      "meaning": "奇数的",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lexed356e329b27a2dbf1a9",
+    "word": "divisible",
+    "pos": "adj.",
+    "gender": null,
+    "meanings": [
+      "能被整除的",
+      "可分的"
+    ],
+    "primaryMeaning": "能被整除的",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://eduscol.education.gouv.fr/sites/default/files/document/25eva4docpromapdf-113166.pdf",
+    "forms": [
+      {
+        "text": "divisible",
+        "gender": null,
+        "tested": true,
+        "ipa": "/di.vi.zibl/"
+      }
+    ],
+    "example": {
+      "fr": "Quinze est divisible par trois.",
+      "zh": "十五能被三整除。",
+      "meaning": "能被整除的",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lexe22d58ab7919afcb48dc",
+    "word": "nombre pair",
+    "aliases": [
+      "nombres pairs"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "meanings": [
+      "偶数"
+    ],
+    "primaryMeaning": "偶数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "nombre pair",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/nɔ̃.bʁə pɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Quatorze est un nombre pair, car il est divisible par deux.",
+      "zh": "十四是偶数，因为它能被二整除。",
+      "meaning": "偶数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lex092ed33c92aa0270d6df",
+    "word": "nombre impair",
+    "aliases": [
+      "nombres impairs"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "meanings": [
+      "奇数"
+    ],
+    "primaryMeaning": "奇数",
+    "source": "法国教育部 · Mathématiques",
+    "sourceUrl": "https://www.education.gouv.fr/bo/15/Special11/MENE1526483Aannexe3.htm",
+    "forms": [
+      {
+        "text": "nombre impair",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/nɔ̃.bʁ‿ɛ̃.pɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Quinze est un nombre impair, car il n’est pas divisible par deux.",
+      "zh": "十五是奇数，因为它不能被二整除。",
+      "meaning": "奇数",
+      "source": "启航法语编写",
+      "authored": true
+    },
+    "domain": "math"
+  },
+  {
+    "id": "lexf9ce3d2ed39c6cc9408c",
+    "word": "gentil",
+    "aliases": [
+      "gentille"
+    ],
+    "pos": "adj.",
+    "gender": "m",
+    "matchSpelling": true,
+    "courseIds": [
+      "w213009"
+    ],
+    "meanings": [
+      "友善的，亲切的",
+      "（孩子）乖的"
+    ],
+    "primaryMeaning": "友善的，亲切的",
+    "forms": [
+      {
+        "text": "gentil",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ʒɑ̃.ti/"
+      },
+      {
+        "text": "gentille",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/ʒɑ̃.tij/"
+      }
+    ],
+    "example": {
+      "fr": "Mon voisin est très gentil.",
+      "zh": "我的邻居很友善。",
+      "meaning": "友善的，亲切的",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lexca8ae3765586882937b0",
+    "word": "président",
+    "aliases": [
+      "présidente"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "matchSpelling": true,
+    "courseIds": [
+      "w217030",
+      "w000489"
+    ],
+    "meanings": [
+      "主席，会长",
+      "总统",
+      "董事长"
+    ],
+    "primaryMeaning": "主席，会长",
+    "forms": [
+      {
+        "text": "président",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pʁe.zi.dɑ̃/"
+      },
+      {
+        "text": "présidente",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/pʁe.zi.dɑ̃t/"
+      }
+    ],
+    "example": {
+      "fr": "Elle est présidente depuis 2018.",
+      "zh": "她从2018年起担任主席。",
+      "meaning": "主席，会长",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex19cb59813ccdd60d3713",
+    "word": "candidat",
+    "aliases": [
+      "candidate"
+    ],
+    "pos": "n.",
+    "gender": "m",
+    "matchSpelling": true,
+    "courseIds": [
+      "w419002",
+      "w427024"
+    ],
+    "meanings": [
+      "候选人",
+      "应聘者",
+      "考生"
+    ],
+    "primaryMeaning": "候选人",
+    "forms": [
+      {
+        "text": "candidat",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/kɑ̃.di.da/"
+      },
+      {
+        "text": "candidate",
+        "gender": "f",
+        "tested": false,
+        "ipa": "/kɑ̃.di.dat/"
+      }
+    ],
+    "example": {
+      "fr": "Cette candidate a déjà passé un entretien.",
+      "zh": "这位应聘者已经参加过一次面试。",
+      "meaning": "候选人",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex3922ef352f222e610261",
+    "word": "fier",
+    "aliases": [
+      "fière"
+    ],
+    "pos": "adj.",
+    "gender": "m",
+    "matchSpelling": true,
+    "courseIds": [
+      "w301007"
+    ],
+    "invalidMeanings": [
+      "信仰"
+    ],
+    "meanings": [
+      "自豪的，骄傲的"
+    ],
+    "primaryMeaning": "自豪的，骄傲的",
+    "forms": [
+      {
+        "text": "fier",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/fjɛʁ/"
+      },
+      {
+        "text": "fière",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/fjɛʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Elle est fière de son travail.",
+      "zh": "她为自己的工作感到自豪。",
+      "meaning": "自豪的，骄傲的",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex8c9af1b9930b51c93ab5",
+    "word": "faune",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "农牧神（罗马神话）"
+    ],
+    "primaryMeaning": "农牧神（罗马神话）",
+    "forms": [
+      {
+        "text": "faune",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/fon/"
+      }
+    ],
+    "example": {
+      "fr": "Un faune apparaît dans cette légende.",
+      "zh": "这则传说里出现了一位农牧神。",
+      "meaning": "农牧神（罗马神话）",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex-faune-animaux",
+    "word": "faune",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "courseIds": [
+      "w409024"
+    ],
+    "meanings": [
+      "某地的动物群，野生动物"
+    ],
+    "primaryMeaning": "某地的动物群，野生动物",
+    "forms": [
+      {
+        "text": "faune",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/fon/"
+      }
+    ],
+    "example": {
+      "fr": "Le parc protège la faune locale.",
+      "zh": "这座公园保护当地的野生动物。",
+      "meaning": "某地的动物群，野生动物",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex407d60939509223d891c",
+    "word": "moule",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "meanings": [
+      "贻贝，青口贝"
+    ],
+    "primaryMeaning": "贻贝，青口贝",
+    "forms": [
+      {
+        "text": "moule",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/mul/"
+      }
+    ],
+    "example": {
+      "fr": "Les moules sont au menu ce soir.",
+      "zh": "今晚的菜单上有贻贝。",
+      "meaning": "贻贝，青口贝",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex-moule-forme",
+    "word": "moule",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "courseIds": [
+      "w000363"
+    ],
+    "meanings": [
+      "模具，烤盘"
+    ],
+    "primaryMeaning": "模具，烤盘",
+    "forms": [
+      {
+        "text": "moule",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/mul/"
+      }
+    ],
+    "example": {
+      "fr": "Versez la pâte dans un moule.",
+      "zh": "把面糊倒进模具。",
+      "meaning": "模具，烤盘",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lexb2a780f31a575053dd83",
+    "word": "poêle",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "meanings": [
+      "火炉，取暖炉"
+    ],
+    "primaryMeaning": "火炉，取暖炉",
+    "forms": [
+      {
+        "text": "poêle",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pwal/"
+      }
+    ],
+    "example": {
+      "fr": "Le poêle chauffe toute la pièce.",
+      "zh": "火炉让整个房间暖和起来。",
+      "meaning": "火炉，取暖炉",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex-poele-cuisine",
+    "word": "poêle",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "courseIds": [
+      "w000360"
+    ],
+    "meanings": [
+      "平底锅"
+    ],
+    "primaryMeaning": "平底锅",
+    "forms": [
+      {
+        "text": "poêle",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/pwal/"
+      }
+    ],
+    "example": {
+      "fr": "Faites chauffer l’huile dans une poêle.",
+      "zh": "在平底锅里把油烧热。",
+      "meaning": "平底锅",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lexc5ce9715ddce008fc0ea",
+    "word": "primeur",
+    "pos": "n.",
+    "gender": "f",
+    "splitSense": true,
+    "meanings": [
+      "抢先，优先",
+      "早熟上市的果蔬（多用复数）"
+    ],
+    "primaryMeaning": "抢先，优先",
+    "forms": [
+      {
+        "text": "primeur",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/pʁi.mœʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Elle a eu la primeur de la nouvelle.",
+      "zh": "她最先得知了这个消息。",
+      "meaning": "抢先，优先",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex-primeur-marchand",
+    "word": "primeur",
+    "pos": "n.",
+    "gender": "m",
+    "splitSense": true,
+    "courseIds": [
+      "w000282"
+    ],
+    "meanings": [
+      "果蔬商，果蔬店"
+    ],
+    "primaryMeaning": "果蔬商，果蔬店",
+    "forms": [
+      {
+        "text": "primeur",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/pʁi.mœʁ/"
+      }
+    ],
+    "example": {
+      "fr": "Il achète ses légumes chez le primeur.",
+      "zh": "他在果蔬店买菜。",
+      "meaning": "果蔬商，果蔬店",
+      "source": "启航法语编写",
+      "authored": true
+    }
+  },
+  {
+    "id": "lex4d0f7f57107df31df742",
+    "word": "devise",
+    "pos": "n.",
+    "gender": "f",
+    "matchSpelling": true,
+    "courseIds": [
+      "w405017"
+    ],
+    "meanings": [
+      "格言，座右铭",
+      "货币（尤指外币）"
+    ],
+    "primaryMeaning": "格言，座右铭",
+    "forms": [
+      {
+        "text": "devise",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/də.viz/"
+      }
+    ],
+    "example": {
+      "fr": "Voici une devise.",
+      "zh": "这是一句格言。",
+      "meaning": "格言，座右铭",
+      "source": "Inspire 4 · L05"
+    }
+  },
+  {
+    "id": "lexaf51f84571f301f25a73",
+    "word": "objectif",
+    "pos": "n.",
+    "gender": "m",
+    "courseIds": [
+      "w000435"
+    ],
+    "keepSourceExample": true,
+    "meanings": [
+      "目标",
+      "镜头"
+    ],
+    "primaryMeaning": "目标",
+    "forms": [
+      {
+        "text": "objectif",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ɔb.ʒɛk.tif/"
+      }
+    ],
+    "example": {
+      "fr": "Quel est l'objectif du projet ?",
+      "zh": "这个项目的目标是什么？",
+      "meaning": "目标",
+      "audioKey": "bf0c17aff1e60ac40126dc7de47fbfb610cbafce075aa2f9c5692c474cf9d37d"
+    }
+  },
+  {
+    "id": "lex-objectif-adj",
+    "word": "objectif",
+    "aliases": [
+      "objective"
+    ],
+    "pos": "adj.",
+    "gender": "m",
+    "legacyChoices": [
+      {
+        "id": "lexaf51f84571f301f25a73",
+        "meaning": "物体的"
+      },
+      {
+        "id": "lexaf51f84571f301f25a73",
+        "meaning": "客观的"
+      }
+    ],
+    "invalidMeanings": [
+      "物体的"
+    ],
+    "meanings": [
+      "客观的"
+    ],
+    "primaryMeaning": "客观的",
+    "forms": [
+      {
+        "text": "objectif",
+        "gender": "m",
+        "tested": true,
+        "ipa": "/ɔb.ʒɛk.tif/"
+      },
+      {
+        "text": "objective",
+        "gender": "f",
+        "tested": true,
+        "ipa": "/ɔb.ʒɛk.tiv/"
+      }
+    ],
+    "example": {
+      "fr": "Son analyse est objective.",
+      "zh": "她的分析很客观。",
+      "meaning": "客观的",
+      "source": "启航法语编写",
+      "authored": true
+    }
   }
 ]

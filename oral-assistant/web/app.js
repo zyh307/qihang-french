@@ -14,7 +14,14 @@ if (new URLSearchParams(location.search).get('from') === 'atelier') {
 }
 const $ = id => document.getElementById(id);
 const audioGateReady = import(new URL('practice-audio-gate.js', document.currentScript?.src || document.baseURI).href);
+const masterAudioReady = import(new URL('master-audio.js', document.currentScript?.src || document.baseURI).href);
 let practiceAudio, examCapture, examLease;
+let masterAudio;
+masterAudioReady.then(audio=>{
+  masterAudio=audio;
+  document.querySelectorAll('audio,video').forEach(player=>audio.manageMediaSound(player));
+  audio.onMasterSoundChange(enabled=>{if(!enabled){stopPlayback();updateButtons();}});
+}).catch(()=>{});
 audioGateReady.then(gate => {
   practiceAudio=gate;
   gate.registerPlayer(() => {
@@ -30,7 +37,9 @@ function endExamCapture(gate=examCapture) {
 function leaveExam() { endExamCapture();examLease?.();examLease=null; }
 async function takeExamLease() { examLease ??= await (await audioGateReady).acquirePracticeLease(); }
 document.addEventListener('play',event=>{
-  if (event.target instanceof HTMLMediaElement && !playbackAllowed()) event.target.pause();
+  if (!(event.target instanceof HTMLMediaElement)) return;
+  masterAudio?.manageMediaSound(event.target);
+  if (!playbackAllowed()||!masterAudio&&window.parent!==window) event.target.pause();
 },true);
 const S = {boot: null, socket: null, session: null, review: null, state: 'idle', pending: new Map(),
   epoch: 0, rate: 24000, context: null, sources: new Set(), playUntil: 0, audioBacklog: [], audioBacklogBytes: 0, audioRecovering: false,
@@ -189,7 +198,7 @@ async function ensureAudio() {
 function stopPlayback() {for(const source of S.sources) {try{source.stop();}catch{}} S.sources.clear();S.playUntil=0;S.audioBacklog=[];S.audioBacklogBytes=0;if($('resumeAudio'))$('resumeAudio').hidden=true;}
 function drainAudio(){if(S.context?.state!=='running')return;const pending=S.audioBacklog;S.audioBacklog=[];S.audioBacklogBytes=0;if($('resumeAudio'))$('resumeAudio').hidden=true;for(const data of pending)playPCM(data);}
 function playPCM(data) {
-  if(!playbackAllowed()) return;
+  if(!playbackAllowed()||!(masterAudio?.masterSoundEnabled()??window.parent===window)) return;
   const view=new DataView(data);if(data.byteLength<6 || view.getUint32(0,true)!==S.epoch || !$('lastAudio').paused) return;
   if(!S.context || S.context.state !== 'running') {
     if(S.audioBacklogBytes+data.byteLength>S.rate*2*40){stopPlayback();notice('语音未能播放，可在记录中回听 / Réécoutez la réponse dans l’historique.');return;}

@@ -1,0 +1,506 @@
+{
+  "rester": {
+    "现在时": {
+      "je": "reste",
+      "tu": "restes",
+      "il": "reste",
+      "nous": "restons",
+      "vous": "restez",
+      "ils": "restent"
+    },
+    "未完成过去时": {
+      "je": "restais",
+      "tu": "restais",
+      "il": "restait",
+      "nous": "restions",
+      "vous": "restiez",
+      "ils": "restaient"
+    },
+    "复合过去时": {
+      "je": "suis resté",
+      "tu": "es resté",
+      "il": "est resté",
+      "nous": "sommes restés",
+      "vous": "êtes restés",
+      "ils": "sont restés"
+    }
+  },
+  "refaire": {
+    "现在时": {
+      "je": "refais",
+      "tu": "refais",
+      "il": "refait",
+      "nous": "refaisons",
+      "vous": "refaites",
+      "ils": "refont"
+    },
+    "未完成过去时": {
+      "je": "refaisais",
+      "tu": "refaisais",
+      "il": "refaisait",
+      "nous": "refaisions",
+      "vous": "refaisiez",
+      "ils": "refaisaient"
+    },
+    "复合过去时": {
+      "je": "ai refait",
+      "tu": "as refait",
+      "il": "a refait",
+      "nous": "avons refait",
+      "vous": "avez refait",
+      "ils": "ont refait"
+    }
+  },
+  "connaitre": {
+    "现在时": {
+      "je": "connais",
+      "tu": "connais",
+      "il": "connait",
+      "nous": "connaissons",
+      "vous": "connaissez",
+      "ils": "connaissent"
+    },
+    "未完成过去时": {
+      "je": "connaissais",
+      "tu": "connaissais",
+      "il": "connaissait",
+      "nous": "connaissions",
+      "vous": "connaissiez",
+      "ils": "connaissaient"
+    },
+    "复合过去时": {
+      "je": "ai connu",
+      "tu": "as connu",
+      "il": "a connu",
+      "nous": "avons connu",
+      "vous": "avez connu",
+      "ils": "ont connu"
+    }
+  },
+  "reconnaitre": {
+    "现在时": {
+      "je": "reconnais",
+      "tu": "reconnais",
+      "il": "reconnait",
+      "nous": "reconnaissons",
+      "vous": "reconnaissez",
+      "ils": "reconnaissent"
+    },
+    "未完成过去时": {
+      "je": "reconnaissais",
+      "tu": "reconnaissais",
+      "il": "reconnaissait",
+      "nous": "reconnaissions",
+      "vous": "reconnaissiez",
+      "ils": "reconnaissaient"
+    },
+    "复合过去时": {
+      "je": "ai reconnu",
+      "tu": "as reconnu",
+      "il": "a reconnu",
+      "nous": "avons reconnu",
+      "vous": "avez reconnu",
+      "ils": "ont reconnu"
+    }
+  },
+  "disparaitre": {
+    "现在时": {
+      "je": "disparais",
+      "tu": "disparais",
+      "il": "disparait",
+      "nous": "disparaissons",
+      "vous": "disparaissez",
+      "ils": "disparaissent"
+    },
+    "未完成过去时": {
+      "je": "disparaissais",
+      "tu": "disparaissais",
+      "il": "disparaissait",
+      "nous": "disparaissions",
+      "vous": "disparaissiez",
+      "ils": "disparaissaient"
+    },
+    "复合过去时": {
+      "je": "ai disparu",
+      "tu": "as disparu",
+      "il": "a disparu",
+      "nous": "avons disparu",
+      "vous": "avez disparu",
+      "ils": "ont disparu"
+    }
+  },
+  "réécrire": {
+    "现在时": {
+      "je": "réécris",
+      "tu": "réécris",
+      "il": "réécrit",
+      "nous": "réécrivons",
+      "vous": "réécrivez",
+      "ils": "réécrivent"
+    },
+    "未完成过去时": {
+      "je": "réécrivais",
+      "tu": "réécrivais",
+      "il": "réécrivait",
+      "nous": "réécrivions",
+      "vous": "réécriviez",
+      "ils": "réécrivaient"
+    },
+    "复合过去时": {
+      "je": "ai réécrit",
+      "tu": "as réécrit",
+      "il": "a réécrit",
+      "nous": "avons réécrit",
+      "vous": "avez réécrit",
+      "ils": "ont réécrit"
+    }
+  },
+  "paraitre": {
+    "现在时": {
+      "je": "parais",
+      "tu": "parais",
+      "il": "parait",
+      "nous": "paraissons",
+      "vous": "paraissez",
+      "ils": "paraissent"
+    },
+    "未完成过去时": {
+      "je": "paraissais",
+      "tu": "paraissais",
+      "il": "paraissait",
+      "nous": "paraissions",
+      "vous": "paraissiez",
+      "ils": "paraissaient"
+    }
+  },
+  "apparaitre": {
+    "现在时": {
+      "je": "apparais",
+      "tu": "apparais",
+      "il": "apparait",
+      "nous": "apparaissons",
+      "vous": "apparaissez",
+      "ils": "apparaissent"
+    },
+    "未完成过去时": {
+      "je": "apparaissais",
+      "tu": "apparaissais",
+      "il": "apparaissait",
+      "nous": "apparaissions",
+      "vous": "apparaissiez",
+      "ils": "apparaissaient"
+    }
+  },
+  "accroitre": {
+    "现在时": {
+      "je": "accrois",
+      "tu": "accrois",
+      "il": "accroit",
+      "nous": "accroissons",
+      "vous": "accroissez",
+      "ils": "accroissent"
+    },
+    "未完成过去时": {
+      "je": "accroissais",
+      "tu": "accroissais",
+      "il": "accroissait",
+      "nous": "accroissions",
+      "vous": "accroissiez",
+      "ils": "accroissaient"
+    },
+    "复合过去时": {
+      "je": "ai accru",
+      "tu": "as accru",
+      "il": "a accru",
+      "nous": "avons accru",
+      "vous": "avez accru",
+      "ils": "ont accru"
+    }
+  },
+  "râper": {
+    "现在时": {
+      "je": "râpe",
+      "tu": "râpes",
+      "il": "râpe",
+      "nous": "râpons",
+      "vous": "râpez",
+      "ils": "râpent"
+    },
+    "未完成过去时": {
+      "je": "râpais",
+      "tu": "râpais",
+      "il": "râpait",
+      "nous": "râpions",
+      "vous": "râpiez",
+      "ils": "râpaient"
+    },
+    "复合过去时": {
+      "je": "ai râpé",
+      "tu": "as râpé",
+      "il": "a râpé",
+      "nous": "avons râpé",
+      "vous": "avez râpé",
+      "ils": "ont râpé"
+    }
+  },
+  "enfourner": {
+    "现在时": {
+      "je": "enfourne",
+      "tu": "enfournes",
+      "il": "enfourne",
+      "nous": "enfournons",
+      "vous": "enfournez",
+      "ils": "enfournent"
+    },
+    "未完成过去时": {
+      "je": "enfournais",
+      "tu": "enfournais",
+      "il": "enfournait",
+      "nous": "enfournions",
+      "vous": "enfourniez",
+      "ils": "enfournaient"
+    },
+    "复合过去时": {
+      "je": "ai enfourné",
+      "tu": "as enfourné",
+      "il": "a enfourné",
+      "nous": "avons enfourné",
+      "vous": "avez enfourné",
+      "ils": "ont enfourné"
+    }
+  },
+  "ciseler": {
+    "现在时": {
+      "je": "cisèle",
+      "tu": "cisèles",
+      "il": "cisèle",
+      "nous": "ciselons",
+      "vous": "ciselez",
+      "ils": "cisèlent"
+    },
+    "未完成过去时": {
+      "je": "ciselais",
+      "tu": "ciselais",
+      "il": "ciselait",
+      "nous": "ciselions",
+      "vous": "ciseliez",
+      "ils": "ciselaient"
+    },
+    "复合过去时": {
+      "je": "ai ciselé",
+      "tu": "as ciselé",
+      "il": "a ciselé",
+      "nous": "avons ciselé",
+      "vous": "avez ciselé",
+      "ils": "ont ciselé"
+    }
+  },
+  "malaxer": {
+    "现在时": {
+      "je": "malaxe",
+      "tu": "malaxes",
+      "il": "malaxe",
+      "nous": "malaxons",
+      "vous": "malaxez",
+      "ils": "malaxent"
+    },
+    "未完成过去时": {
+      "je": "malaxais",
+      "tu": "malaxais",
+      "il": "malaxait",
+      "nous": "malaxions",
+      "vous": "malaxiez",
+      "ils": "malaxaient"
+    },
+    "复合过去时": {
+      "je": "ai malaxé",
+      "tu": "as malaxé",
+      "il": "a malaxé",
+      "nous": "avons malaxé",
+      "vous": "avez malaxé",
+      "ils": "ont malaxé"
+    }
+  },
+  "écumer": {
+    "现在时": {
+      "je": "écume",
+      "tu": "écumes",
+      "il": "écume",
+      "nous": "écumons",
+      "vous": "écumez",
+      "ils": "écument"
+    },
+    "未完成过去时": {
+      "je": "écumais",
+      "tu": "écumais",
+      "il": "écumait",
+      "nous": "écumions",
+      "vous": "écumiez",
+      "ils": "écumaient"
+    },
+    "复合过去时": {
+      "je": "ai écumé",
+      "tu": "as écumé",
+      "il": "a écumé",
+      "nous": "avons écumé",
+      "vous": "avez écumé",
+      "ils": "ont écumé"
+    }
+  },
+  "équeuter": {
+    "现在时": {
+      "je": "équeute",
+      "tu": "équeutes",
+      "il": "équeute",
+      "nous": "équeutons",
+      "vous": "équeutez",
+      "ils": "équeutent"
+    },
+    "未完成过去时": {
+      "je": "équeutais",
+      "tu": "équeutais",
+      "il": "équeutait",
+      "nous": "équeutions",
+      "vous": "équeutiez",
+      "ils": "équeutaient"
+    },
+    "复合过去时": {
+      "je": "ai équeuté",
+      "tu": "as équeuté",
+      "il": "a équeuté",
+      "nous": "avons équeuté",
+      "vous": "avez équeuté",
+      "ils": "ont équeuté"
+    }
+  },
+  "dénoyauter": {
+    "现在时": {
+      "je": "dénoyaute",
+      "tu": "dénoyautes",
+      "il": "dénoyaute",
+      "nous": "dénoyautons",
+      "vous": "dénoyautez",
+      "ils": "dénoyautent"
+    },
+    "未完成过去时": {
+      "je": "dénoyautais",
+      "tu": "dénoyautais",
+      "il": "dénoyautait",
+      "nous": "dénoyautions",
+      "vous": "dénoyautiez",
+      "ils": "dénoyautaient"
+    },
+    "复合过去时": {
+      "je": "ai dénoyauté",
+      "tu": "as dénoyauté",
+      "il": "a dénoyauté",
+      "nous": "avons dénoyauté",
+      "vous": "avez dénoyauté",
+      "ils": "ont dénoyauté"
+    }
+  },
+  "saupoudrer": {
+    "现在时": {
+      "je": "saupoudre",
+      "tu": "saupoudres",
+      "il": "saupoudre",
+      "nous": "saupoudrons",
+      "vous": "saupoudrez",
+      "ils": "saupoudrent"
+    },
+    "未完成过去时": {
+      "je": "saupoudrais",
+      "tu": "saupoudrais",
+      "il": "saupoudrait",
+      "nous": "saupoudrions",
+      "vous": "saupoudriez",
+      "ils": "saupoudraient"
+    },
+    "复合过去时": {
+      "je": "ai saupoudré",
+      "tu": "as saupoudré",
+      "il": "a saupoudré",
+      "nous": "avons saupoudré",
+      "vous": "avez saupoudré",
+      "ils": "ont saupoudré"
+    }
+  },
+  "ébouillanter": {
+    "现在时": {
+      "je": "ébouillante",
+      "tu": "ébouillantes",
+      "il": "ébouillante",
+      "nous": "ébouillantons",
+      "vous": "ébouillantez",
+      "ils": "ébouillantent"
+    },
+    "未完成过去时": {
+      "je": "ébouillantais",
+      "tu": "ébouillantais",
+      "il": "ébouillantait",
+      "nous": "ébouillantions",
+      "vous": "ébouillantiez",
+      "ils": "ébouillantaient"
+    },
+    "复合过去时": {
+      "je": "ai ébouillanté",
+      "tu": "as ébouillanté",
+      "il": "a ébouillanté",
+      "nous": "avons ébouillanté",
+      "vous": "avez ébouillanté",
+      "ils": "ont ébouillanté"
+    }
+  },
+  "tamiser": {
+    "现在时": {
+      "je": "tamise",
+      "tu": "tamises",
+      "il": "tamise",
+      "nous": "tamisons",
+      "vous": "tamisez",
+      "ils": "tamisent"
+    },
+    "未完成过去时": {
+      "je": "tamisais",
+      "tu": "tamisais",
+      "il": "tamisait",
+      "nous": "tamisions",
+      "vous": "tamisiez",
+      "ils": "tamisaient"
+    },
+    "复合过去时": {
+      "je": "ai tamisé",
+      "tu": "as tamisé",
+      "il": "a tamisé",
+      "nous": "avons tamisé",
+      "vous": "avez tamisé",
+      "ils": "ont tamisé"
+    }
+  },
+  "évider": {
+    "现在时": {
+      "je": "évide",
+      "tu": "évides",
+      "il": "évide",
+      "nous": "évidons",
+      "vous": "évidez",
+      "ils": "évident"
+    },
+    "未完成过去时": {
+      "je": "évidais",
+      "tu": "évidais",
+      "il": "évidait",
+      "nous": "évidions",
+      "vous": "évidiez",
+      "ils": "évidaient"
+    },
+    "复合过去时": {
+      "je": "ai évidé",
+      "tu": "as évidé",
+      "il": "a évidé",
+      "nous": "avons évidé",
+      "vous": "avez évidé",
+      "ils": "ont évidé"
+    }
+  }
+}

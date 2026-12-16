@@ -1,6 +1,7 @@
 import {distractorExclusion} from './choice-eligibility.js';
 import {sameWordFamily} from './choice-similarity.js';
-import {spellingParts} from './word-display.js';
+import {grammaticalKind} from './word-readings.js';
+import {spellingParts,splitNounArticle} from './word-display.js';
 import {splitChoiceSenses,semanticLabel,semanticContrast} from './choice-semantic-core.js';
 import {reviewedSemanticGroups} from './choice-semantic-groups.js';
 import derivedSemantics from '../lexicon/choice-semantic-index.json' with {type:'json'};
@@ -11,6 +12,15 @@ for(const [index,group]of [...reviewedSemanticGroups,...derivedSemantics.groups]
 const cachedKeys=new Map();
 function senseKeys(key){let result=cachedKeys.get(key);if(!result){result=[key,...(aliases.get(key)||[])];if(cachedKeys.size>8192)cachedKeys.clear();cachedKeys.set(key,result);}return result;}
 export function choiceMeaningKeys(values){return new Set(splitChoiceSenses(values).flatMap(senseKeys));}
+// A near-synonym can be useful for comparison even if learners would read
+// both choices as correct. Keep this restriction across senses and saved rounds.
+export function choiceWordMeaningKeys(word,values){
+ const keys=choiceMeaningKeys(values);
+ const kind=grammaticalKind(word.pos||word.sourcePos);
+ if(kind&&kind!=='n')return keys;
+ if(word.forms?.some(({text})=>/^(?:objectif|but)$/iu.test(splitNounArticle(text).answer.trim())))keys.add('@comparison:goal');
+ return keys;
+}
 function nearbyChinese(a,b){
  if(a===b)return true;
  if(!/\p{Script=Han}/u.test(a)||!/\p{Script=Han}/u.test(b)||Math.min(a.length,b.length)<2||semanticContrast(a,b))return false;
@@ -30,7 +40,7 @@ export function meaningsOverlap(left,right){
 // Also hide ambiguous distractors in a previously saved question, while keeping
 // its valid choices, order, question ID and learning position unchanged.
 export function unambiguousChoices(options,word,primary,resolve=()=>null){
- const seen=choiceMeaningKeys([primary,...(word.meanings||[])]);
+ const seen=choiceWordMeaningKeys(word,[primary,...(word.meanings||[])]);
  const eligible=[...(options||[])].sort((a,b)=>String(a.id).localeCompare(String(b.id))).filter(option=>{
   if(option.id===word.id)return true;
   const source=resolve(option.id);
@@ -38,10 +48,11 @@ export function unambiguousChoices(options,word,primary,resolve=()=>null){
   const sourceFrench=source?.forms?.map(form=>spellingParts(source,form).answer)||[];
   if(sourceFrench.some(text=>word.forms?.some(form=>sameWordFamily(spellingParts(word,form).answer,text))))return false;
   if(distractorExclusion({meanings:[option.label],primaryMeaning:option.label,pos:option.pos||'v.',forms:String(option.french||'').split(/\s+\/\s+/u).map(text=>({text}))}))return false;
-  const french=String(option.french||'').split(/\s+\/\s+/u);
+  const french=String(option.french||'').split(/\s+\/\s+/u).map(text=>spellingParts({pos:option.pos},{text}).answer);
   if(french.length&&french.every(text=>/^(?:se|s['’])$/iu.test(text.trim())))return false;
   if(french.some(text=>word.forms?.some(form=>sameWordFamily(spellingParts(word,form).answer,text))))return false;
-  const keys=choiceMeaningKeys([option.label,...(source?.meanings||[])]);
+  const visible={pos:option.pos,forms:french.map(text=>({text}))};
+  const keys=choiceWordMeaningKeys(source||visible,[option.label,...(source?.meanings||[])]);
   if(meaningsOverlap(keys,seen))return false;
   for(const key of keys)seen.add(key);
   return true;

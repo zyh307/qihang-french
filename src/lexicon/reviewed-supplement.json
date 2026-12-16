@@ -29,5 +29,159 @@
       "authored": true,
       "source": "启航法语 · 例句"
     }
+  },
+  "râper": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "擦成丝；磨碎"
+    ],
+    "ipa": "/ʁɑ.pe/",
+    "example": {
+      "fr": "Je vais râper une carotte pour la salade.",
+      "zh": "我要把一根胡萝卜擦成丝做沙拉。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "enfourner": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "送入烤箱"
+    ],
+    "ipa": "/ɑ̃fuʁne/",
+    "example": {
+      "fr": "Tu peux enfourner le pain maintenant.",
+      "zh": "你现在可以把面包送进烤箱了。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "ciseler": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "切碎（香草等）"
+    ],
+    "ipa": "/sizle/",
+    "example": {
+      "fr": "Il faut ciseler le basilic avant de servir.",
+      "zh": "上菜前要把罗勒切碎。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "malaxer": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "揉捏；揉匀"
+    ],
+    "ipa": "/malakse/",
+    "example": {
+      "fr": "Je vais malaxer la pâte à la main.",
+      "zh": "我要用手把面团揉匀。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "écumer": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "撇去浮沫"
+    ],
+    "ipa": "/ekyme/",
+    "example": {
+      "fr": "Pense à écumer le bouillon.",
+      "zh": "记得撇去汤上的浮沫。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "équeuter": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "去蒂；摘梗"
+    ],
+    "ipa": "/ekøte/",
+    "example": {
+      "fr": "Tu peux équeuter les fraises après les avoir lavées.",
+      "zh": "草莓洗好后就可以去蒂了。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "dénoyauter": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "去果核"
+    ],
+    "ipa": "/denwajote/",
+    "example": {
+      "fr": "Il faut dénoyauter les cerises pour cette tarte.",
+      "zh": "做这款馅饼要先把樱桃去核。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "saupoudrer": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "撒上粉末"
+    ],
+    "ipa": "/sopudʁe/",
+    "example": {
+      "fr": "On peut saupoudrer le gâteau de sucre glace.",
+      "zh": "可以在蛋糕上撒一层糖粉。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "ébouillanter": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "用沸水烫"
+    ],
+    "ipa": "/ebujɑ̃te/",
+    "example": {
+      "fr": "Il suffit d’ébouillanter les tomates pour les peler.",
+      "zh": "用沸水烫一下番茄就容易剥皮。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "tamiser": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "过筛"
+    ],
+    "ipa": "/tamize/",
+    "example": {
+      "fr": "Je vais tamiser la farine avant de mélanger les ingrédients.",
+      "zh": "混合食材前，我要先把面粉过筛。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
+  },
+  "évider": {
+    "pos": "v.",
+    "gender": null,
+    "meanings": [
+      "挖空；去芯"
+    ],
+    "ipa": "/evide/",
+    "example": {
+      "fr": "Pour farcir les tomates, il faut d’abord les évider.",
+      "zh": "做酿番茄要先把里面挖空。",
+      "authored": true,
+      "source": "启航法语 · 例句"
+    }
   }
 }

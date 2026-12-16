@@ -1,6 +1,7 @@
 <script setup>
 import {onBeforeUnmount, onMounted, ref} from 'vue'
 import {acquireGameAudio, listenForPracticeStop, registerPlayer, supportsGameAudio} from '../../oral-assistant/web/practice-audio-gate.js'
+import {manageMediaSound} from '../../oral-assistant/web/master-audio.js'
 
 const props = defineProps({busy:Boolean, error:String, localAudio:Boolean})
 const emit = defineEmits(['complete'])
@@ -31,7 +32,7 @@ async function loadMusic() {
     const {openingAudio} = await response.json()
     if (disposed || finished || !trackNames.includes(openingAudio)) return
     trackUrl = localMedia + '/' + openingAudio
-    soundtrack = new Audio()
+    soundtrack = manageMediaSound(new Audio())
     soundtrack.volume = 0.35
     soundtrack.loop = true
     soundtrack.onplay = () => { playing.value = true }

@@ -4,15 +4,15 @@
 
 ## 下载
 
-[打开下载页](https://github.com/zyh307/qihang-french/releases/tag/v2.8.1.5)
+[打开下载页](https://github.com/zyh307/qihang-french/releases/tag/v2.8.2.6)
 
 | 设备 | 下载文件 | 打开方式 |
 |---|---|---|
-| Windows | [启航法语 · Windows](https://github.com/zyh307/qihang-french/releases/download/v2.8.1.5/QihangFrench-Windows-v2.8.1.5.zip) | 完整解压，双击“启航法语.exe” |
-| 安卓 | [启航法语 · Android](https://github.com/zyh307/qihang-french/releases/download/v2.8.1.5/QihangFrench-Android-v2.8.1.5.apk) | 下载后安装 |
+| Windows | [启航法语 · Windows](https://github.com/zyh307/qihang-french/releases/download/v2.8.2.6/QihangFrench-Windows-v2.8.2.6.zip) | 完整解压，双击“启航法语.exe” |
+| 安卓 | [启航法语 · Android](https://github.com/zyh307/qihang-french/releases/download/v2.8.2.6/QihangFrench-Android-v2.8.2.6.apk) | 下载后安装 |
 | 口语练习，两端通用 | [法语语音转写模型（既有下载）](https://github.com/zyh307/qihang-french/releases/download/v2.8.0.7/ggml-model-q5_0.bin) | 设置 → 口语 → 导入本地模型 |
 
-词库包含 19,263 个词条，支持按原词、变位和复数搜索，也支持逗号分隔导入。课内录音和课外词汇录音随安装包提供，可离线播放。
+词库包含 19,435 个词条，支持按原词、变位和复数搜索，也支持逗号分隔导入。课内录音和课外词汇录音随安装包提供，可离线播放。
 
 Windows 和安卓程序包均不含法语识别模型。口语首次使用请单独下载约 1.08 GB 的模型，在应用中导入。只用词汇或语法无需导入模型。口语转写在当前设备运行，考官回复需要联网。
 

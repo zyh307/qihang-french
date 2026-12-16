@@ -1,5 +1,6 @@
 <script setup>
 import {canPlayPracticeAudio, enterCapture, registerPlayer} from '../../../oral-assistant/web/practice-audio-gate.js'
+import {manageMediaSound} from '../../../oral-assistant/web/master-audio.js'
 import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
 import {openRecordingWindow, pcmWave} from './recording-window.js'
 import {recoverAdventure} from '../../game/practiceBridge.js'
@@ -126,7 +127,7 @@ function stopAudio() {
 async function playClip(clip, rate, onEnded) {
   if (!canPlayPracticeAudio()) return
   playerUrl = URL.createObjectURL(clip)
-  player = new Audio(playerUrl)
+  player = manageMediaSound(new Audio(playerUrl))
   player.playbackRate = rate
   player.onended = () => { onEnded?.(); stopAudio() }
   player.onerror = () => { error.value = '这段音频未能播放，请重试。'; stopAudio() }

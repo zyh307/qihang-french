@@ -4,9 +4,6 @@ const progressKey=(p,w)=>w.origin?.progressKey||lesson(p)+':'+w.id;
 export function studyPressureKey(p,w){return w.conjugation?'conjugation:'+w.conjugation.lemma+':'+w.conjugation.tense:progressKey(p,w);}
 export const studyPaused=(data,p,w,today)=>{if(data.settings?.reviewThreeErrorPause===false)return false;const r=data.studyPressure?.[studyPressureKey(p,w)];return r?.countVersion===2&&r.pausedOn===today;};
 const conjugationReviewKey=lemma=>'conjugation-review:'+lemma;
-export function conjugationReviewPaused(data,lemma,today){
- return data.studyPressure?.[conjugationReviewKey(lemma)]?.pausedOn===today;
-}
 export function isNormalConjugationReview(data,p,w,today){
  const progress=data.progress[progressKey(p,w)];
  return progress?.notebook==='review'&&w.forms.some(f=>{
@@ -19,9 +16,7 @@ export function recordConjugationReviewFailure(data,lemma,today){
  const key=conjugationReviewKey(lemma);
  let record=data.studyPressure[key];
  if(record?.date!==today)record=data.studyPressure[key]={date:today,count:0,countVersion:2};
- if(record.pausedOn===today)return true;
- if(++record.count<2)return false;
- record.pausedOn=today;
+ if(record.count>=2||++record.count<2)return;
  const tomorrow=shiftDate(today,1);
  for(const p of data.library){
   const cards=(data.conjugationDecks?.[lesson(p)]||[]).filter(w=>!w.studyDisabled&&w.conjugation.lemma===lemma);
@@ -33,12 +28,10 @@ export function recordConjugationReviewFailure(data,lemma,today){
    for(const f of w.forms){
     const form=progress.forms?.[f.id];
     if(!f.tested||!form?.learnedAt||form.known)continue;
-    if(form.due&&form.due<=today)Object.assign(form,nextNormalReview(form.reviewAnchor||form.learnedAt,today),{lastNormalReviewedAt:today});
     form.retryDue=tomorrow;
    }
   }
  }
- return true;
 }
 export function recordStudyFailure(data,p,w,today,learningOnly=false){
  if(data.settings?.[learningOnly?'learnThreeErrorDefer':'reviewThreeErrorPause']===false)return false;

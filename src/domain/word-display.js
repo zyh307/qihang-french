@@ -1,6 +1,7 @@
 // A written article belongs to the vocabulary entry. Only bare gendered nouns
 // receive the default un/une; IDs and recordings remain independent of articles.
 import {nounPresentation} from './noun-articles.js';
+import {isIndexedLemma} from '../conjugation/search.js';
 export function splitNounArticle(text) {
   const value=String(text??'').normalize('NFC').trim().replace(/\s+/g,' ');
   const match=/^(de la\s+|de l['’]\s*|(?:un|une|des|du|le|la|les|en|au|aux|à)\s+|l['’]\s*)(.*)$/i.exec(value);
@@ -32,6 +33,13 @@ export function nounGender(word,form){
   return form?.gender||splitNounArticle(form?.text).gender||(/n\.?m/i.test(word?.sourcePos||'')?'m':/n\.?f/i.test(word?.sourcePos||'')?'f':null);
 }
 const exactSpelling=value=>String(value||'').normalize('NFC').replaceAll('’',"'").replace(/\s+/gu,' ').trim().toLocaleLowerCase('fr');
+const basicPhraseWords=new Set(
+ "à au aux de du des en un une le la les ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs et ou où que qui dont ni mais car donc comme si ne je tu il elle on nous vous ils elles me te se moi toi lui eux y avec chez dans par pour sans sur sous vers entre contre dès l' d' j' m' t' s' c' n' qu'".split(' ')
+);
+export function isBasicPhraseWord(value){
+ const token=exactSpelling(value).replace(/^[«“"([{]+|[»”")\]}.,!?;:…]+$/gu,'');
+ return basicPhraseWords.has(token);
+}
 export function preferredNounAudio(word){
   for(const form of word.forms||[]){
     const saved=form.preferredArticleAudio;
@@ -53,11 +61,12 @@ const formSense=(word,form)=>exactSpelling((!listedCommonGender(word,form)&&(for
 // independently before offering both articles as a hint.
 const commonGenderNouns=new Set([
   'architecte','artiste','astronaute','athlète','bénévole','bibliothécaire','camarade',
-  'collègue','dentiste','élève','hydrologue','journaliste','médecin','peintre',
+  'collègue','comptable','dentiste','élève','hydrologue','journaliste','médecin','peintre',
   'pilote','pneumologue','responsable','stagiaire','tabacologue','touriste','urbaniste',
 ]);
 function listedCommonGender(word,form){return word?.pos==='n.'&&commonGenderNouns.has(exactSpelling(spellingParts(word,form).answer));}
 function isPlural(word,form){
+  if(form?.plural||word?.plural)return true;
   const {prefix}=spellingParts(word,form);
   return /^(des|les)$/i.test(prefix)||(!prefix&&/\bpl\.?\b/i.test(word?.sourcePos||''));
 }
@@ -114,8 +123,8 @@ export function sharedExample(word) {
   const form = word.forms.find(f => f.example?.fr) || word.forms.find(f => f.source);
   return { example: form?.example, source: form?.source || word.forms.find(f => f.source)?.source };
 }
-export function exampleAudio(word){
-  const example=sharedExample(word).example;
+export function exampleAudio(word,selection=sharedExample(word)){
+  const example=selection.example;
   if(!example?.fr||example.noAudio)return null;
   // Legacy imports may have the sentence but no usable saved recording key.
   // Resolve synthesized recordings from the displayed text, never an old sentence.
@@ -124,17 +133,41 @@ export function exampleAudio(word){
 }
 export const wordAudioEntries=word=>[...word.forms,...word.forms.map(f=>f.example).filter(Boolean)];
 
+const tokenPattern=/[\p{L}\p{M}]+(?:['-][\p{L}\p{M}]+)*/gu;
+
+
+export function vocabularyPhraseTokens(word,form){
+ const parts=spellingParts(word,form);
+ let text=String(parts.transport?parts.text:parts.answer||'').normalize('NFC').toLocaleLowerCase('fr')
+  .replace(/[’‘]/gu,"'").replace(/[‐‑]/gu,'-');
+ const {prefix,answer}=splitNounArticle(text);
+ if(prefix&&answer&&!['à','au','aux','en'].includes(prefix))text=answer;
+ text=text.replace(/^se\s+|^s'/u,'');
+ return [...text.matchAll(tokenPattern)].map(([token])=>token);
+}
+
+export const isVocabularyPhrase=word=>!!word&&!word.conjugation&&(word.forms||[]).some(form=>/\s/u.test(form.text)&&vocabularyPhraseTokens(word,form).length>1);
+
 export function partOfSpeech(word,form,{includeGender=true}={}){
   if(!word)return '';
   if(word.conjugation)return 'v.';
   const pos=String(form?.pos||word.pos||word.sourcePos||'').trim();
   const source=String(form?.sourcePos||word.sourcePos||'').trim();
+  const forms=form?[form]:(word.forms||[]);
+  for(const candidate of forms){
+    if(!/\s/u.test(candidate.text))continue;
+    const [head,next]=vocabularyPhraseTokens(word,candidate);
+    if(!next)continue;
+    const {prefix}=splitNounArticle(candidate.text);
+    if(/^v(?:[.\s]|$)|^loc(?:[.\s]|$)/iu.test(pos)&&!prefix&&head!=='être'&&isIndexedLemma(head))return '词组 · 动作';
+    return '词组';
+  }
   if(pos==='n.'||/^n[.\s]/i.test(pos)){
-    const forms=form?[form]:(word.forms||[]);
     const genders=includeGender?[...new Set(forms.flatMap(candidate=>isCommonGenderNoun(word,candidate)?['m','f']:[nounGender(word,candidate)]).filter(Boolean))]:[];
     return ['n.',genders.sort().reverse().map(gender=>gender+'.').join(' / '),forms.length&&forms.every(candidate=>isPlural(word,candidate))?'pl.':''].filter(Boolean).join(' ');
   }
-  return pos==='loc.'&&/^loc\.\s+pr[ée]p\./i.test(source)?'loc. prép.':pos;
+  if(pos==='loc.'&&/^loc\.\s+pr[ée]p\./i.test(source))return 'loc. prép.';
+  return (form?.plural||word.plural)&&!/\bpl\.?\b/iu.test(pos)?pos+' pl.':pos;
 }
 
 export function testsBothGenders(word){const tested=new Set(practiceForms(word).map(f=>f.gender));return tested.has('m')&&tested.has('f');}

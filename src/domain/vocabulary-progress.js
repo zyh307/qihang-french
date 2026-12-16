@@ -26,7 +26,7 @@ function groupsFor(data){
  const groups=new Map(),packages=new Map((data.library||[]).map(p=>[p.book.id+':'+p.lesson.id,p]));
  const add=(identity,p,w)=>{if(!groups.has(identity))groups.set(identity,[]);groups.get(identity).push({p,w});};
  for(const p of data.library||[])for(const w of p.words||[]){
-  const identity=w.vocabularyMerge?.key||vocabularyIdentity(w);if(!identity||w.conjugation||w.studyDisabled)continue;
+  const identity=vocabularyIdentity(w);if(!identity)continue;
   add(identity,p,w);
  }
  // Derived cards have stable physical IDs in each lesson, but a conjugation
@@ -38,6 +38,12 @@ function groupsFor(data){
   }
  }
  groupCache.set(data.library,{decks:data.conjugationDecks,groups});return groups;
+}
+export function vocabularyFavoriteKeys(data,entry){
+ const c=entry.w.conjugation;
+ const identity=c?'conjugation|'+[c.lemma.normalize('NFC').toLocaleLowerCase('fr'),c.tense,c.person].join('|'):vocabularyIdentity(entry.w);
+ const members=groupsFor(data).get(identity)||[];
+ return new Set([keyOf(entry),...members.map(keyOf)]);
 }
 function rememberOriginal(data,identity,members){
  if(data.sharedVocabulary.migrated[identity])return;
@@ -109,10 +115,14 @@ function syncOtherState(data,previous,members){
   }
  }
 }
-function* syncSteps(data,previous){
+function* syncSteps(data,previous,changedWord){
  data.sharedVocabulary||={version:2,migrated:{},records:{}};data.sharedVocabulary.version=2;
  data.sharedVocabulary.migrated||={};data.sharedVocabulary.records||={};let linked=0;
- for(const [identity,members]of groupsFor(data)){
+ const groups=groupsFor(data);
+ const target=changedWord&&previous?.library===data.library&&previous.conjugationDecks===data.conjugationDecks
+  ?vocabularyIdentity(changedWord):null;
+ const entries=target&&groups.has(target)?[[target,groups.get(target)]]:groups;
+ for(const [identity,members]of entries){
   if(members.length<2&&!members.some(({w})=>w.forms.some(form=>sharedPracticeForms(w,form).length>1)))continue;
   if(previous&&previous.library===data.library&&previous.conjugationDecks===data.conjugationDecks&&data.sharedVocabulary.migrated[identity]&&!members.some(({p,w})=>{
    const key=keyOf({p,w});
@@ -127,4 +137,4 @@ function* syncSteps(data,previous){
  }
  return linked;
 }
-export const shareVocabularyProgress=(data,previous,options)=>runCooperatively(syncSteps(data,previous),options);
+export const shareVocabularyProgress=(data,previous,options)=>runCooperatively(syncSteps(data,previous,options?.changedWord),options);

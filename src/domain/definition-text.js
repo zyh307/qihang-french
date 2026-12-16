@@ -14,7 +14,7 @@ export function definitionText(value){
 export function chineseDefinition(value){
  return definitionText(value)
   .replace(/（[^）]*）|\([^)]*\)|［[^］]*］|\[[^\]]*\]/gu,match=>/\p{Script=Latin}/u.test(match)&&!/\p{Script=Han}/u.test(match)?'':match)
-  .replace(/[「『“"]?\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*(?:[\s、,，/]+\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*)*[」』”"]?/gu,'')
+  .replace(/[「『“"]?\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*(?:[\s、,，/]+\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*)*[」』”"]?/gu,token=>token==='X'?'X':'')
   .replace(/\s*\+\s*/gu,'')
   .replace(/\s{2,}/gu,' ')
   .replace(/[（(［\[]\s*[）)］\]]/gu,'')

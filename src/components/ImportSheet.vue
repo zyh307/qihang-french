@@ -1,6 +1,7 @@
 <template>
  <Teleport to="body"><Transition name="import-sheet">
-  <view v-if="open" class="import-sheet-shade" @click.self="$emit('close')">
+  <view v-if="open" class="import-sheet-shade">
+   <button class="import-sheet-dismiss" hover-class="none" aria-label="关闭 / Fermer" tabindex="-1" @click.stop="$emit('close')"/>
    <view ref="panel" class="import-sheet-panel" role="dialog" aria-modal="true" :aria-label="label" tabindex="-1" @keydown="trapFocus">
     <slot/>
    </view>
@@ -29,6 +30,8 @@ function trapFocus(event){
 </script>
 <style scoped>
 .import-sheet-shade{position:fixed;inset:0;z-index:165;display:flex;align-items:flex-end;justify-content:center;background:var(--ui-0b0e9e288aa6,#17233f38)}
+.import-sheet-shade>.import-sheet-dismiss{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.import-sheet-shade>.import-sheet-panel{position:relative}
 .import-sheet-panel{width:min(100%,460px);max-height:65vh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--theme-panel,#fff);color:var(--ink);outline:none;box-shadow:0 -8px 28px var(--ui-9145d78035be,#17233f18)}
 .import-sheet-enter-active,.import-sheet-leave-active{transition:opacity .18s ease}
 .import-sheet-enter-active .import-sheet-panel,.import-sheet-leave-active .import-sheet-panel{transition:transform .22s cubic-bezier(.22,.75,.25,1)}

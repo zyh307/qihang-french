@@ -3,6 +3,9 @@ export function nounPresentation(word,form){
  if(word?.pos!=='n.'||form?.literal)return null;
  const text=String(form?.text||word.word||word.lexiconWord||'').normalize('NFC').replaceAll('’',"'").trim();
  if(/^(?:(?:un|le|les|des) )?repas$/iu.test(text))return {article:'un',word:'repas',replaceArticle:true};
+  if(/^(?:(?:le|un) )?pluriel$/u.test(text))return {article:'le',word:'pluriel'};
+  const food=text.match(/^(?:(?:la|une) )?(nourriture|chère|bouffe)$/iu);
+  if(food)return {article:'la',word:food[1]};
  const bare=text.replace(/^(?:un|une|le|la)\s+|^l'/iu,'').toLocaleLowerCase('fr'),rule=rules[bare];if(!rule)return null;
  const sense=word.primaryMeaning||form?.meaning||word.meanings?.[0]||'';
  return rule.meaning.test(sense)?rule:null;

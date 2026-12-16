@@ -1,0 +1,22 @@
+{
+  "lex7df7e76a14366ddb65af": {"lemma":"tout","gloss":["全部","所有人"]},
+  "lexa2e0a4cc1f221c7f2a17": {"lemma":"an","gloss":["年"]},
+  "lexdb8b6d46c7f289ce6b40": {"lemma":"droit","pos":"n.","gloss":["权利"]},
+  "lexd2d8e431d291d76d05c1": {"lemma":"cheveu","gloss":["头发"]},
+  "lex7b2cd8636c4679f9de2a": {"lemma":"match","gloss":["比赛"]},
+  "lex6c929ef38e9d57120470": {"lemma":"difficulté","gloss":["困难"]},
+  "lex1aea8c42a49534cac33c": {"lemma":"histoire","gloss":["故事"]},
+  "lexdf38ef339a17b82def83": {"lemma":"quel","gender":"f","gloss":["哪些"]},
+  "lexa266a0b3c24b56c2f55b": {"lemma":"lequel","gloss":["所指的人或物","哪些"]},
+  "lexf323754631b7ff2e006e": {"lemma":"bateau","gloss":["船"]},
+  "lex1c24467742a6f8489fe8": {"lemma":"chimique","gloss":["化学的"]},
+  "lexc572f7cc4f20896a2207": {"lemma":"couteau","gloss":["刀"]},
+  "lex61e38635389f45fd4932": {"lemma":"téléviser","basePos":"v","pos":"adj.","gloss":["电视播出的"]},
+  "lex48d71d7c89116c79b297": {"lemma":"thé","gloss":["茶"]},
+  "lex684c1150bf9b99c5847c": {"gloss":["一根头发"]},
+  "lexaaf9bac69a2a1fbb9158": {"gloss":["四"]},
+  "lexc62d561529f2263b898b": {"gloss":["眩晕"]},
+  "lex92ca7d1adfaa67e9f3ba": {"lemma":"cent","gloss":["百"]},
+  "lex0d3a46f3f005b621f428": {"lemma":"animal","pos":"n.","gloss":["动物"]},
+  "lex80fdff4652d9a1c8d6d4": {"lemma":"haut","gloss":["高的"]}
+}

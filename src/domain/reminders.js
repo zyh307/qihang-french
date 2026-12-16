@@ -11,9 +11,11 @@ export function practiceReminderItems(data,today=day()){
   const dates=new Map(),errors=new Set();
   for(const p of [...data.library,...conjugationPackages(data)])for(const w of p.words){
     const due=dueForms(data,p,w,today).map(f=>formReviewDate(data.progress[wordKey(p,w)],f,data.settings)).filter(Boolean).sort()[0];
+    const error=errorPracticeEligible(data,p,w,today);
+    if(!due&&!error)continue;
     const key=w.conjugation?'conjugation:'+encodeURIComponent(w.conjugation.lemma):logicalVocabularyKey(p,w);
     if(due&&(!dates.has(key)||due<dates.get(key)))dates.set(key,due);
-    if(errorPracticeEligible(data,p,w,today))errors.add(w.conjugation?p.book.id+':'+p.lesson.id+':'+w.conjugation.baseWordId+':'+w.conjugation.tense:key);
+    if(error)errors.add(w.conjugation?p.book.id+':'+p.lesson.id+':'+w.conjugation.baseWordId+':'+w.conjugation.tense:key);
   }
   return {review:[...dates].map(([key,date])=>key+':'+date),errors:[...errors]};
 }

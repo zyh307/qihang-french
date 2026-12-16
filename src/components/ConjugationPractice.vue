@@ -1,6 +1,6 @@
 <template>
   <view class="conj-practice fade-stage">
-    <view class="practice-top"><button class="icon-button back-control" hover-class="none" @click="$emit('close')" aria-label="返回 / Retour"><Icon name="back"/></button><view class="practice-location"><Bi zh="变位练习" fr="Conjugaison" small/><text class="muted">{{ groupLabel }}</text></view><text class="practice-count">{{ completedVerbs }} / {{ verbTotal }}</text></view>
+    <view class="practice-top"><button class="icon-button back-control" hover-class="none" @click="$emit('close')" aria-label="返回 / Retour"><Icon name="back"/></button><view class="practice-location"><Bi zh="变位练习" fr="Conjugaison" small/><text class="muted">{{ groupLabel }}</text></view><text class="practice-count">{{ completedVerbs }} / {{ verbTotal }}</text><PracticeSettings v-if="q&&!q.completed&&!state.done&&!state.paused&&!inspecting" :settings="settings" :busy="busy" :kind="q.round" :question-key="q.id" @setting="(key,value)=>$emit('setting',key,value)"/></view>
     <Transition :name="quietRetry?'page-fade':state.done||state.paused?'round-step':motion==='none'?'page-fade':motion==='page'?'word-switch-page':'word-switch-slide'" @before-leave="retireFadePane"><view v-if="(state.done||state.paused)&&!feedback&&!locked&&!pairBoard&&!pairAnswer" :key="'complete:'+state.engine.cursor" class="completion glass conj-complete"><view class="completion-icon"><Icon name="check"/></view><Bi :zh="state.mode==='review'&&state.done&&todayReviewDone&&!state.engine.deferred_words?.length?'真棒，已完成今日复习':state.engine.deferred_words?.length?(state.done?'本轮结束':'本组结束'):(state.done?'变位练习完成':'本组完成')" :fr="state.mode==='review'&&state.done&&todayReviewDone&&!state.engine.deferred_words?.length?'Bravo, les révisions du jour sont terminées !':state.done?'Terminé':'Série terminée'"/><view class="completion-actions"><button class="button secondary" hover-class="none" @click="$emit('close')"><Bi zh="返回" fr="Retour" small/></button><button v-if="!state.done" class="button primary" hover-class="none" :disabled="busy||errorCooldown" @click="continueRound"><Bi zh="继续练习" fr="Continuer" small/></button></view></view>
     <view v-else-if="q" :key="q.round==='match'?'match:'+q.board.id:'fill:'+q.id" class="exercise-screen">
       <view class="exercise-body">
@@ -15,28 +15,29 @@
         </template>
         <template v-else>
           <view class="exercise-prompt conjugation-fill-prompt"><text lang="fr">{{ q.verbe }}</text><text v-if="fillMeaning" class="conjugation-fill-meaning" lang="zh">{{ fillMeaning }}</text><text class="question-detail">{{ q.temps }}</text></view>
-          <view :class="['exercise-entry',{correct:feedback?.correct,incorrect:feedback&&!feedback.correct}]" @click="retry"><text class="given-article">{{ personPrefix }}</text><AnswerInput ref="field" v-model="input" :touch="touch" :active="keyboard" :disabled="busy||locked||!!feedback" @activate="openKeyboard" @keydown="enter"/><Icon v-if="feedback" :name="feedback.correct?'check':'close'"/></view>
+          <view v-answer-error="feedback?.correct===false" :class="['exercise-entry',{'answer-pressed':locked,correct:feedback?.correct,incorrect:feedback&&!feedback.correct}]" @click="retry"><text class="given-article">{{ personPrefix }}</text><AnswerInput ref="field" v-model="input" :touch="touch" :active="keyboard" :disabled="busy||locked||!!feedback" @activate="openKeyboard" @keydown="enter"/><Icon v-if="feedback" :name="feedback.correct?'check':'close'"/></view>
           <DesktopAccents v-if="!mobile" :disabled="busy||locked||!!feedback" @insert="insertAccent"/>
           <view v-if="feedback" :class="['spelling-result',{correct:feedback.correct}]" role="status"><Icon :name="feedback.correct?'check':'repeat'"/><Bi :zh="feedback.correct?'正确':feedback.deferred?'正确答案':'再试一次'" :fr="feedback.correct?'Correct':feedback.deferred?'Réponse correcte':'À revoir'" small/></view>
           <SpellingFeedback v-if="feedback&&(!feedback.correct||feedback.fuzzy||feedback.formatted)" :diff="diff"/>
         </template>
       </view>
       <view class="exercise-footer question-actions">
-        <template v-if="q.round==='fill'"><button class="button secondary" hover-class="none" :disabled="busy||locked||hintPending" @click="inspect({verbe:q.verbe,temps:q.temps})"><Icon name="eye"/><Bi zh="释义" fr="Fiche" small/></button><button v-if="feedback?.correct||feedback?.deferred" class="button primary" hover-class="none" :disabled="busy||locked||errorCooldown" @click="continueFill"><Bi zh="继续" fr="Continuer" small/><Icon name="arrow"/></button><button v-else-if="feedback" class="button primary" hover-class="none" :disabled="busy||locked||errorCooldown" @click="retry"><Icon name="repeat"/><Bi zh="重试" fr="Réessayer" small/></button><button v-else class="button primary" hover-class="none" :disabled="busy||locked||!input.trim()" @click="submit"><Icon name="check"/><Bi zh="提交" fr="Vérifier" small/></button></template>
+        <template v-if="q.round==='fill'"><button class="button secondary" hover-class="none" :disabled="busy||locked||hintPending" @click="inspect({verbe:q.verbe,temps:q.temps})"><Icon name="eye"/><Bi zh="释义" fr="Fiche" small/></button><button v-if="feedback?.correct||feedback?.deferred" class="button primary" hover-class="none" :disabled="busy||locked||errorCooldown" @click="continueFill"><Bi zh="继续" fr="Continuer" small/><Icon name="arrow"/></button><button v-else-if="feedback" class="button primary" hover-class="none" :disabled="busy||locked||errorCooldown" @click="retry"><Icon name="repeat"/><Bi zh="重试" fr="Réessayer" small/></button><button v-else class="button primary answer-submit" hover-class="none" :disabled="busy||locked||!input.trim()" @click="submit"><Icon name="check"/><Bi zh="提交" fr="Vérifier" small/></button></template>
         <button v-else-if="pairAnswer" class="button primary" hover-class="none" :disabled="busy||errorCooldown" @click="continuePair"><Bi zh="继续" fr="Continuer" small/><Icon name="arrow"/></button>
         <view v-else class="choice-wait"><Icon name="hand"/><Bi zh="先选人称，再选变位" fr="Associez une personne et une forme." small/></view>
       </view>
     </view></Transition>
-    <Transition name="page-fade"><ConjugationDetails v-if="inspecting" :word="inspecting" @close="inspecting=null" @audio="$emit('audio',$event)"/></Transition>
+    <Transition name="page-fade"><ConjugationDetails v-if="inspecting" :word="inspecting" show-continue :continue-disabled="definitionContinueBlocked" @continue="continueDefinition" @close="inspecting=null" @audio="$emit('audio',$event)"/></Transition>
     <Teleport to="body"><Transition name="keyboard-rise"><FrenchKeyboard v-if="touch&&keyboard&&!feedback&&q?.round==='fill'&&!state.done&&!state.paused&&!inspecting" :disabled="busy||locked||!input.trim()" @input="insert" @delete="erase" @confirm="submit" @close="closeKeyboard"/></Transition></Teleport>
   </view>
 </template>
 <script setup>
+import PracticeSettings from './PracticeSettings.vue';
 import {retireFadePane} from '../platform/page-motion.js';
-import {useErrorCooldown} from '../platform/use-error-cooldown.js';
+import {useErrorCooldown,vAnswerError} from '../platform/use-error-cooldown.js';
 import {computed,inject,ref,watch,nextTick,onUnmounted} from 'vue';import Bi from './Bi.vue';import Icon from './Icon.vue';import AnswerInput from './AnswerInput.vue';import DesktopAccents from './DesktopAccents.vue';import FrenchKeyboard from './FrenchKeyboard.vue';import SpellingFeedback from './SpellingFeedback.vue';import ConjugationDetails from './ConjugationDetails.vue';import {cardLayout} from '../conjugation/card-layout.js';import {recording,spokenForm} from '../conjugation/catalog.js';import {primaryMeaning} from '../domain/meanings.js';import {spellingDiff} from '../domain/spelling-diff.js';import {conjugationProgress} from '../conjugation/sessions.js';import {playCorrect,playTap} from '../platform/feedback-sounds.js';
 import {isMobileAnswerDevice} from '../platform/answer-keyboard.js';
-const props=defineProps({state:Object,busy:Boolean,todayReviewDone:Boolean,motion:String,builtInKeyboard:{type:Boolean,default:true}});const emit=defineEmits(['close','answer','continue','audio','hint']);const chosen=ref({}),locked=ref(false),input=ref(''),localFeedback=ref(null),field=ref(null),keyboard=ref(false),inspecting=ref(null),hintPending=ref(false);const heldQuestion=ref(null),quietRetry=ref(false),pairBoard=ref(null),pairQueue=ref([]),pairInFlight=ref(null),pairEffects=ref([]);
+const props=defineProps({state:Object,settings:Object,busy:Boolean,todayReviewDone:Boolean,motion:String,builtInKeyboard:{type:Boolean,default:true}});const emit=defineEmits(['close','answer','continue','audio','hint','setting']);const chosen=ref({}),locked=ref(false),input=ref(''),localFeedback=ref(null),field=ref(null),keyboard=ref(false),inspecting=ref(null),hintPending=ref(false);const heldQuestion=ref(null),quietRetry=ref(false),pairBoard=ref(null),pairQueue=ref([]),pairInFlight=ref(null),pairEffects=ref([]);
 const pairAnswer=computed(()=>props.state.answerReview?.round==='match'?props.state.answerReview:null);
 const feedback=computed(()=>props.state.answerReview?.round==='fill'?props.state.answerReview:localFeedback.value);
 const cooldown=useErrorCooldown(),errorCooldown=cooldown.blocked;const effectTimers=new Map();let effectSerial=0,disposed=false;
@@ -64,8 +65,17 @@ function inspect(e){
   emit('hint',id,result=>{hintPending.value=false;if(result?.ok&&q.value?.id===id){cooldown.start();input.value='';if(result.deferred)localFeedback.value={correct:false,deferred:true,expected:result.answer,input:''};inspecting.value=word;}});
  }else inspecting.value=word;
 }
+const definitionContinueBlocked=computed(()=>props.busy||locked.value||hintPending.value||errorCooldown.value);
+function continueDefinition(){
+ if(definitionContinueBlocked.value||!cooldown.ready()||q.value?.round!=='fill')return false;
+ inspecting.value=null;
+ if(feedback.value?.correct||feedback.value?.deferred)continueFill();
+ else retry();
+ return true;
+}
+defineExpose({continueDefinition,definitionContinueBlocked});
 function answerSound(result){if(result.correct){playCorrect();if(result.spoken)emit('audio',recording(result.spoken));}else cooldown.start();}
-function send(body){heldQuestion.value=q.value;locked.value=true;emit('answer',{id:q.value.id,...body},result=>{if(disposed)return;if(!result){heldQuestion.value=null;locked.value=false;return;}answerSound(result);localFeedback.value=result;locked.value=false;closeKeyboard();});}
+function send(body){heldQuestion.value=q.value;locked.value=true;emit('answer',{id:q.value.id,...body},result=>{if(disposed)return;if(!result){heldQuestion.value=null;locked.value=false;return;}if(result.correct)cooldown.holdCorrect();answerSound(result);localFeedback.value=result;locked.value=false;closeKeyboard();});}
 function settlePairBoard(){
  const held=pairBoard.value,next=props.state.viewQuestion;if(!held)return;
  if(next?.round==='match'&&next.board.id===held.board.id){pairBoard.value=next;return;}

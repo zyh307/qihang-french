@@ -6,6 +6,7 @@ const taskKey = e => `${wordKey(e)}|${e.personne}`;
 const uid = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 export function mix(items) { const a = [...items]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export const MATCH_BOARD_SIZE=6;
+export const COMPOUND_PAST='复合过去时';
 function mixedTasks(tasks,limit,seed=[]){
   const waiting=mix(tasks),result=[],persons=new Map(),verbs=new Map();
   const remember=task=>{persons.set(task.personne,(persons.get(task.personne)||0)+1);const key=wordKey(task);verbs.set(key,(verbs.get(key)||0)+1);};
@@ -50,12 +51,18 @@ export class MatchSession {
     if(s.cursor+1>=s.groups.length&&s.learningTailEntries?.length){s.groups.push(...smallGroups(s.learningTailEntries,this.env.groupSize||3).map(entries=>({entries})));s.learningTailEntries=[];s.tailRound=true;}
     if(s.cursor>=0&&this.env.groupSize&&!s.tailRound&&!s.groups.slice(s.cursor+1).some(g=>g.continuation)){const future=s.groups.slice(s.cursor+1).flatMap(group=>group.entries);s.groups.splice(s.cursor+1,Infinity,...smallGroups(future,this.env.groupSize).map(entries=>({entries})));}
     if (++s.cursor >= s.groups.length) return false;
-    s.entries = clone(s.groups[s.cursor].entries); s.batch_done = 0; s.decisions = {};
+    const group=s.groups[s.cursor],continuation=group.continuation;
+    s.entries = clone(group.entries); s.batch_done = 0; s.decisions = {};
+    if(!continuation)for(const entry of s.entries){
+      if(entry.temps!==COMPOUND_PAST||entry.fillPersons)continue;
+      const priority=mix([...new Set(entry.priorityPersons||[])]);
+      entry.fillPersons=[...priority,...mix([...new Set(entry.personnes)].filter(person=>!priority.includes(person)))].slice(0,2);
+    }
+    group.entries=clone(s.entries);
     s.match_rounds = s.mode === 'review' || s.entries.every(e => e.reviewed) ? 1 : 2;
-    s.judges = s.entries.map(wordKey);
+    s.judges = s.entries.filter(e=>!e.fillPersons).map(wordKey);
     s.phase = 'judge'; s.cycle = 0; s.pending = []; s.board = null;
     s.match_retry = {}; s.fill_retry = {}; s.repeating = false;
-    const continuation=s.groups[s.cursor].continuation;
     if(continuation){
       Object.assign(s,clone(continuation),{board:null,question:null});
       const keys=new Set(s.entries.map(wordKey));s.pending=s.pending.filter(e=>keys.has(wordKey(e)));s.judges=s.judges.filter(id=>keys.has(id));
@@ -108,17 +115,20 @@ export class MatchSession {
     if(s.question){s.question.batch_index=s.cursor+1;s.question.batch_count=s.groups.length;s.question.batch_verbs=s.entries.map(e=>e.verbe);s.question.batch_entries=s.entries.map(e=>({verbe:e.verbe,temps:e.temps}));}
     s.grouping_version=3;return true;
   }
-  tasks() { return this.s.entries.filter(e => this.s.decisions[wordKey(e)] !== 1).flatMap(e => e.personnes.map(personne => ({ verbe: e.verbe, temps: e.temps, personne, key: taskKey({ ...e, personne }) }))); }
+  tasks(forMatch=false) {
+    return this.s.entries.filter(e=>this.s.decisions[wordKey(e)]!==1&&(!forMatch||!e.fillPersons))
+      .flatMap(e=>(e.fillPersons||e.personnes).map(personne=>({verbe:e.verbe,temps:e.temps,personne,key:taskKey({...e,personne})})));
+  }
   matchCards(){
     const chosen=mixedTasks(this.s.pending,MATCH_BOARD_SIZE),used=new Set(chosen.map(e=>e.key));
-    const expand=entries=>entries.flatMap(e=>Object.entries(this.env.forms(e.verbe,e.temps)).filter(([,form])=>form&&form!=='—').map(([personne])=>({verbe:e.verbe,temps:e.temps,personne,key:taskKey({...e,personne}),filler:true})));
+    const expand=entries=>entries.filter(e=>e.temps!==COMPOUND_PAST).flatMap(e=>Object.entries(this.env.forms(e.verbe,e.temps)).filter(([,form])=>form&&form!=='—').map(([personne])=>({verbe:e.verbe,temps:e.temps,personne,key:taskKey({...e,personne}),filler:true})));
     const pool=expand(this.s.entries);
     const add=entries=>{const tasks=expand(entries);pool.push(...tasks);for(const task of mixedTasks(tasks.filter(e=>!used.has(e.key)),MATCH_BOARD_SIZE-chosen.length,chosen)){chosen.push(task);used.add(task.key);}};
     if(chosen.length<MATCH_BOARD_SIZE)add(this.s.entries);
     if(chosen.length<MATCH_BOARD_SIZE){
-      const verbs=new Set(this.s.entries.map(e=>e.verbe)),extra=[];
+      const verbs=new Set(this.s.entries.filter(e=>e.temps!==COMPOUND_PAST).map(e=>e.verbe)),extra=[];
       for(const e of [...this.s.groups.flatMap(g=>g.entries),...(this.env.supplementary?.()||[])]){
-        if(verbs.has(e.verbe))continue;if(verbs.size>=3)break;verbs.add(e.verbe);extra.push(e);
+        if(e.temps===COMPOUND_PAST||verbs.has(e.verbe))continue;if(verbs.size>=3)break;verbs.add(e.verbe);extra.push(e);
       }
       add(extra);
     }
@@ -135,20 +145,29 @@ export class MatchSession {
     return chosen.map(e=>({...e,form:this.env.forms(e.verbe,e.temps)[e.personne]}));
   }
   remaining() {
-    const s = this.s, rounds = s.match_rounds + 1;
+    const s = this.s;
     const future = s.groups.slice(s.cursor + 1).reduce((n, g) => n + g.entries.length, 0);
     if (s.cursor >= s.groups.length) return 0;
-    if (s.phase === 'judge') return future + s.judges.length + this.tasks().filter(t => s.decisions[wordKey(t)] != null || s.direct || s.mode === 'review').length * rounds;
-    return future + s.pending.length + (s.phase === 'match' ? this.tasks().length * (s.match_rounds - s.cycle + 1) + (s.repeating ? 0 : Object.keys(s.match_retry || {}).length) : Object.keys(s.fill_retry || {}).length);
+    if(s.phase==='judge'){
+      const visible=t=>s.decisions[wordKey(t)]!=null||s.direct||s.mode==='review';
+      return future+s.judges.length+this.tasks().filter(visible).length+this.tasks(true).filter(visible).length*s.match_rounds;
+    }
+    return future+s.pending.length+(s.phase==='match'
+      ?this.tasks(true).length*(s.match_rounds-s.cycle)+this.tasks().length+(s.repeating?0:Object.keys(s.match_retry||{}).length)
+      :Object.keys(s.fill_retry||{}).length);
   }
   question() {
     const s = this.s;
     while (true) {
       if (s.cursor < 0 && !this.activate() || s.cursor >= s.groups.length) return { completed: true, mode: s.mode, game: true };
-      if (s.phase === 'judge' && !s.judges.length) { s.phase = 'match'; s.cycle = 1; s.pending = mix(this.tasks()); }
+      if(s.phase==='judge'&&!s.judges.length){
+        const matches=this.tasks(true);
+        s.phase=matches.length?'match':'fill';s.cycle=matches.length?1:0;
+        s.pending=mix(matches.length?matches:this.tasks());
+      }
       const boardUnfinished=s.phase==='match'&&s.board&&s.board.matched_left.length<s.board.cards.length;
       if (s.phase !== 'judge' && !s.pending.length&&!boardUnfinished) {
-        if (s.phase === 'match' && s.cycle < s.match_rounds) { s.cycle++; s.pending = mix(this.tasks()); s.board = null; s.repeating = false; }
+        if (s.phase === 'match' && s.cycle < s.match_rounds) { s.cycle++; s.pending = mix(this.tasks(true)); s.board = null; s.repeating = false; }
         else if (s.phase === 'match' && !s.repeating && Object.keys(s.match_retry || {}).length) { s.pending = mix(Object.values(s.match_retry)); s.match_retry = {}; s.repeating = true; s.board = null; }
         else if (s.phase === 'match') { s.phase = 'fill'; s.pending = mix(this.tasks()); s.board = null; }
         else { if (!this.activate()) return { completed: true, mode: s.mode, game: true }; continue; }

@@ -1233,5 +1233,72 @@
     "forms": [
       "ne rien avoir à perdre"
     ]
+  },
+  {
+    "wordId": "w600083",
+    "book": "fos1",
+    "lesson": "L02",
+    "sourceText": "être équivalent à",
+    "fr": "Cette condition peut être équivalente à une autre condition.",
+    "highlight": [
+      "être équivalente à"
+    ],
+    "forms": [
+      "être équivalent à"
+    ]
+  },
+  {
+    "wordId": "w600227",
+    "book": "fos1",
+    "lesson": "L04",
+    "sourceText": "Cette valeur est exprimée en…",
+    "fr": "La résistance est exprimée en ohms (Ω).",
+    "highlight": [
+      "est exprimée en"
+    ],
+    "forms": [
+      "Cette valeur est exprimée en…"
+    ]
+  },
+  {
+    "wordId": "w600157",
+    "book": "fos1",
+    "lesson": "L05",
+    "sourceText": "d₁ est perpendiculaire à d₂",
+    "fr": "La droite d₁ est perpendiculaire à la droite d₂.",
+    "highlight": [
+      "d₁ est perpendiculaire à",
+      "d₂"
+    ],
+    "forms": [
+      "d₁ est perpendiculaire à d₂"
+    ]
+  },
+  {
+    "wordId": "w600158",
+    "book": "fos1",
+    "lesson": "L05",
+    "sourceText": "d₁ est parallèle à d₂",
+    "fr": "La droite d₁ est parallèle à la droite d₂.",
+    "highlight": [
+      "d₁ est parallèle à",
+      "d₂"
+    ],
+    "forms": [
+      "d₁ est parallèle à d₂"
+    ]
+  },
+  {
+    "wordId": "w600202",
+    "book": "fos1",
+    "lesson": "L06",
+    "sourceText": "être égal à",
+    "fr": "La somme est égale à dix.",
+    "highlight": [
+      "est égale à"
+    ],
+    "forms": [
+      "être égal à"
+    ]
   }
 ]
