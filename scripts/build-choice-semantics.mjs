@@ -22,6 +22,7 @@ const learned=[...groups].sort(([a],[b])=>a.localeCompare(b)).map(([,labels])=>l
 const target=new URL('src/lexicon/choice-semantic-index.json',root);
 await fs.writeFile(target,JSON.stringify({version:1,source:'Chinese synonyms within existing dictionary and textbook sense points; independent groups, no transitive merge',groups:learned})+'\n');
 console.log(JSON.stringify({sources,entries:words.length,reviewedGroups:reviewedSemanticGroups.length,dictionarySenseGroups:learned.length,indexBytes:(await fs.stat(target)).size}));
+await import('./build-spelling-hints.mjs');
 if(!process.argv.includes('--audit'))process.exit(0);
 
 // Content audit requested by the user. This never starts an application,

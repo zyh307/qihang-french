@@ -22,6 +22,7 @@ export function isIndexedLemma(query){
 export function searchLemmas(query){
  const key=conjugationSearchKey(query);
  if(!/^[a-z][a-z '-]*$/u.test(key))return new Set();
+ if(/^(?:j'|tu |il |elle |on |ils |elles )?essaye(?:s|nt)?$/u.test(key))return new Set(['essayer']);
  const token='|'+key+'|';
  return new Set(index.filter(([,forms])=>forms.includes(token)).map(([lemma])=>lemma));
 }

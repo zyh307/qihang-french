@@ -1,3 +1,4 @@
+import {alternateSpelling} from './speech-text.js';
 // Persisted, platform-independent matching session. All scoring stays in the controller.
 import {groupSize} from '../domain/group-size.js';
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -235,6 +236,12 @@ export class MatchSession {
       entry = s.pending[0]; expected = this.env.forms(entry.verbe, entry.temps)[entry.personne];
       require(String(body.answer || '').trim(), '请先输入答案。');
       correct = this.env.check(String(body.answer).trim(), expected, s.settings.fuzzy !== false);
+      if(!correct){
+        const alternate=alternateSpelling(entry.verbe,expected);
+        if(alternate&&this.env.check(String(body.answer).trim(),alternate,s.settings.fuzzy!==false)){
+          correct=true;expected=alternate;
+        }
+      }
       if (!correct) { s.fill_retry ||= {}; s.fill_retry[entry.key] = 1; }
     }
     const deferred=!correct&&!entry.filler&&this.env.record(correct, entry)===true;

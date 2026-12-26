@@ -1,11 +1,11 @@
 import {ref,onUnmounted} from 'vue';
 
 // Only a newly accepted answer holds Continue. Writes run during the hold.
-export function useErrorCooldown(){
+export function useErrorCooldown(correctMs=220){
  const blocked=ref(false);let generation=0,timer;
  const clear=()=>{clearTimeout(timer);generation++;blocked.value=false;};
  const start=()=>{clear();const current=generation;blocked.value=true;queueMicrotask(()=>{if(current===generation)blocked.value=false;});};
- const holdCorrect=()=>{clear();blocked.value=true;timer=setTimeout(clear,220);};
+ const holdCorrect=()=>{clear();blocked.value=true;timer=setTimeout(clear,correctMs);};
  const ready=()=>!blocked.value;
  onUnmounted(clear);
  return {blocked,start,holdCorrect,clear,ready};

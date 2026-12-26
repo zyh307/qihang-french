@@ -101,6 +101,6 @@ export function conjugationUnits(data,p,options){
  const groups=new Map();for(const w of conjugationPracticeWords(data,p,options)){const c=w.conjugation,key=c.lemma+'|'+c.tense;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w);}
  return [...groups.values()].map(cards=>{
   const anchor=cards.find(card=>{const c=card.conjugation,base=c.baseWordId,key=base.includes(':')?base:(card.origin?.lessonKey||lessonId(p))+':'+base,member=data.importedWords?.[key];return member&&(!member.units||member.units.tenses.includes(c.tense));})||cards[0];
-  return {cards,w:{...anchor,sourcePos:'v. · '+anchor.conjugation.tense,forms:[{...anchor.forms[0],text:anchor.conjugation.lemma,audioKey:null}],conjugationUnit:true,conjugationProgressKeys:cards.map(card=>card.origin?.progressKey||lessonId(p)+':'+card.id)}};
+  return {cards,w:{...anchor,sourcePos:'v. · '+anchor.conjugation.tense,forms:[{...anchor.forms[0],...recording(anchor.conjugation.lemma,anchor.forms[0].id)}],conjugationUnit:true,conjugationProgressKeys:cards.map(card=>card.origin?.progressKey||lessonId(p)+':'+card.id)}};
  });
 }

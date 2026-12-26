@@ -17,7 +17,7 @@
     <view class="fade-stage"><Transition name="page-fade" @before-leave="retireFadePane"><view :key="selected" class="day-detail" aria-live="polite">
       <view class="day-detail-heading"><Bi :zh="`${selected} 的记录`" :fr="selectedFrench" /><text v-if="selected===today" class="tag">今天 · Aujourd’hui</text></view>
       <view v-if="record.words.length || record.attempts" class="day-detail-stats"><view><strong>{{ record.words.length }}</strong><Bi zh="完成词数" fr="mots terminés" small /></view><view><strong>{{ record.reviews.length }}</strong><Bi zh="其中复习" fr="dont révisés" small /></view><view><strong>{{ record.attempts }}</strong><Bi zh="作答次数" fr="réponses" small /></view><view><strong>{{ record.attempts ? Math.round(record.correct/record.attempts*100)+'%' : '—' }}</strong><Bi zh="正确率" fr="réussite" small /></view></view>
-      <view v-if="words.length" class="calendar-words"><button hover-class="none" v-for="word in words" :key="word.id" :disabled="!word.package||!word.word" @click="$emit('word',{p:word.package,w:word.word})"><text lang="fr">{{ word.text }}</text><text>{{ word.meaning }}</text><text class="muted">{{ word.label }}</text><Icon v-if="word.package" name="arrow" /></button></view>
+      <view v-if="words.length" class="calendar-words"><button hover-class="none" v-for="word in words" :key="word.id" :disabled="!word.package||!word.word" @click="$emit('word',{p:word.package,w:word.word})"><text lang="fr">{{ word.text }}</text><Icon v-if="word.package" name="arrow" /></button></view>
       <Bi v-else :zh="selected>today?'这一天还未到来。':record.attempts?'当天练习尚未完成。':'这一天还没有学习记录。'" :fr="selected>today?'Cette journée est à venir.':record.attempts?'Des réponses, mais aucun mot terminé.':'Aucune activité enregistrée ce jour-là.'" small />
     </view></Transition></view>
   </view>
@@ -29,7 +29,6 @@ import Bi from './Bi.vue'; import Icon from './Icon.vue';
 import { day } from '../domain/learning.js';
 import { monthCells, monthSummary, shiftMonth } from '../domain/calendar.js';
 import { displayForm } from '../domain/word-display.js';
-import { MAX_PRIMARY_MEANINGS, primaryMeaningOptions } from '../domain/meanings.js';
 import { lemmaFor } from '../conjugation/catalog.js';
 const props=defineProps({activity:Object,library:Array}); defineEmits(['word']);
 const today=ref(day()),month=ref(today.value.slice(0,7)),selected=ref(today.value);
@@ -44,8 +43,7 @@ const words=computed(()=>record.value.words.map(id=>{
   const p=props.library.find(item=>item.book.id===book&&(!full||item.lesson.id===part)&&item.words.some(word=>word.id===wid)),base=p?.words.find(word=>word.id===wid);
   const lemma=tense&&base?lemmaFor(base):null;
   const w=lemma?{...base,conjugationUnit:true,conjugation:{lemma,tense,baseWordId:base.id}}:base;
-  const meaning=base?primaryMeaningOptions(base).slice(0,MAX_PRIMARY_MEANINGS).join('；'):'';
-  return{id,package:p,word:w,text:lemma?`${lemma} · ${tense}`:w?w.forms.map(f=>displayForm(w,f)).join(' / '):wid,meaning:meaning||'词条已归档 · Entrée archivée',label:p?`${p.book.title} · ${p.lesson.id}`:book};
+  return{id,package:p,word:w,text:lemma?lemma:w?w.forms.map(f=>displayForm(w,f)).join(' / '):'—'};
 }));
 function selectDate(date){selected.value=date;month.value=date.slice(0,7);}
 function changeMonth(offset){month.value=shiftMonth(month.value,offset);selected.value=month.value===today.value.slice(0,7)?today.value:`${month.value}-01`;}

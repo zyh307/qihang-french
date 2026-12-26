@@ -10,8 +10,8 @@ import {choiceMeaningKeys,choiceWordMeaningKeys,meaningsOverlap,unambiguousChoic
 import {distractorExclusion} from './choice-eligibility.js';
 import {confusableKeys,confusablePeers,curatedConfusablePeers,courseConfusableWords} from './choice-confusables.js';
 import {spellingSimilarity,sameWordFamily,isShopVocabulary} from './choice-similarity.js';
-let practiceDictionary=[],dictionaryGrams=new Map(),dictionaryShops=[],dictionaryConfusables=new Map(),optionDictionary=new Map(),optionMeaningCache=new WeakMap(),spellingMeaningIndex=new Map(),meaningHintRevision=0;
-const SPELLING_HINT_POLICY=6;
+let practiceDictionary=[],dictionaryGrams=new Map(),dictionaryShops=[],dictionaryConfusables=new Map(),optionDictionary=new Map(),optionMeaningCache=new WeakMap(),meaningHintRevision=0;
+const SPELLING_HINT_POLICY=9;
 function optionMeaning(word){
  if(String(word.id).startsWith('dictionary:')){let cached=optionMeaningCache.get(word);if(!cached){const label=choiceQuestionMeaning(word);cached={label,keys:choiceWordMeaningKeys(word,[label,...word.meanings])};optionMeaningCache.set(word,cached);}return cached;}
  const label=choiceQuestionMeaning(word);return {label,keys:choiceWordMeaningKeys(word,[label,...word.meanings])};
@@ -19,7 +19,7 @@ function optionMeaning(word){
 export const practiceOptionWord=id=>optionDictionary.get(id)||null;
 const grams=text=>{const value=String(text).normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').replace(/[^\p{L}\p{N}]/gu,'');return [...new Set(Array.from({length:Math.max(0,value.length-1)},(_,i)=>value.slice(i,i+2)))];};
 function* practiceDictionarySteps(entries){
- const options=new Map(),common=[],shops=[],byGram=new Map(),byMeaning=new Map(),byConfusable=new Map();let count=0;
+ const options=new Map(),common=[],shops=[],byGram=new Map(),byConfusable=new Map();let count=0;
  for(const e of entries){
   options.set('dictionary:'+e.id,{id:'dictionary:'+e.id,pos:e.pos,meanings:e.meanings,primaryMeaning:e.primaryMeaning,forms:[{text:e.word,gender:e.gender||null,tested:true}]});
   if(++count%64===0)yield;
@@ -30,35 +30,45 @@ function* practiceDictionarySteps(entries){
    common.push(w);if(isShopVocabulary(w.forms[0].text))shops.push(w);
    for(const key of confusableKeys(w)){if(!byConfusable.has(key))byConfusable.set(key,[]);byConfusable.get(key).push(w);}
    for(const gram of grams(w.forms[0].text)){if(!byGram.has(gram))byGram.set(gram,[]);byGram.get(gram).push(w);}
-   for(const sense of choiceMeaningKeys([primaryMeaning(w)])){if(!byMeaning.has(sense))byMeaning.set(sense,[]);byMeaning.get(sense).push(w);}
   }
   if(++count%32===0)yield;
  }
- return {options,common,shops,byGram,byMeaning,byConfusable};
+ return {options,common,shops,byGram,byConfusable};
 }
 let dictionaryBuild=0;
-function publishPracticeDictionary(index){optionMeaningCache=new WeakMap();optionDictionary=index.options;practiceDictionary=index.common;dictionaryShops=index.shops;dictionaryGrams=index.byGram;dictionaryConfusables=index.byConfusable;spellingMeaningIndex=index.byMeaning;meaningHintRevision++;}
+function publishPracticeDictionary(index){optionMeaningCache=new WeakMap();optionDictionary=index.options;practiceDictionary=index.common;dictionaryShops=index.shops;dictionaryGrams=index.byGram;dictionaryConfusables=index.byConfusable;meaningHintRevision++;}
 export function setPracticeDictionary(entries){dictionaryBuild++;const steps=practiceDictionarySteps(entries);let next;do{next=steps.next();}while(!next.done);publishPracticeDictionary(next.value);}
 export async function setPracticeDictionaryAsync(entries){const revision=++dictionaryBuild,index=await runCooperatively(practiceDictionarySteps(entries));if(revision===dictionaryBuild)publishPracticeDictionary(index);}
-function spellingInitial(p,word,form){
- if(form.questionHint)return '';
+function spellingInitial(word,form){
+ if(form.questionHint||testsBothGenders(word))return '';
  const label=questionMeaning(word,form);
  const marked=nuancesFor(word).find(sense=>sense.spellingHint&&label.split('；').includes(sense.gloss));
- if(marked)return marked.spellingHint;
+ if(marked)return marked.spellingHint.match(/\p{L}/u)?.[0]||'';
  if(hasMeaningNuance(word,label))return '';
- const answer=spellingParts(word,form).answer,forms=word.forms.map(f=>spellingParts(word,f).answer),keys=choiceMeaningKeys([label]),peers=new Map(),pos=w=>String(w.pos||w.sourcePos||'').split(/[.\s]/u)[0];
- const confirmed=new Set(confusableSpellings(answer).map(normalize));if(!confirmed.size)return '';
- const collect=candidate=>{
-  if(candidate.id===word.id)return;
-  for(const f of candidate.forms||[]){const text=spellingParts(candidate,f).answer;if(!confirmed.has(normalize(text))||forms.some(value=>normalize(value)===normalize(text)||!/[\s'’]/u.test(value)&&!/[\s'’]/u.test(text)&&sameWordFamily(value,text)))continue;peers.set(normalize(text),{text,pos:pos(candidate)});}
- };
- for(const key of keys)for(const candidate of spellingMeaningIndex.get(key)||[])collect(candidate);
- for(const candidate of p.words){
-  if(candidate.id===word.id||!candidate.forms.some(f=>confirmed.has(normalize(spellingParts(candidate,f).answer))))continue;
-  if(meaningsOverlap(keys,choiceMeaningKeys([primaryMeaning(candidate)])))collect(candidate);
- }
- const all=[...peers.values()],comparable=all.filter(peer=>peer.pos===pos(word));
- return distinctiveSpellingHint(answer,(comparable.length?comparable:all).map(peer=>peer.text));
+ const answer=spellingParts(word,form).answer;
+ const own=new Set(word.forms.map(f=>normalize(spellingParts(word,f).answer)));
+ const peers=confusableSpellings(answer,word.pos,label,isPlural(word,form)).filter(text=>!own.has(normalize(text)));
+ return distinctiveSpellingHint(answer,peers);
+}
+// A shared category gives credible alternatives without equating meanings.
+const categoryPeers=new Map();
+for(const group of [
+ 'lit chaise table armoire bureau canapé fauteuil commode étagère tabouret',
+ 'couette oreiller drap couverture matelas coussin rideau',
+ 'four réfrigérateur cuisinière lave-vaisselle micro-ondes évier',
+ 'couteau fourchette cuillère assiette bol verre tasse',
+ 'pomme poire pêche abricot cerise banane orange fraise',
+ 'carotte tomate concombre courgette poivron oignon salade',
+ 'chemise pantalon pull jupe robe veste manteau',
+ 'bus métro tramway train voiture vélo avion bateau',
+ 'stylo cahier crayon livre règle gomme trousse',
+ 'tête main pied oreille nez bouche bras jambe',
+ 'rectangle triangle cercle carré losange trapèze',
+ 'addition soustraction multiplication division',
+ 'diamètre rayon périmètre aire volume',
+]){
+ const names=group.split(' ');
+ for(const name of names)categoryPeers.set(name,new Set(names.filter(other=>other!==name)));
 }
 function dictionaryCandidates(text){
  const scores=new Map();for(const gram of grams(text))for(const word of dictionaryGrams.get(gram)||[])scores.set(word,(scores.get(word)||0)+1);
@@ -66,7 +76,7 @@ function dictionaryCandidates(text){
  return [...new Set([...similar,...(isShopVocabulary(text)?dictionaryShops:[]),...practiceDictionary.slice(0,100)])];
 }
 import {isVocabularyWord,conjugationPracticeWords,conjugationPackages,conjugationUnits,normalizePlan} from '../conjugation/catalog.js';
-import { spellingParts, displayForm, splitNounArticle, spellingTask, articleAgrees, choiceArticleAgrees, testsBothGenders,practiceForms,practiceForm,sharedPracticeForms } from './word-display.js';
+import { isVocabularyPhrase, spellingParts, displayForm, splitNounArticle, spellingTask, articleAgrees, choiceArticleAgrees, testsBothGenders,practiceForms,practiceForm,sharedPracticeForms,isPlural } from './word-display.js';
 import { normalizeApostrophes, spellingDiff } from './spelling-diff.js';
 export const clone = v => JSON.parse(JSON.stringify(v));
 export const day = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -228,7 +238,7 @@ export function migrateSessions(data){
         pruneCompletedWords(data,p,s,day());
       }
       if(s.importedPractice)repairImportedQuestion(data,p,s);
-      consolidateSharedFormJobs(p,s);upgradeGenderRecognition(p,s);restoreNouveauReviewJobs(data,p,s);prunePausedWords(data,p,s,day());repairSessionChoices(data,p,s);
+      consolidateSharedFormJobs(p,s);upgradeGenderRecognition(p,s);restoreCompanionReviewJobs(data,p,s);prunePausedWords(data,p,s,day());repairSessionChoices(data,p,s);
       if(!s.question&&!s.feedback&&s.phase!=='done')refresh(data,p,s,day());
     }
   }
@@ -291,6 +301,8 @@ const formatKey=s=>normalizeApostrophes(s).toLocaleLowerCase('fr').replace(/[^\p
 // These phrases accept either determiner where the Chinese prompt leaves
 // the object unspecified. Fixed expressions keep their original determiner.
 const equivalentPhrases=[
+ ['salle de bain','salle de bains'],
+ ['la salle de bain','la salle de bains'],
  ['poids de carburant','poids du carburant'],
  ['masse de carburant','masse du carburant'],
  ['consommation de carburant','consommation du carburant'],
@@ -373,6 +385,7 @@ export function errorPracticeForms(data,p,w){
   const forms=testedForms(w),direct=forms.filter(f=>data.errors?.[`${wordKey(p,w)}:${f.id}`]);
   // A retained error on a now display-only form still belongs to this word.
   // Practice its current tested form without inventing or deleting a record.
+  if(direct.length&&companionReviewForms(w,forms).length)return forms;
   return direct.length?direct:wordErrorRecords(data,p,w).length?forms.slice(0,1):[];
 }
 export function errorPracticeEligible(data,p,w,today=day()){const state=errorPracticeState(data,p,w,today);return state.active&&!state.doneToday;}
@@ -381,17 +394,20 @@ export function dedicatedPracticeState(data,p,w,mode='direct'){
   const errors=wordErrorRecords(data,p,w);
   return {count,practiced:count>0&&(mode!=='errors'||errors.length>0&&errors.every(error=>error.practiced!==false))};
 }
+export function studyPeriod(records,today=day()){
+  const dates=records.flatMap(r=>[r.firstStudiedAt,r.learnedAt,...Object.values(r.forms||{}).map(f=>f.learnedAt)])
+    .filter(v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v<=today);
+  const studyDate=dates.sort().find(v=>Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v)||'';
+  return {studyDate,studyDays:studyDate?Math.floor((Date.parse(today)-Date.parse(studyDate))/86400000)+1:1};
+}
 export function studyDays(data,p,w,today=day()){
-  const r=getProgress(data,p,w),dates=[r.firstStudiedAt,r.learnedAt,...Object.values(r.forms||{}).map(f=>f.learnedAt)].filter(v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)).sort();
-  if(!dates.length)return 1;
-  const calendar=value=>{const [y,m,d]=value.split('-').map(Number);return Date.UTC(y,m-1,d);};
-  return Math.max(1,Math.floor((calendar(today)-calendar(dates[0]))/86400000)+1);
+  return studyPeriod([getProgress(data,p,w)],today).studyDays;
 }
 // Review all three spellings of this adjective when any of them is due.
-const NOUVEAU_REVIEW_VERSION=2;
-function nouveauReviewForms(word,forms=testedForms(word)){
+const NOUVEAU_REVIEW_VERSION=3;
+function companionReviewForms(word,forms=testedForms(word)){
   if(word.pos!=='adj.'||word.conjugation)return [];
-  const spellings=['nouveau','nouvel','nouvelle'];
+  const spellings=forms.some(f=>/^be(?:au|l|lle)$/iu.test(f.text))?['beau','bel','belle']:['nouveau','nouvel','nouvelle'];
   const group=forms.filter(form=>spellings.includes(form.text.toLowerCase()));
   return new Set(group.map(form=>form.text.toLowerCase())).size===spellings.length?group:[];
 }
@@ -405,7 +421,7 @@ export function dueForms(data, p, w, today = day()) {
     return date&&date<=today;
   });
   if(!due.length)return due;
-  const companions=nouveauReviewForms(w,tested);
+  const companions=companionReviewForms(w,tested);
   return companions.length?tested.filter(form=>due.includes(form)||companions.includes(form)):due;
 }
 function dueVocabularyByConcept(data,p,today){
@@ -467,7 +483,7 @@ export function needsVocabularyLearning(data,p,w){
   return progress.notebook==='practice'&&testedForms(w).some(form=>!progress.forms?.[form.id]?.learnedAt);
 }
 function singleRecognition(word){
-  return testsBothGenders(word)||nouveauReviewForms(word).length>0;
+  return testsBothGenders(word)||companionReviewForms(word).length>0;
 }
 function groupJobs(data,p,s,today=day()){
   const reviewReset=s.mode==='review'&&s.reviewReset?.date===today?s.reviewReset:null;
@@ -478,14 +494,15 @@ function groupJobs(data,p,s,today=day()){
     if(progress&&progress.notebook!=='practice')return [];
     const shared=singleRecognition(w);
     const recall=s.mode==='review'&&s.reviewMode==='spelling';
-    return forms.filter(f=>!progress?.forms?.[f.id]?.learnedAt).map((f,index)=>({
+    const together=progress&&companionReviewForms(w,forms).length&&forms.some(f=>!progress.forms?.[f.id]?.learnedAt);
+    return forms.filter(f=>together||!progress?.forms?.[f.id]?.learnedAt).map((f,index)=>({
       wordId:id,formId:f.id,sequence:recall||shared&&index>0?['spell']:sequenceFor(s),
       stage:0,failed:reviewReset?.failedForms.includes(id+':'+f.id)||false,
       ...(recall&&!reviewReset?.exposedWords.includes(id)?{recall:true}:{})
     }));
   });
 }
-function restoreNouveauReviewJobs(data,p,s){
+function restoreCompanionReviewJobs(data,p,s){
   if(s.mode!=='review'||s.phase==='done'||s.nouveauReviewVersion===NOUVEAU_REVIEW_VERSION)return;
   s.nouveauReviewVersion=NOUVEAU_REVIEW_VERSION;
   const jobs=s.jobs||=[];
@@ -496,7 +513,7 @@ function restoreNouveauReviewJobs(data,p,s){
     if(!word)continue;
     const progress=getProgress(data,p,word);
     if(progress.notebook!=='review')continue;
-    for(const form of nouveauReviewForms(word)){
+    for(const form of companionReviewForms(word)){
       if(jobs.some(job=>job.wordId===id&&job.formId===form.id))continue;
       const lastReview=progress.forms[form.id]?.lastReviewedAt;
       if(lastReview&&roundDate&&lastReview>=roundDate)continue;
@@ -591,7 +608,22 @@ export function appendLearningWords(data,p,s,ids=null,today=day()){
   s.pendingRoundSizes=plan;s.pendingPlanBase=size;
   s.progressTotal=(s.progressTotal??sessionProgressTotal({...s,pending:s.pending.slice(0,oldCount)}))+added.length;
 }
+function errorQueue(data,p,today){
+  const counts=new Map();
+  const eligible=p.words.filter(w=>{
+    if(!isVocabularyWord(w)||studyPaused(data,p,w,today))return false;
+    const status=errorPracticeState(data,p,w,today);
+    if(!status.active||status.doneToday)return false;
+    counts.set(w.id,status.errorCount);
+    return true;
+  });
+  return uniqueVocabularyWords(p,eligible).sort((a,b)=>counts.get(b.id)-counts.get(a.id)).map(w=>w.id);
+}
 function openRound(data,p,s,today){
+  if(s.mode==='errors'&&s.key===MIXED_ERRORS_KEY){
+    s.pending=errorQueue(data,p,today);
+    delete s.pendingRoundSizes;
+  }
   const byId=new Map(p.words.map(w=>[w.id,w]));
   if(s.mode==='review'){
     const choices=dueVocabularyByConcept(data,p,today);
@@ -603,7 +635,7 @@ function openRound(data,p,s,today){
     return learnsNewWords(s)?needsVocabularyLearning(data,p,w):s.mode==='review'?dueForms(data,p,w,today).length:s.mode==='errors'?errorPracticeEligible(data,p,w,today):s.mode==='favorites'?data.favorites[wordKey(p,w)]&&testedForms(w).length:testedForms(w).length;
   });
   if(!s.pending.length){s.phase='done';return;}
-  if(s.mode==='errors')s.pending.sort((a,b)=>errorPracticeState(data,p,p.words.find(w=>w.id===b),today).errorCount-errorPracticeState(data,p,p.words.find(w=>w.id===a),today).errorCount);
+  if(s.mode==='errors'&&s.key!==MIXED_ERRORS_KEY)s.pending.sort((a,b)=>errorPracticeState(data,p,byId.get(b),today).errorCount-errorPracticeState(data,p,byId.get(a),today).errorCount);
   s.optionSets={};s.reviewSpellingShuffled=false;s.sharedRecognitionVersion=2;
   if(s.mode==='review')s.nouveauReviewVersion=NOUVEAU_REVIEW_VERSION;
   // Capture the current preference only when a new group begins. Existing
@@ -661,7 +693,7 @@ function completeSingleForm(data, p, w, f, session, job, today) {
   if (session.mode === 'review') {
     const wasKnown=progress.notebook==='known';
     const r = progress.forms[f.id] ||= {};
-    if(nouveauReviewForms(w).includes(f)){
+    if(companionReviewForms(w).includes(f)){
       // Completing a companion form keeps its own normal review date.
       if(r.known)return;
       const learnedAt=progress.learnedAt||progress.firstStudiedAt;
@@ -772,13 +804,16 @@ export function makeOptions(data, p, word, form, kind, random = Math.random, mod
   const curatedDictionary=[...peers].flatMap(key=>dictionaryConfusables.get(key)||[]);
   const curatedCourse=courseConfusableWords(data.library,peers);
   const external=kind==='recognize'?[...curatedCourse,...curatedDictionary,...shopPeers,...dictionaryCandidates(target)]:[];
+  const category=categoryPeers.get(exactText(target));
   const nearbyWords=new Set([...local,...learned.keys(),...external]);
+  if(category)for(const name of category)for(const w of dictionaryConfusables.get('n|'+name)||[])nearbyWords.add(w);
   // Nearby words get the first pass. The fallback keeps the same exclusions.
   const pools=[
     {words:()=>nearbyWords,nearby:true},
     {words:()=>new Set([...data.library.flatMap(lesson=>lesson.words),...practiceDictionary]),nearby:false},
+    {words:()=>nearbyWords,nearby:true,phrases:true},
   ];
-  for (const {words,nearby} of pools) {
+  for (const {words,nearby,phrases=false} of pools) {
     if(candidates.length===3)break;
     const pool=typeof words==='function'?words():words;
     const ranked=[];
@@ -786,16 +821,17 @@ export function makeOptions(data, p, word, form, kind, random = Math.random, mod
       if(seenIds.has(w.id)||w.conjugation||w.studyDisabled||w.lexiconId&&w.lexiconId===word.lexiconId)continue;
       const isLocal=localWords.has(w),profile=choiceProfile(data.library,w);
       const curatedPeer=peers.size>0&&profile.keys.some(key=>peers.has(key));
-      if(nearby&&!curatedPeer&&learned.has(w)&&getProgress(data,learned.get(w),w).notebook==='practice')continue;
+      const related=category&&profile.answers.some(answer=>category.has(exactText(answer)));
+      if(nearby&&!related&&!curatedPeer&&learned.has(w)&&getProgress(data,learned.get(w),w).notebook==='practice')continue;
       const similarity=Math.max(...profile.answers.map(answer=>spellingSimilarity(target,answer)));
-      if(nearby&&!isLocal&&!curatedPeer&&similarity<.45)continue;
+      if(nearby&&!related&&!isLocal&&!curatedPeer&&similarity<.45)continue;
       const priority=curatedPeer&&profile.keys.some(key=>curated.has(key))?3:curatedPeer?2:0;
-      const score=priority+(mode==='learn'&&isLocal?.08:0)+(nearby&&similarity<.5?-1:similarity)-(recent.includes(w.id)?.15:0);
+      const score=(related?3.8+similarity:priority)+(word.pos===w.pos?0.6:0)+(mode==='learn'&&isLocal?.08:0)+(related?0:nearby&&similarity<.5?-1:similarity)-(recent.includes(w.id)?.15:0);
       ranked.push({w,r:random(),score});
     }
     ranked.sort((a,b)=>b.score-a.score||a.r-b.r);
     for (const {w} of ranked) {
-      if(distractorExclusion(w)||sharesMeaning(w)||sameText(w)||sameFamily(w))continue;
+      if(isVocabularyPhrase(w)!==phrases||distractorExclusion(w)||sharesMeaning(w)||sameText(w)||sameFamily(w))continue;
       if(seenIds.has(w.id))continue;
       const f = testedForms(w)[0] || w.forms[0], label = kind === 'recognize' ? optionMeaning(w).label : displayForm(w,f);
       if (seen.has(normalize(label)) || w.id === word.id) continue;
@@ -818,7 +854,7 @@ export function makeOptions(data, p, word, form, kind, random = Math.random, mod
 }
 export function repairSessionChoices(data,p,s){
   for(const q of [s.question,s.feedback?.question]){
-    if(q?.kind==='spell'){const word=p.words.find(w=>w.id===q.wordId),form=word?.forms.find(f=>f.id===q.formId);if(word&&form){const label=questionMeaning(word,form);if(q.initialHintMeaning!==label||q.initialHintRevision!==meaningHintRevision||q.initialHintPolicy!==SPELLING_HINT_POLICY){q.initialHint=spellingInitial(p,word,form);q.initialHintMeaning=label;q.initialHintRevision=meaningHintRevision;q.initialHintPolicy=SPELLING_HINT_POLICY;}}continue;}
+    if(q?.kind==='spell'){const word=p.words.find(w=>w.id===q.wordId),form=word?.forms.find(f=>f.id===q.formId);if(word&&form){const label=questionMeaning(word,form);if(q.initialHintMeaning!==label||q.initialHintRevision!==meaningHintRevision||q.initialHintPolicy!==SPELLING_HINT_POLICY){q.initialHint=spellingInitial(word,form);q.initialHintMeaning=label;q.initialHintRevision=meaningHintRevision;q.initialHintPolicy=SPELLING_HINT_POLICY;}}continue;}
     if(q?.kind!=='recognize')continue;
     const word=p.words.find(w=>w.id===q.wordId),form=word?.forms.find(f=>f.id===q.formId);
     if(!word||!form)continue;
@@ -868,7 +904,7 @@ function refresh(data, p, s, today) {
   let kind = job.sequence[job.stage], options;
   if(kind!=='spell'){s.optionSets||={};const key=word.id+'|'+kind;const saved=makeOptions(data,p,word,form,kind,Math.random,s.mode,s.optionSets[key]||[]);s.optionSets[key]=clone(saved);options=shuffled(clone(saved));}
   s.lastPresentedQuestion={wordId:word.id,kind};
-  s.question = { id: uid(), kind, wordId: word.id, formId: form.id, options, hinted: false,...(kind==='spell'?{initialHint:spellingInitial(p,word,form),initialHintMeaning:questionMeaning(word,form),initialHintRevision:meaningHintRevision,initialHintPolicy:SPELLING_HINT_POLICY}:{}) };
+  s.question = { id: uid(), kind, wordId: word.id, formId: form.id, options, hinted: false,...(kind==='spell'?{initialHint:spellingInitial(word,form),initialHintMeaning:questionMeaning(word,form),initialHintRevision:meaningHintRevision,initialHintPolicy:SPELLING_HINT_POLICY}:{}) };
 }
 // A saved round may be using a textbook copy that predates a unified form.
 // Finish that word in its current group using the copy that has the due form.
@@ -895,7 +931,7 @@ function pruneCompletedWords(data,p,s,today){
   const record=getProgress(data,p,w);
   // A queued companion can remain after the originally due form is answered.
   const hasCompanionJob=s.mode==='review'&&record.notebook==='review'&&
-    nouveauReviewForms(w).some(form=>s.jobs.some(job=>job.wordId===w.id&&job.formId===form.id));
+    companionReviewForms(w).some(form=>s.jobs.some(job=>job.wordId===w.id&&job.formId===form.id));
   if(imported?!needsVocabularyLearning(data,p,w):learning?record.notebook!=='practice':record.notebook==='known'||!hasCompanionJob&&!dueForms(data,p,w,today).length)finished.add(w.id);
  }
  if(!finished.size)return;
@@ -980,7 +1016,8 @@ export function startErrorPractice(data,today=day()){
   return startSession(data,reviewPackage(data),'errors',null,today);
 }
 export function continueRound(data,p,key,today=day()){
-  const s=getSession(data,p,key);rollReviewDay(data,p,s,today);if(!s||s.phase!=='done'||!s.pending.length)return s;
+  const s=getSession(data,p,key);rollReviewDay(data,p,s,today);
+  if(!s||s.phase!=='done'||!s.pending.length&&s.key!==MIXED_ERRORS_KEY)return s;
   s.roundNumber=(s.roundNumber||1)+1;openRound(data,p,s,today);touched(data,p,s);return s;
 }
 export function canRegroupLearning(s){
@@ -991,6 +1028,7 @@ export function regroupLearning(data,p,key,today=day()){
   const s=getSession(data,p,key);
   if(s?.mode==='review')rollReviewDay(data,p,s,today);
   if(!canRegroupLearning(s))return false;
+  if(s.mode==='errors'&&s.key===MIXED_ERRORS_KEY)s.pending=errorQueue(data,p,today);
   const finished=new Set(s.doneWords||[]),byId=new Map(p.words.map(w=>[w.id,w]));
   const active=s.phase==='done'?[]:s.group.filter(id=>!finished.has(id));
   const candidates=[...new Set([...active,...s.pending,...(s.learningTailIds||[])])]
@@ -1037,12 +1075,18 @@ function recordMistake(data,p,word,form,input,today,reason='answer',session=null
     history.lastErrorDate=today;
     data.errors[key]={wordId:word.origin?.wordId||word.id,formId:form.id,lesson:word.origin?.lessonKey||packageKey(p),count:(previous?.count||0)+(counted?0:1),last:today,input:String(input),reason,practiced:false};
   }
+  if(session?.mode==='review'&&word.conjugation)return false;
+  const deferred=countDaily?recordStudyFailure(data,p,word,today,learningOnly):studyPaused(data,p,word,today);
   if(session?.mode==='review'){
-    if(word.conjugation)return false;
     const reviewForm=getProgress(data,p,word).forms?.[form.id];
-    if(reviewForm&&isNormalReview(reviewForm,today))delete reviewForm.longReviewPasses;
+    if(reviewForm&&isNormalReview(reviewForm,today)){
+      delete reviewForm.longReviewPasses;
+      // A paused word no longer reaches completeForm in this session.
+      if(deferred)completeReviewRecord(reviewForm,data.settings,today,true);
+    }
   }
-  const deferred=countDaily?recordStudyFailure(data,p,word,today,learningOnly):studyPaused(data,p,word,today);if(deferred&&learningOnly){session.learningTailIds||=[];if(!session.learningTailIds.includes(word.id))session.learningTailIds.push(word.id);}return deferred;
+  if(deferred&&learningOnly){session.learningTailIds||=[];if(!session.learningTailIds.includes(word.id))session.learningTailIds.push(word.id);}
+  return deferred;
 }
 export function retryAfterHint(data,p,today=day(),key){
   const s=getSession(data,p,key);if(!s?.question?.hinted)return;

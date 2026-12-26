@@ -1,8 +1,67 @@
 # 启航法语：AI 项目分析与接手说明
 
-最后更新于 2026-12-16。Windows 和安卓正式版为 2.8.2.6（20839）。
+最后更新于 2026-12-26。Windows 和安卓版本为 2.8.2.15（20848）。
 
 ## 当前任务与准确状态
+
+2026-12-26 双端正式版 v2.8.2.15。使用同一份 H5，Windows 完整 ZIP 和 Android APK 通过 package-release.py --omit-model、内容及 SHA-256 核验。APK v2/v3 签名通过，证书与 2.8.2.14 一致。核对五册教材原有词条与词形 ID、19,694 个旧词库 ID 全部保留。未在真机上覆盖安装，未联调小智。发布状态以 [GitHub Release](https://github.com/zyh307/qihang-french/releases/tag/v2.8.2.15) 为准。
+
+2026-12-25 本轮变更已纳入 2.8.2.15。错题本重置与换组按当日可练词和累计错误重新选，组内继续保持原顺序。beau、bel、belle 同组一选三填。essayer 现在时两种拼法，复数标性别，短提示至多一个字母，法语搜索满四个字母且不足四项才扩到两处差异。常用缩写全称入口、10 组同义阴阳性词形合并、couche 词义、同类干扰项、记录法语列表、菜单定位和句末句号显示已更新。Inspire 1 L30_002 的 meublé 和 meublée 从原录音分别裁剪，音频源在 ../词库/Inspire1/分声录音，保留原始教材。新补 7 个全称的词和例句为文字，未配音。
+
+验证状态：构建 H5 成功，Edge 360/390/768/1280 检查目录图标中心一致，实际点 RH 到 ressources humaines。模拟新错题后检查重置和换组、两课 beau、essayer 判分，遍历 198 个复数名词词形、3625 个拼写提示及 3108 个教材选择题。重建教材包后回听了 L30_002 两段。未真机验收。
+
+2026-12-23 本地 2.8.2.14，未发布。包含前次常用词搜索修正、顶栏模式按钮对齐、选择字号固定、练习中隐藏音频错误浮层、变位聚合条目的原形发音、浴室两种拼写兼容和成对辨析。复用现有录音独立裁切 un meuble、répondre、écrire。Edge 360/390/768/1280 宽度测顶栏，未在真机验收。package-release.py --omit-model 双端通过，APK v2/v3 签名通过。
+
+验证状态：.lexicon-work/audit-word-recordings.mjs 五册教材缺失引用为零，公共词库 172 条例句仍缺音，完整变位目录缺 2576 条（含 répondre 18 个人称，课程变位 72 条为子集）。去重后缺音文本见 .lexicon-work/missing-word-recordings.json。Sound 补录未成功，未用其他工具生成语音。待补音后同步去除对应 noAudio，复跑核查及打包。écrire 相关 35 个录音通过文件校验及解码。
+
+2026-12-22 未打包。词本与搜索导入共用 notebook-search.js，中文常用形容词按完整词义优先，处理「的」和程度词，避免「贵的」混入「高贵的」，名词「头发」仍优先。cher 形容词默认「贵的；亲爱的」，保留用户手选释义。核对部分常用形容词、例句与录音，补 faux、fin 的形容词及 peu profond，修正两条冒犯性称呼的误译并排除为干扰项。公共词库 19,694 条，2.8.2.13 的全部 19,691 个 ID 保留。按实际合并词库跑过 127 个搜词及带「的」形式共 254 次首项检查，另测手选释义、词形和旧搜索。隔离 Edge 检查全部本、释义页与搜索导入。未逐条人工校订全词库，未测真机。
+
+本地交付「启航法语-正式版-v2.8.2.13」。双端包内容、摘要、五册教材词条和词形 ID、19,691 个公共词库 ID、accueil 例句及音频已核对。已检查 Windows 包中没有旧提示发送和排程创建代码，安卓保留排程接口，APK v2/v3 验签通过且与 2.8.2.12 同证书。口语模型仍单独导入。未发布到 GitHub。
+
+2026-12-21 电脑版仅手动启动，停用复习及错题弹窗、通知、红点、提醒设置和旧排程接口，保留数量与跨日刷新。移动端继续使用原提醒配置。WindowsApp 手动启动时由 ReviewReminders.retireLegacyTask 检查旧任务 QihangFrenchReview，核对启动程序和当前数据目录脚本完整路径后注销，隔离验证不触发清理。未直接操作系统任务。模拟任务测过一个匹配和四个排除条件。用 Edge 载入 14 条到期记录分别检查电脑和模拟安卓页面。安卓系统推送、实际 Windows 旧任务迁移未真机验证。
+
+accueil 以「接待」为主释义，Inspire 2 L18 及公共词库例句改为 Nous avons reçu un accueil chaleureux.，复用已校验的内置句音。已验证合并后的两课、词库、选择题与填空，保留手选释义和真人词音。
+
+2026-12-21 本地交付「启航法语-正式版-v2.8.2.12」。未推送或发布。两端正式包 SHA-256、教材和词形 ID、词库旧 ID、19,691 条公共词库及新增录音校验通过。安卓 v2/v3 验签通过，证书与 2.8.2.11 一致。保留口语功能，模型单独导入。Edge 模拟测试通过，未在安卓真机或 Windows EXE 内验收。
+
+- 复习本在来源下方显示初学日期。src/domain/learning.js 的 studyPeriod 从词条、各词形和人称取最早有效日期，缺失时不补造日期，普通词与变位共用。已检查无日期、跨月、闰年及多条记录，模拟数据在 Edge 宽 320、390、1180 下初学日期不与右侧进度重叠。
+- scripts/build-spelling-hints.mjs 与 src/domain/learning.js 共用 isPlural 和带数的 promptKey，提示策略版本 8。单复数分开比较，复数由词性 pl. 标识。词义差别、性别和真正同义的复数候选仍保留。相关数据在 reviewed-number-readings、reviewed-example-meanings、reviewed-definition-corrections、dictionary-example-corrections 和 meaning-nuances。applyCurriculumGloss 在合并教材时也执行，避免原始教材覆盖修正。20,595 个词条中的 20,781 个可练词形已做规则筛查，191 个带 pl.。清理词典占位符及不符例句的释义。检查范围不等于全库人工审译。
+
+2026-12-20 的 2.8.2.12 在 scripts/build-fos-book.mjs 保存 FOS 1 L04–06 的完整句式和几何符号，src/domain/vocabulary-merge.js 恢复旧课本中的对应词条，definition-text.js 保留几何释义里的 r、d、AB。default-primary-meanings.json 为 arc 默认显示弧、弓、拱。word-readings.json 新增 on cherche 和例句，phrase-meanings.json 在两个 on 句式中保留主语。已用 2.8.2.11 APK 内的 FOS 1 数据验证 236 个词条和词形 ID、题目文字及手选主释义，用 Edge 手机视口检查 rayon r、diamètre d、on cherche、arc、on utilise x 搜索和释义页。新增两段音频均可解码。
+
+2026-12-20 本地交付「启航法语-正式版-v2.8.2.11」，未推送或发布，保留口语模式，模型独立导入。双端验证 SHA-256、与上版五册教材词条及词形 ID 一致、旧词库 ID 保留、70 个数学义项及其单词和例句录音、APK v2/v3 签名及证书一致性。Edge 手机视口实测等边的、等腰的、周长、perimetre、pourtour 和直线搜索进入释义。未在安卓真机、Windows EXE 内验收，未逐条听审。
+
+- 本版在首批 42 个数学义项外，再补 28 个独立形容词义项（含 équilatéral、isocèle、scalène）。公共词库最终 19,690 条，较 2.8.2.10 增加 65 个 ID。src/lexicon/word-readings.json 存词形、别名、例句和数学义项，phrase-meanings.json 指定所含词的对应义项。检查了重音省略、阴性、复数和所含词跳转目标。
+
+- src/lexicon/word-readings.json 补充 42 个数学义项，37 个新 ID，5 个复用旧 ID。首批合计 19,662 条。périmètre 对应周长，pourtour 对应四周及边缘。dictionary-example-corrections.json 及 reviewed-definition-corrections.json 同步更新历史导入的例句。médiatrice 为垂直平分线，bissectrice 为角平分线。已重建词典、FOS 资源和干扰项索引，验证 42 项查找、周长和无重音 perimetre 首位、旧例句迁移、86 条音频索引及 MP3 解码。未逐条听审。
+
+- src/domain/word-readings.js、vocabulary-merge.js、related-word-senses.js 区分独立名词释义与纯词形引用，清理旧词条和词库中混入的性别说明。FOS 1 L03/L05 的 une droite 为直线，关联形容词 droit/droite，不以名词 le droit 为原形。phrase-meanings.json 区分 à droite 与 ligne droite。未变更学习 ID。已在完整合并词库检查原形、关联词、所含词、手选释义和正常阴性形链接。
+- src/domain/review-plan.js 从学习第 15 天起按正常复习错日分三档，距最近错日 1/7、1/3/7、1/3/7/14 天。lateRetryLevel 封顶 3，lastLateFailure 标记最近错日，retryDue 始终只记下次。沿用 reviewErrorRetry 开关、智能分组、提醒及旧备份日期。仅加练到期时不会升档，同日正常复习与加练合并。study-pressure.js 维持变位两次独立错误后整套加练。learning.js 对三错暂停且正常到期的词形也结算该次错题。独立的三日巩固仍由原开关控制。
+- 已验证第 14/15 天分界、四次正常错日与重复重答、加练再错、关闭开关、逾期重合、六人称变位、普通练习及三错暂停后次日智能分组。设置组件编译和相关 JS 语法检查通过，未真机验证。
+
+2026-12-20 本地交付「启航法语-正式版-v2.8.2.10」，未推送或发布，口语模型仍独立导入。src/mobile.css 排除已判正误和禁用选项的悬停底色、边框覆盖，保留答对后点选项看释义。雾蓝答对为绿色，其他四套主题仍使用各自的判题色。src/lexicon/meaning-nuances.json 更新 randonnée 与 trek 的区别。已核对 Inspire 1 L26、Inspire 3 L13 合并后的主释义、选择题与填空提示。
+
+验证状态：Edge 旧版复现鼠标悬停仍显示蓝框。新版 1150×800 桌面和 390×820 触屏模拟均核对五套主题正误背景、边框和文字颜色，桌面含移出、移回。两端包内规则及词义、五册词条和词形 ID、19,625 条词库及 SHA-256 已核对，APK v2/v3 签名通过且证书与上版一致。未在手机真机及 Windows EXE 内实测。
+
+2026-12-17 本地交付「启航法语-正式版-v2.8.2.9」，含下方 12 月 16 日搜索调整，未推送或发布，口语模型仍单独导入。复习本和已会本右上角可导出整本 Word。src/pages/index/index.vue 的 exportNotebook 以空查询复用 notebookEntryWork，按词本顺序去重，独立于搜索和滚动加载。src/domain/notebook-document.js 生成 A4 DOCX，变位按时态一条，优先读原型主释义。src/platform/files.js 的 download 负责本地保存。导出不会写入学习进度。
+
+验证状态：python-docx 回读 3,110 条和 252 条样本，检查编号、字符、主释义与时态。Edge 隔离数据在 390、320 和 1250 像素宽度实际下载并回读，含搜索无结果仍导出全部 325 条。空本、重复点击及模拟安卓取消保存通过。完整词库搜索回归、两端包内导出代码、五册词条和词形 ID、19,625 条词库、专项 737 个音频文件、SHA-256、APK v2/v3 签名及与上版证书一致性均已核对。未在安卓真机或 Windows EXE 内实际操作保存框，未实测 Word 打印。
+
+2026-12-16 搜索调整，仅源码，未重新打包。src/domain/notebook-search.js 分开中文与法语检索。优先颜色本义与明确词性，再排其他主释义、别名、次义、部分匹配和联想。搜“白、白色”先显示 le blanc 和 blanc，带“的”优先形容词。quick-import.js 与词本共用颜色形容词阴性别名，blanche 仍保留二分音符。复习本有搜索时先按相关度，同分或空查询保留学习天数排序。已用完整合并词库验证 5 种颜色的 20 种中文查询、5 个形容词的阴性单复数、部分中文别名、复数和变位回归，index.vue 编译检查通过。未实测设备界面，2.8.2.8 安装包仍是此前版本。
+
+2026-12-16 本地交付「启航法语-正式版-v2.8.2.8」。双端 SHA-256、五册教材词条和词形 ID、19,625 条词库记录、专项 737 个音频文件、APK v2/v3 签名与原证书已核对。规则检查覆盖 196 个方向的异写关联及排除干扰、57 个表达主释义与例句、FOS 六课共 236 张教材卡片。Edge 手机视口 390 × 820 验证六课分类、pu 与 plus 往返，320 × 640 验证 L04、L06、au dessus 搜索及 sur 与 au-dessus de 往返。未做实体手机或 Windows 安装升级验收，未逐条听审音频。未包含语音识别模型，未更新 GitHub。
+
+2026-12-16 背诵与词义。src/domain/recitation-sections.js 按每课 audioNumber 或 order 划分 FOS 1 的 27 个原书小标题。禁止用进度 ID 推断课内顺序，安装后同词可能沿用其他课的 ID。RecitationPanel.vue 只在同一小标题内去重，用户加词单列。L03 的 puissance 两张卡片分别为功率和幂，src/domain/vocabulary-merge.js 按原条目恢复教材例句，学习进度仍共享。
+
+src/lexicon/spelling-variants.json 配置 94 组异写。related-word-senses.js 与 choice-similarity.js 分别负责双向关联和排除干扰项。按词性匹配，可用第四字段限定独立义项 ID，例如 chat 的在线聊天义。pu 指口语“不再”时关联副词 plus，变位反查仍保留 pouvoir。pos-readings.json 维护 57 个方位、时间等表达的用法和例句，courseIds 将规则应用到指定课内词条，保留原词形、录音与手选释义。额外检查已安装的 INSPIRE 1 L18 和 INSPIRE 3 L17，避免课程合并回写旧释义。
+
+2026-12-16 本地交付「启航法语-正式版-v2.8.2.7」。双端编译、包内词库和录音、SHA-256、APK v2/v3 签名校验通过，签名证书及五册教材的原有词条与词形 ID 均与 2.8.2.6 一致。使用独立测试状态验证 pouvoir 名词与动词可同时导入，动词设已会后保存再读取，名词仍待学。未附口语识别模型，未推送或发布。
+
+2026-12-16 同形异词性与近义词。src/lexicon/pos-readings.json 收录 257 条已核对记录，159 条新增，98 条沿用词库 ID。word-readings.js 按 ID 应用，不按拼写改写其他词性。quick-import.js 的变位目录只补缺失的动词，搜索同时保留正词与同形的其他词形，例如 paire 和 pair 的阴性。后续补词需同时核对课内记录、词库和导入选择，不可仅凭旧词典标签推断词性。新增词条使用合成发音，保留教材真人录音。
+
+近义词用 meaning-nuances.json、choice-semantic-groups.js 和 reviewed-example-meanings.json 维护。gestion 与 management 区分事务资源和团队人员，la fac 标口语，l’université 为大学。选择题省略括号。scripts/build-choice-semantics.mjs 生成填空易混提示索引，spelling-hint.js 在没有用法区分时给出有辨识度的字母。ConjugationPractice.vue 仅将变位填空正确反馈缩至 120 毫秒，普通填空仍为 220 毫秒。
+
+验证状态。全部本 20,501 条记录，检查 20,683 个可考词形和 33,945 个主释义选项，未发现同词性同中文整题漏提示或选项回读不一致。307 个多词性拼写的 627 个拼写与词性组合均可在全部本和导入中检索。Edge 无头浏览器 390 × 820 检查 pouvoir、fort、paire、devoir 和 personne 列表。以上不代表人工核对了全部法语义项。未用真机或用户历史数据实测。
 
 2026-12-16 GitHub 版本 v2.8.2.6。README 指向对应版本的 Windows ZIP 和安卓 APK，发布附件还包括使用说明、模型许可和 SHA256SUMS.txt。识别模型沿用既有下载。上传前已复核本地交付文件摘要并排查私人文件，远端以标签和附件摘要为准。
 

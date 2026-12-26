@@ -8,6 +8,7 @@ export function reviewStrategy(settings){
 const offsets=REVIEW_DAYS.map(n=>n-1),lastOffset=offsets.at(-1);
 const longReviewIntervals=[30,60,90,120,180];
 const recallOffset=15-1,minimumMasteryInterval=120,requiredLongReviewPasses=4;
+const lateRetryDays=[[1,7],[1,3,7],[1,3,7,14]];
 const datePattern=/^\d{4}-\d{2}-\d{2}$/;
 export function shiftDate(value,n){const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function elapsed(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);}
@@ -31,12 +32,29 @@ export function reviewRequiresRecall(form,today){
 export function isNormalReview(form,today){
  return !!form&&((!!form.due&&form.due<=today)||form.lastNormalReviewedAt===today);
 }
+// Keep only the next date in retryDue so older backups, reminders and smart
+// grouping all use the same due date. One normal visit can raise one level.
+export function scheduleReviewRetry(form,today){
+ if(form.lastLateFailure===today)return;
+ form.retryDue=shiftDate(today,1);
+ if(!reviewRequiresRecall(form,today))return;
+ form.lastLateFailure=today;
+ form.lateRetryLevel=Math.min(lateRetryDays.length,(form.lateRetryLevel||0)+1);
+}
+function advanceRetry(form,today){
+ if(!form.retryDue||form.retryDue>today)return;
+ delete form.retryDue;
+ const days=lateRetryDays[form.lateRetryLevel-1];
+ if(!days||!datePattern.test(form.lastLateFailure))return;
+ // Overdue visits collapse into today's practice, including a normal review.
+ const age=elapsed(form.lastLateFailure,today);
+ const offset=days.find(n=>n>age);
+ if(offset)form.retryDue=shiftDate(form.lastLateFailure,offset);
+}
 export function completeReviewRecord(form,settings,today,failed,{adaptive=true,independentRecall=false}={}){
  if(!form.learnedAt){const remedialDates=form.remedialDates||[];Object.assign(form,newReviewRecord(today),{remedialDates});delete form.pendingLearning;}
  const anchor=form.reviewAnchor||form.learnedAt;
- // A retry is a single extra visit, not a new daily review chain. A normal
- // review (including an overdue one) may create one next-day retry. Multiple
- // attempts on that normal-review day still belong to the same normal visit.
+ // Only normal reviews start a new schedule. Extra visits consume it.
  const normalReview=isNormalReview(form,today);
  const firstNormalReviewToday=normalReview&&form.lastNormalReviewedAt!==today;
  if(adaptive&&normalReview&&today>=shiftDate(anchor,lastOffset)){
@@ -60,8 +78,9 @@ export function completeReviewRecord(form,settings,today,failed,{adaptive=true,i
   }
  }else if(firstNormalReviewToday)Object.assign(form,nextNormalReview(anchor,today));
  if(firstNormalReviewToday)form.lastNormalReviewedAt=today;
- if(form.retryDue&&form.retryDue<=today)delete form.retryDue;
- if(failed&&normalReview&&settings.reviewErrorRetry!==false)form.retryDue=shiftDate(today,1);
+ if(settings.reviewErrorRetry===false)delete form.retryDue;
+ else if(failed&&normalReview)scheduleReviewRetry(form,today);
+ else advanceRetry(form,today);
  form.lastReviewedAt=today;form.known=false;form.scheduleVersion=3;
  if(form.remedialDates?.some(date=>date<=today)&&form.lastRemedialReviewedAt!==today){
   const dates=[...form.remedialDates].sort();dates.shift();let next=today;

@@ -32,11 +32,11 @@
         <view class="radio" aria-hidden="true"><view v-if="activeReviewMode===item.id"/></view><Bi :zh="item.zh" :fr="item.fr" small/>
        </button>
       </view>
-      <button hover-class="none" class="toggle-row" @click="$emit('notifications',data.settings.reviewReminders===false)"><Bi zh="复习提醒" fr="Rappels de révision" small/><SpringToggle :on="data.settings.reviewReminders!==false" /></button>
-      <button hover-class="none" class="toggle-row" @click="setting('errorReminders',data.settings.errorReminders===false)"><Bi zh="错题提醒（仅软件内）" fr="Erreurs : dans l’application" small/><SpringToggle :on="data.settings.errorReminders!==false" /></button>
-      <button hover-class="none" class="toggle-row" @click="setting('reviewErrorRetry',data.settings.reviewErrorRetry===false)"><Bi zh="正常复习答错，次日加练" fr="Erreur en révision prévue : reprise le lendemain" small/><SpringToggle :on="data.settings.reviewErrorRetry!==false" /></button>
-      <view v-if="data.settings.reviewReminders!==false" class="setting-row"><Bi zh="提醒时间" fr="Heure du rappel" small/><picker mode="time" :value="data.settings.reminderTime||'08:00'" @change="$emit('reminderTime',$event)"><button hover-class="none" class="time-choice"><Icon name="clock"/><text>{{ data.settings.reminderTime||'08:00' }}</text><Icon name="chevron-down"/></button></picker></view>
-      <button v-if="data.settings.reviewReminders!==false&&notificationPermission!=='granted'" class="setting-action" hover-class="none" @click="$emit('notifications',true)"><Icon name="clock"/><Bi zh="允许系统通知" fr="Autoriser les notifications" small/><Icon name="arrow"/></button>
+      <button hover-class="none" class="toggle-row" v-if="showReminders" @click="$emit('notifications',data.settings.reviewReminders===false)"><Bi zh="复习提醒" fr="Rappels de révision" small/><SpringToggle :on="data.settings.reviewReminders!==false" /></button>
+      <button hover-class="none" class="toggle-row" v-if="showReminders" @click="setting('errorReminders',data.settings.errorReminders===false)"><Bi zh="错题提醒（仅软件内）" fr="Erreurs : dans l’application" small/><SpringToggle :on="data.settings.errorReminders!==false" /></button>
+      <button hover-class="none" class="toggle-row" @click="setting('reviewErrorRetry',data.settings.reviewErrorRetry===false)"><Bi zh="复习答错后加练" fr="Renforcer les mots manqués" small/><SpringToggle :on="data.settings.reviewErrorRetry!==false" /></button>
+      <view v-if="showReminders&&data.settings.reviewReminders!==false" class="setting-row"><Bi zh="提醒时间" fr="Heure du rappel" small/><picker mode="time" :value="data.settings.reminderTime||'08:00'" @change="$emit('reminderTime',$event)"><button hover-class="none" class="time-choice"><Icon name="clock"/><text>{{ data.settings.reminderTime||'08:00' }}</text><Icon name="chevron-down"/></button></picker></view>
+      <button v-if="showReminders&&data.settings.reviewReminders!==false&&notificationPermission!=='granted'" class="setting-action" hover-class="none" @click="$emit('notifications',true)"><Icon name="clock"/><Bi zh="允许系统通知" fr="Autoriser les notifications" small/><Icon name="arrow"/></button>
 
      </section>
      <section v-else-if="vocabularySection==='data'" class="glass settings-card">
@@ -60,6 +60,7 @@
  </view>
 </template>
 <script setup>
+import {supportsStudyReminders} from '../platform/notifications.js';
 import GroupSizeSlider from './GroupSizeSlider.vue';
 import SpringToggle from './SpringToggle.vue';
 import ThemePicker from './ThemePicker.vue';
@@ -68,6 +69,7 @@ import {computed,ref} from 'vue';
 import {reviewStrategy} from '../domain/review-plan.js';
 import Bi from './Bi.vue';import Icon from './Icon.vue';import StudyGuide from './StudyGuide.vue';import OralSetup from './OralSetup.vue';
 import appManifest from '../manifest.json';
+const showReminders=supportsStudyReminders();
 const props=defineProps({data:Object,dataReady:Boolean,busy:Boolean,notificationPermission:String,grammarSettings:Object,initialScope:{type:String,default:'general'}});
 const emit=defineEmits(['close','setting','grammarSetting','notifications','reminderTime','import','backup','restore','share','notice','mode']);
 const scope=ref(props.initialScope),vocabularySection=ref('study');

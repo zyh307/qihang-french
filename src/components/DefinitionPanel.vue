@@ -6,7 +6,7 @@
       <button v-if="canConjugate" class="button secondary conjugation-open" hover-class="none" @click="conjugationOpen=true"><Icon name="grammar"/><Bi zh="查看变位" fr="Voir la conjugaison" small/><Icon name="arrow"/></button>
       <button v-if="importDestination" class="button secondary definition-import" hover-class="none" :disabled="busy||celebrating||imported" @click="$emit('add-word')"><Icon :name="imported?'check':'plus'"/><Bi :zh="imported?'已加入':importConfigurable?'选择变位':importDestination.lessonId?'加入 '+importDestination.lessonId:'加入导入本'" :fr="imported?'Ajouté':importConfigurable?'Choisir des conjugaisons':importDestination.lessonId?'Ajouter à '+importDestination.lessonId:'Ajouter au carnet'" small/></button>
       <view class="related-links">
-      <button v-if="baseEntry" class="text-button other-senses-open" hover-class="none" :disabled="busy" @click="openBase"><Bi zh="原形" fr="Lemme" small/><text lang="fr">{{ baseEntry.lemma }}</text><Icon name="chevron-right"/></button>
+      <button v-if="baseEntry" class="text-button other-senses-open" hover-class="none" :disabled="busy" @click="openBase"><Bi :zh="baseEntry.abbreviation?'全称':'原形'" :fr="baseEntry.abbreviation?'Forme longue':'Lemme'" small/><text lang="fr">{{ baseEntry.lemma }}</text><Icon name="chevron-right"/></button>
       <OtherWordSenses ref="otherSenses" :pkg="pkg" :word="word" :busy="busy" :hide-source="hideSource" :in-preview="showTools"/>
       <OtherWordSenses ref="family" kind="family" :pkg="pkg" :word="word" :busy="busy" :hide-source="hideSource" :in-preview="showTools"/>
       <OtherWordSenses ref="synonyms" kind="synonyms" :pkg="pkg" :word="word" :busy="busy" :hide-source="hideSource" :in-preview="showTools"/>

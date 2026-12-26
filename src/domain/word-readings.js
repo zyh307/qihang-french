@@ -1,8 +1,39 @@
 import readings from '../lexicon/word-readings.json' with {type:'json'};
+import posReadings from '../lexicon/pos-readings.json' with {type:'json'};
 import numberReadings from '../lexicon/reviewed-number-readings.json' with {type:'json'};
+
+// Preserve existing progress keys. Spelling alone never selects a homograph.
+const byPartId=new Map(posReadings.map(row=>{
+ const article=row.gender==='m'?'un ':row.gender==='f'?'une ':'';
+ return [row.id,{...row,audioKey:'tts:'+encodeURIComponent(article+row.word)}];
+}));
+const courseParts=new Map();
+for(const part of byPartId.values())for(const id of part.courseIds||[])courseParts.set(id,part);
+export const hasCourseReading=word=>courseParts.has(word.origin?.wordId||word.existing?.word||word.id);
 
 const exact=value=>String(value||'').normalize('NFC').replaceAll('’',"'").replace(/^(?:un|une|le|la|les|des)\s+|^l'/iu,'').trim().toLocaleLowerCase('fr');
 export const grammaticalKind=value=>String(value||'').trim().toLocaleLowerCase('fr').split(/[.\s]/u)[0];
+// A noun may share its spelling with another word's feminine form. Only
+// standalone form records can use that reference as their own definition.
+const genderNote=/^[\p{Script=Latin}][\p{Script=Latin}\p{M}'’-]*\s*的\s*[阴阳]性(?:单数|复数)?(?:过去分词|形态|形式|形|等价词)?[。．.]*$/u;
+export function independentNounSenses(word){
+ if(!word?.meanings?.length||grammaticalKind(word.pos)!=='n')return null;
+ const hasNotes=word.meanings.some(m=>genderNote.test(m));
+ if(!hasNotes&&!genderNote.test(word.primaryMeaning)&&!genderNote.test(word.primaryMeaningBeforeChoice)&&!word.primaryMeanings?.some(m=>genderNote.test(m)))return null;
+ // Keep a genuine feminine reading alongside the name of the utensil.
+ const nounSense=m=>word.id==='lex4100dea28c8c20bf7904'||word.lexiconId==='lex4100dea28c8c20bf7904'
+  ?m.replace(/^sauteur的阴性形。?$/u,'女跳跃运动员'):m;
+ const senses=word.meanings.map(nounSense).filter(m=>!genderNote.test(m));
+ if(!senses.length)return null;
+ const clean={meanings:senses};
+ if(word.primaryMeanings?.some(m=>genderNote.test(m)))clean.primaryMeanings=word.primaryMeanings.map(nounSense).filter(m=>!genderNote.test(m));
+ if(genderNote.test(word.primaryMeaning)){
+  clean.primaryMeaning=clean.primaryMeanings?.[0]||senses[0];
+  if(!clean.primaryMeanings?.length)clean.primaryMeaningChosen=false;
+ }
+ if(genderNote.test(word.primaryMeaningBeforeChoice))clean.primaryMeaningBeforeChoice=senses[0];
+ return clean;
+}
 export const grammaticalLabel=value=>({n:'名词',adj:'形容词',v:'动词',adv:'副词',prép:'介词',pron:'代词',art:'冠词',conj:'连词',interj:'感叹词',loc:'短语',num:'数词'}[grammaticalKind(value)]||'')+' · '+String(value||'');
 const byId=new Map(readings.flatMap(row=>[row.id,...(row.legacyIds||[]),...(row.courseIds||[])].map(id=>[id,row])));
 const byCourseId=new Map(readings.flatMap(row=>(row.courseIds||[]).map(id=>[id,row])));
@@ -13,13 +44,15 @@ const correctedKinds=new Map(Object.entries({
  lex3031e08ef58669ddcd0f:'n.',lexc381f899b7cb3c15960a:'n.',lex5facb2976446d4a179a3:'n.',
  lex78337043234c46af8d3a:'loc.',lexca675581ead45b0092d7:'v.',
  lex44778d82365e4af681c4:'num.',lex2cb4b1431b84ec15d35e:'interj.',lexba10d93b0145b9655434:'interj.',
- w203002:'adv.',w426032:'n.'
+ lexb1f32dc66d71ce0ad806:'n.',w203002:'adv.',w426032:'n.',
+ w219002:'adv.',w219003:'adv.',w205022:'prép.'
 }));
 function correctedKind(word){
  return correctedKinds.get(word.origin?.wordId||word.id)||correctedKinds.get(word.lexiconId);
 }
 export function reviewedReading(word){
  if(!word||word.conjugation)return null;
+ if(hasCourseReading(word))return null;
  const savedChoice=word.primaryMeaningChosen&&byLegacyChoice.get(word.lexiconId+'|'+word.primaryMeaning);
  if(savedChoice)return savedChoice;
  const direct=byCourseId.get(word.existing?.word||word.id)||
@@ -62,6 +95,7 @@ export function applyReviewedForms(word,row){
  word.forms.sort((left,right)=>row.forms.findIndex(form=>form.text===exact(left.text))-row.forms.findIndex(form=>form.text===exact(right.text)));
 }
 export function applyReviewedReading(word){
+ Object.assign(word,independentNounSenses(word));
  if(word.headingSupplement&&word.sourceText==='le droit'&&word.lexiconId==='lexa6993f8f3f26eb9a2f2d'){
   // Repair a previously saved adjective on the Inspire 3 law heading.
   delete word.lexicalReading;
@@ -78,6 +112,25 @@ export function applyReviewedReading(word){
  }
  const pos=correctedKind(word);
  if(pos&&!word.conjugation)word.pos=word.sourcePos=pos;
+ const coursePart=courseParts.get(word.origin?.wordId||word.id);
+ const part=coursePart||byPartId.get(word.lexiconId||word.id);
+ if(part&&!word.conjugation&&!word.headingSupplement&&(coursePart||!word.curriculumAuthority)){
+  if(coursePart&&word.lexiconId&&word.lexiconId!==part.id){
+   word.lexiconId=part.id;
+   delete word.lexicalReading;
+  }
+  word.pos=word.sourcePos=part.pos;
+  word.meanings=[...part.meanings];
+  if(part.aliases)word.aliases=[...new Set([...(word.aliases||[]),...part.aliases])];
+  if(!word.primaryMeaningChosen)word.primaryMeaning=part.primaryMeaning;
+  for(const form of word.forms||[]){
+   if(exact(form.text)!==part.word)continue;
+   Object.assign(form,{gender:part.gender,literal:part.pos!=='n.',ipa:part.ipa,audioKey:coursePart&&form.audioKey||part.audioKey,
+    example:{...part.example,audioKey:'tts:'+encodeURIComponent(part.example.fr)}});
+   delete form.meaning;
+  }
+  return;
+ }
  const row=reviewedReading(word);if(!row)return;
  word.lexicalReading=row.id;word.pos=row.pos;word.sourcePos=row.pos;
  word.meanings=[...row.meanings];
@@ -101,7 +154,10 @@ export function applyReviewedReading(word){
   if(row.word==='menu')example.meaning=example.zh.includes('套餐')?row.meanings[0]:row.meanings[1];
  }
  if(row.courseIds?.includes(word.id))return;
- if(row.keepSourceExample&&word.forms?.some(form=>form.example?.fr))return;
+ if(row.keepSourceExample&&word.forms?.some(form=>form.example?.fr)){
+  if(row.matchSpelling)applyReviewedForms(word,row);
+  return;
+ }
  if(row.matchSpelling){
   applyReviewedForms(word,row);
   if(row.pos==='n.'&&word.lexiconWord&&!word.curriculumAuthority&&word.forms?.[0]&&row.example){
@@ -114,6 +170,7 @@ export function applyReviewedReading(word){
  for(const form of word.forms){
   const descriptor=row.forms.find(f=>f.text===exact(form.text));if(!descriptor)continue;
   form.gender=descriptor.gender;form.literal=row.pos!=='n.';
+  if(row.audioKey)form.audioKey=row.audioKey;
   if(descriptor.ipa)form.ipa=descriptor.ipa;
   form.example={...(form.example?.fr===row.example.fr?form.example:{audioKey:'tts:'+encodeURIComponent(row.example.fr)}),...row.example};
   delete form.meaning;
@@ -128,22 +185,30 @@ export function applyReviewedReading(word){
 export function applyDictionaryReadings(entries){
  const ids=new Set(entries.map(row=>row.id));
  const result=entries.map(original=>{
+  const part=byPartId.get(original.id);
+  if(part)return {...original,...part,audioKey:part.courseIds&&original.audioKey||part.audioKey};
   const pos=correctedKind(original);
   const entry=numberReadingRow(pos?{...original,pos,gender:pos==='n.'?'m':null}:original);
-  const row=byId.get(entry.id);if(!row)return entry;
+  const row=byId.get(entry.id);
+  if(!row){
+   const clean=independentNounSenses(entry);
+   return clean?{...entry,...clean}:entry;
+  }
   return {...entry,pos:row.pos,gender:row.legacyIds?.includes(entry.id)?entry.gender:row.gender,meanings:[...row.meanings],primaryMeaning:row.primaryMeaning,example:row.keepSourceExample&&entry.example?.fr?entry.example:{...(entry.example?.fr===row.example.fr?entry.example:{}),...row.example},aliases:[...new Set([...(entry.aliases||[]),...(row.aliases||[])])],lexicalReading:row.id};
  });
+ for(const row of byPartId.values())if(!ids.has(row.id))result.push({...row,frequency:4.38,source:'启航法语'});
  for(const row of readings)if(!ids.has(row.id)){
   const {forms,courseIds,splitSense,displacedMeanings,legacyChoices,...entry}=row;
-  result.push({...entry,lexicalReading:row.id,ipa:forms[0]?.ipa||'',frequency:row.frequency||4.38,source:entry.source||'Wiktionary',sourceUrl:entry.sourceUrl||'https://zh.wiktionary.org/wiki/'+encodeURIComponent(row.word)});
+  result.push({...entry,lexicalReading:row.id,ipa:forms[0]?.ipa||'',frequency:row.frequency||4.38,source:entry.source||'Wiktionary',sourceUrl:entry.sourceUrl||(entry.source==='启航法语'?'':'https://zh.wiktionary.org/wiki/'+encodeURIComponent(row.word))});
  }
  return result;
 }
 export function numberReadingRow(row){
  const fix=numberReadings[row?.id];
  if(!fix)return row;
- const pos=fix.pos||row.pos,plural=!!fix.lemma,meaning=fix.gloss[0];
+ const pos=fix.pos||row.pos,plural=!!(fix.lemma||fix.plural),meaning=fix.gloss[0];
  return {...row,pos,gender:fix.gender||row.gender,meanings:fix.gloss,primaryMeaning:meaning,
+  ...(fix.singular?{plural:false,audioKey:'tts:'+encodeURIComponent((fix.gender==='f'?'une ':'un ')+row.word)}:{}),
   ...(plural?{plural,baseLemma:fix.lemma,basePos:fix.basePos}:{}),
   ...(plural&&pos==='n.'?{audioKey:'tts:'+encodeURIComponent('des '+row.word)}:{}),
   ...(row.example?{example:{...row.example,meaning}}:{})};
@@ -159,7 +224,19 @@ export function applyStoredNumberReading(word){
   word.primaryMeanings=[...new Set(word.primaryMeanings.map(value=>outdatedNumberGloss(value)?fix.gloss[0]:value))];
  if(outdatedNumberGloss(word.primaryMeaningBeforeChoice))word.primaryMeaningBeforeChoice=fix.gloss[0];
  if(fix.pos)word.pos=fix.pos;
- if(!fix.lemma)return;
+ if(fix.singular){
+  word.plural=false;
+  word.sourcePos=word.pos;
+  for(const form of word.forms||[]){
+   form.plural=false;
+   form.gender=fix.gender;
+   form.text=(fix.gender==='f'?'une ':'un ')+exact(form.text);
+   form.audioKey='tts:'+encodeURIComponent(form.text);
+   form.audio=null;
+  }
+  return;
+ }
+ if(!fix.lemma&&!fix.plural)return;
  word.plural=true;
  word.baseLemma=fix.lemma;
  word.basePos=fix.basePos;

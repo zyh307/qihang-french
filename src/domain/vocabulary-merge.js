@@ -2,16 +2,21 @@ import {vocabularyIdentity,vocabularyFormKey,vocabularyPracticeFormKey,preferVoc
 import textbookContent from '../lexicon/vocabulary-content.json' with {type:'json'};
 import fosContent from '../lexicon/fos1-content.json' with {type:'json'};
 import {applyFormRelations} from './form-relations.js';
-import {applyReviewedReading,reviewedReading} from './word-readings.js';
+import {applyReviewedReading,reviewedReading,hasCourseReading,independentNounSenses} from './word-readings.js';
+import {applyCurriculumGloss} from './meanings.js';
 import {preferredNounAudio} from './word-display.js';
 
 const copy=value=>JSON.parse(JSON.stringify(value));
 // Keep the course's worked examples even when another book shares progress.
+const correctedIds=new Set(['w600110','w600124','w600157','w600158','w600178','w600179','w600181','w600234']);
+const correctedLessons=new Map(fosContent.library.flatMap(p=>p.words)
+ .filter(w=>correctedIds.has(w.id)).map(w=>[w.id,w]));
 const lessonFour=new Map(fosContent.library.find(p=>p.lesson.id==='L04').words
  .filter(w=>['w600214','w600219','w600223','w600224','w600225','w600226','w600227'].includes(w.id))
  .map(w=>[w.sourceText,w]));
 function lessonReading(w){
  const source=w.curriculumAuthority;
+ if(source?.book==='fos1'&&correctedLessons.has(w.id))return correctedLessons.get(w.id);
  return source?.book==='fos1'&&source.lesson==='L04'?lessonFour.get(w.sourceText):null;
 }
 function restoreLessonReading(word,fresh){
@@ -23,9 +28,11 @@ function restoreLessonReading(word,fresh){
 export function vocabularyGroups(library){
  const groups=new Map();
  for(const p of library||[])for(const w of p.words||[]){
+  if(w.curriculumAuthority)applyCurriculumGloss(w);
   const fresh=lessonReading(w);
   if(fresh)restoreLessonReading(w,fresh);
-  if(reviewedReading(w)?.splitSense)applyReviewedReading(w);
+  if(hasCourseReading(w)||reviewedReading(w)?.splitSense)applyReviewedReading(w);
+  else Object.assign(w,independentNounSenses(w));
   applyFormRelations(w);
   const key=vocabularyIdentity(w);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({p,w});
  }
@@ -77,6 +84,8 @@ export function mergeVocabularyDictionary(rows,library,sourceLibrary=textbookCon
  const groups=vocabularyGroups(library),sources=new Map(),originals=sourceIndex(sourceLibrary);
  for(const [key,members]of groups){const source=originals.get(key)||preferred(members.filter(e=>textbookPackage(e.p)));if(source)sources.set(key,{source,meanings:[...new Set([...(source.w.meanings||[]),...members.flatMap(e=>e.w.meanings||[])])]});}
  return rows.map(row=>{
+  const clean=independentNounSenses(row);
+  if(clean)row={...row,...clean};
   const match=sources.get(vocabularyIdentity(row));if(!match)return row;
   const {source,meanings}=match;
   const rowForm={text:row.textbookText||row.word,gender:row.gender,literal:row.literal};

@@ -45,3 +45,10 @@ body:has(.app-frame.is-practicing){
   .is-practicing .exercise-footer{min-height:51px;margin-top:4px;padding-top:4px}
   .is-practicing .exercise-footer>.button{min-height:46px;padding-block:5px}
 }
+
+.app-frame.is-practicing .exercise-options>.exercise-option:is(:disabled,.correct,.incorrect,.answer-pressed,:active,:enabled){
+  transform:none;scale:1;font-weight:500;transition:background-color .14s,border-color .14s,color .14s;
+}
+.app-frame.is-practicing .exercise-options>.exercise-option>.option-meaning{font-size:14px;font-weight:500;transform:none;transition:none}
+@media(max-height:650px){.app-frame.is-practicing .exercise-options>.exercise-option>.option-meaning{font-size:13px}}
+.app-frame.is-practicing .toast{top:8px;bottom:auto;pointer-events:none}

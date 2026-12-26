@@ -86,7 +86,7 @@ function rawSelectedMeanings(word){
  return defaults.includes(main)?[main,...defaults.filter(sense=>sense!==main)]:defaults;
 }
 export function selectedMeanings(word){
- const values=rawSelectedMeanings(word);
+ const values=rawSelectedMeanings(word).map(value=>value.replace(/[。.．]+$/u,''));
  if(values.length<2&&!/[，,、／/]/u.test(values[0]||''))return values;
  return distinctSenseOptions(values[0],values.slice(1));
 }
@@ -101,7 +101,10 @@ export function selectedExample(word){
  const tagged=examples.find(f=>matches(meaningOfExample(word,f.example)));
  const allowDefault=!word.primaryMeaningChosen||matches(word.primaryMeaningBeforeChoice||word.meanings?.[0]);
  const form=tagged||(allowDefault&&examples.find(f=>!meaningOfExample(word,f.example)));
- return {example:form?.example,source:form?.source||source};
+ const example=form?.example;
+ const fix=example?.fr&&reviewedExampleFor(nuanceWordKey(word),example.fr);
+ const translated=fix?.zh&&exampleKey(fix.fr)===exampleKey(example.fr)?{...example,zh:fix.zh}:example;
+ return {example:translated,source:form?.source||source};
 }
 export function exerciseGloss(value){
  const terms=senseTerms(value,true);
@@ -118,6 +121,9 @@ const pairedPersonMeanings=new Map([
  ['孙子/孙女',['孙子','孙女']],['失业男子/失业妇女',['失业男子','失业妇女']],
 ]);
 export function questionMeaning(word,form){
+ return questionSense(word,form).replace(/[。.．]+$/u,'');
+}
+function questionSense(word,form){
  const selected=selectedMeanings(word);
  const genderForm=!!form?.gender&&word.forms?.some(other=>other.gender&&other.gender!==form.gender&&other.meaning!==form.meaning);
  const useForm=form?.meaning&&(genderForm||!word.primaryMeaningChosen&&selected.length<2);
@@ -156,12 +162,8 @@ export function primaryMeaningOptions(word){
  const previous=word?.primaryMeaningChosen&&word.primaryMeaningBeforeChoice?[refinedSense(word,word.primaryMeaningBeforeChoice)]:[];
  return distinctSenseOptions(chosen[0]||'',[...chosen.slice(1),...defaultsFor(word),mainSense(word,points),example,...points,...previous]);
 }
-export function applyMeaningCorrections(data){
- for(const p of data.library)for(const w of p.words){
-  applyReviewedReading(w);
-  applyStoredNumberReading(w);
-  applyFormRelations(w);
-  const curriculumKey=w.lexiconWord||w.forms?.[0]?.text?.replace(/^(?:un|une|le|la)\s+/i,''),curriculumFix=reviewedExampleFor(curriculumKey,w.forms.find(f=>f.example?.fr)?.example.fr);
+export function applyCurriculumGloss(w){
+  const curriculumKey=w.lexiconWord||w.forms?.[0]?.text?.replace(/^(?:un|une|le|la|les|des)\s+/i,''),curriculumFix=reviewedExampleFor(curriculumKey,w.forms.find(f=>f.example?.fr)?.example.fr);
   if(curriculumFix?.applyToCurriculum&&w.forms.some(f=>exampleKey(f.example?.fr)===exampleKey(curriculumFix.fr))){
    if(JSON.stringify(w.meanings)===JSON.stringify(curriculumFix.previousMeanings))w.meanings=[...curriculumFix.meanings];
    for(const f of w.forms)if(exampleKey(f.example?.fr)===exampleKey(curriculumFix.fr)){
@@ -170,6 +172,13 @@ export function applyMeaningCorrections(data){
    }
    if(!w.primaryMeaningChosen)w.primaryMeaning=curriculumFix.meaning;
   }
+}
+export function applyMeaningCorrections(data){
+ for(const p of data.library)for(const w of p.words){
+  applyReviewedReading(w);
+  applyStoredNumberReading(w);
+  applyFormRelations(w);
+  applyCurriculumGloss(w);
   if(w.conjugation)continue;
   if(w.curriculumAuthority||w.headingSupplement){preferredNounAudio(w);continue;}
   const key=w.lexiconWord||w.forms?.[0]?.text?.replace(/^(?:un|une|le|la)\s+/i,'');
@@ -180,7 +189,7 @@ export function applyMeaningCorrections(data){
    if(w.provenance)Object.assign(w.provenance,{sentence:fix.url||'',sentenceSource:f.example.source,authored:f.example.authored});
   }
   const definition=definitionCorrections[key];
-  const matchesDefinition=definition&&w.lexiconWord&&[definition.previousMeanings,definition.meanings,reviewedExamples[key]?.meanings].some(meanings=>meanings&&JSON.stringify(w.meanings)===JSON.stringify(meanings));
+  const matchesDefinition=definition&&(!definition.pos||definition.pos===w.pos)&&w.lexiconWord&&[definition.previousMeanings,definition.meanings,reviewedExamples[key]?.meanings].some(meanings=>meanings&&JSON.stringify(w.meanings)===JSON.stringify(meanings));
   if(matchesDefinition){
    w.meanings=[...definition.meanings];
    if(definition.invalidMeanings?.includes(w.primaryMeaning))delete w.primaryMeaningChosen;

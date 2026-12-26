@@ -8,9 +8,37 @@ export function registerForm(word,form){
  return names.has('sympa')&&names.has('sympathique')?registers[spelling(form?.text)]||null:null;
 }
 export const relationGender=(word,form)=>registerForm(word,form)?null:form.gender;
+const beauForms=[{"text": "beau", "gender": "m", "tested": true, "ipa": "/bo/", "audioKey": "d06c5d2fbf7583d1c14b375e9a34db99e1a9f14f2b923df87340f565698728d2", "questionHint": "辅音前 / Devant une consonne"}, {"text": "belle", "gender": "f", "tested": true, "ipa": "/bɛl/", "audioKey": "1eeb08249efb90bb58d0a1a3165b85775b9aebb15f125f03bd816a56619097a5"}, {"text": "bel", "gender": "m", "tested": true, "ipa": "/bɛl/", "audioKey": "ea6f3820172dc95bca6f54e576d6cc13417608db69d814c64747d35555264a2d", "questionHint": "元音或哑音 h 前 / Devant une voyelle ou un h muet"}];
 export function applyFormRelations(word){
  if(!word||word.conjugation)return false;
  const id=word.origin?.wordId||word.id;
+ if(word.lexiconId?.startsWith('lex-expanded-')){
+  for(const form of word.forms)if(form.audioKey?.startsWith('tts:')){
+   form.audioKey=null;form.noAudio=true;
+  }
+ }
+ if(word.pos==='adj.'&&word.forms.some(form=>form.audioKey)&&['w000132','w000537','lexa6ac558e3cc659a5e6cb','lexa0e500e9974a153b823b'].includes(word.lexiconId||id)){
+  for(const model of beauForms){
+   const form=word.forms.find(f=>f.text===model.text);
+   if(form){form.gender=model.gender;form.tested=true;form.ipa=model.ipa;if(model.questionHint)form.questionHint=model.questionHint;}
+   else {
+    let n=1;while(word.forms.some(f=>f.id===word.id+'-v'+n))n++;
+    word.forms.push({...model,id:word.id+'-v'+n,audio:null,literal:true,studySupplement:true});
+   }
+  }
+ }
+ if(id==='w309007'&&word.pos==='adj.'){
+  const fr='Les personnes assurées ont un numéro de contrat.';
+  word.meanings=['投保的','有保障的'];
+  if(!word.primaryMeaningChosen||word.primaryMeaning==='被保险人'){
+   word.primaryMeaning=word.meanings[0];
+   delete word.primaryMeaningChosen;
+   delete word.primaryMeanings;
+  }
+  for(const form of word.forms)if(form.example?.fr?.includes('bonne réponse')){
+   form.example={fr,zh:'投保人有一个保单号。',meaning:word.meanings[0],authored:true,audioKey:'tts:'+encodeURIComponent(fr)};
+  }
+ }
  if(id==='w429008'||id==='w305028'){
   const female=word.forms?.find(f=>f.gender==='f'&&/^une (indépendant|réfugié)$/u.test(f.text));
   if(female){
@@ -18,9 +46,9 @@ export function applyFormRelations(word){
    female.audio=null;female.audioKey='tts:'+encodeURIComponent(female.text);female.audioOrigin='synthesized';
   }
  }
- if(id==='w429008'||id==='w302037'||id==='w000550'){
+ if(id==='w429008'||id==='w302037'){
   const [meaning,zh]=id==='w429008'?['自由职业者','这是一位自由职业者。']:
-   id==='w302037'?['追求完美的','他做事追求完美。']:['在……后面',null];
+   ['追求完美的','他做事追求完美。'];
   word.meanings=[meaning];
   if(!word.primaryMeaningChosen)word.primaryMeaning=meaning;
   for(const f of word.forms||[])if(f.example){

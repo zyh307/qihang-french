@@ -35,7 +35,7 @@
 @keyframes card-collect{0%{transform:translateY(0) scale(1);opacity:1}65%,100%{transform:translateY(-30px) scale(.93);opacity:0}}
 @keyframes achievement-rise{0%{opacity:0;transform:translateY(9px)}40%,100%{opacity:1;transform:translateY(0)}}
 
-@media(hover:hover){.exercise-option:not([disabled=true]):hover{background:var(--ui-87d42a9cfe43,#eef3ff);border-color:var(--ui-c496405704b9,#95abce)}}
+@media(hover:hover){.exercise-option:not([disabled]):not(.correct):not(.incorrect):hover{background:var(--ui-87d42a9cfe43,#eef3ff);border-color:var(--ui-c496405704b9,#95abce)}}
 @media(hover:none){.icon-button:hover,.setting-action:hover{background:transparent}.book-tile:not(.locked):hover,.lesson-card:hover{transform:none}.resume-card:hover,.home-review-card:hover{background:var(--ui-d5f97ac4e1c9,#ffffffc9)}}
 @media(max-width:720px){
   :root{--muted:var(--ui-252691ce3ca0,#7b899f)}.topbar{height:56px;padding:10px 14px;gap:9px}.mobile-brand{font-size:13px;gap:8px}.brand-mark.small{width:27px;height:29px;font-size:24px}.topbar-actions{gap:9px}.topbar .button.compact{min-height:34px}.content{padding:17px 14px 88px}.page-heading{margin-bottom:16px;gap:12px}.page-heading h1{font-size:25px;letter-spacing:-.5px}.page-heading h1 span{font-size:18px;margin-top:4px}.eyebrow{margin-bottom:8px}.mobile-nav{padding:5px 10px max(5px,env(safe-area-inset-bottom));min-height:64px;border-radius:19px 19px 0 0}.mobile-nav>uni-button{padding:5px 9px;gap:4px}.mobile-nav .icon{width:19px;height:19px}.mobile-nav .bi-zh{font-size:10px}.mobile-nav .bi-fr{font-size:8px}.back-link{margin-bottom:8px;min-height:21px}.back-link .bi{flex-direction:row;gap:8px}.back-link .bi-fr{font-size:9px}.page-footer{display:none}

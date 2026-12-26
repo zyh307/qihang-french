@@ -9,7 +9,7 @@ data.entries=applyDictionaryReadings(data.entries);
 const total=data.entries.length;
 const key=s=>String(s).normalize('NFC').replaceAll('’',"'").replace(/\s+/g,' ').trim();
 for(const row of data.entries){const fix=exampleCorrections.find(c=>c.word===row.word&&key(c.previousFr)===key(row.example?.fr||''));if(fix)row.example={fr:fix.fr,zh:fix.zh,meaning:fix.meaning,source:fix.source||'启航法语编写',authored:fix.authored??true,...(fix.url?{url:fix.url}:{}),translationOrigin:'reviewed'};}
-for(const row of data.entries){const fix=definitions[row.word];if(fix){row.meanings=[...fix.meanings];row.primaryMeaning=fix.meaning;if(fix.aliases)row.aliases=[...new Set([...(row.aliases||[]),...fix.aliases])];}}
+for(const row of data.entries){const fix=definitions[row.word];if(fix&&(!fix.pos||fix.pos===row.pos)){row.meanings=[...fix.meanings];row.primaryMeaning=fix.meaning;if(fix.aliases)row.aliases=[...new Set([...(row.aliases||[]),...fix.aliases])];}}
 for(const row of data.entries){const match=reviewedExampleFor(row.word,row.example?.fr);if(!match||!row.example?.fr||key(match.fr)!==key(row.example.fr))continue;row.primaryMeaning=match.meaning;if(match.meanings)row.meanings=[...match.meanings];if(match.pos){row.pos=match.pos;row.gender=match.gender;}row.example.meaning=match.meaning;if(match.zh){row.example.zh=match.zh;row.example.translationOrigin='reviewed';}count++;}
 for(const row of data.entries)row.primaryMeaning=primaryMeaning(row);
 const distractorFile=new URL('../src/static/lexicon/distractors.json',import.meta.url),distractors=JSON.parse(await fs.readFile(distractorFile,'utf8')),byId=new Map(data.entries.map(row=>[row.id,row]));

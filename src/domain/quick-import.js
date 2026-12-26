@@ -1,4 +1,4 @@
-import {notebookSearch,oneLetterApart} from './notebook-search.js';
+import {distance,notebookSearch,oneLetterApart,colorAdjectiveAlias} from './notebook-search.js';
 import {searchLemmas,inflectionReferences} from '../conjugation/search.js';
 import {vocabularyIdentity,logicalVocabularyKey,preferVocabularyEntry,uniqueVocabularyEntries,textbookPackage} from './vocabulary-identity.js';
 import {MAX_PRIMARY_MEANINGS,primaryMeaningOptions,selectedMeanings} from './meanings.js';
@@ -31,9 +31,8 @@ function withSourceVerbs(entries){
    }
    continue;
   }
-  names.add(name);
-  const verb=source.get(name);
-  rows.push(verb&&!/^(v\.|v$|verb)/i.test(entry.pos)?{...entry,pos:'v.',meanings:verb.meanings}:entry);
+  if(grammaticalKind(entry.pos)==='v')names.add(name);
+  rows.push(entry);
  }
  const prepared=[...rows,...[...source.values()].filter(e=>!names.has(e.word))].map(entry=>{
   const aliases=inflections.get(exact(entry.word).toLocaleLowerCase('fr'));
@@ -47,7 +46,7 @@ export const splitWords=text=>[...new Set(String(text).normalize('NFC').split(/[
 const exact=text=>String(text).normalize('NFC').replaceAll('’',"'").trim().replace(/\s+/g,' ');
 const importNormal=text=>normalize(text).replaceAll('œ','oe').replaceAll('æ','ae');
 const bare=text=>{const value=exact(text),p=splitNounArticle(value);return p.answer&&/^(?:un|une|des|du|le|la|les|de la|de l['’]|l['’])$/i.test(p.prefix)?p.answer:value;};
-function distance(a,b,limit=2){if(Math.abs(a.length-b.length)>limit)return limit+1;let older,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const curr=[i];for(let j=1;j<=b.length;j++){curr[j]=Math.min(curr[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])curr[j]=Math.min(curr[j],older[j-2]+1);}if(Math.min(...curr)>limit)return limit+1;older=prev;prev=curr;}return prev[b.length];}
+
 function* makeLookupSteps(entries,library=[]){
  entries=withSourceVerbs(entries);
  let work=0;const dictionary=new Map();for(const entry of entries){if(++work%64===0)yield;for(const name of readingSpellings(entry)){if(!dictionary.has(name))dictionary.set(name,[]);dictionary.get(name).push(entry);}}
@@ -65,7 +64,22 @@ function* makeLookupSteps(entries,library=[]){
  // Course words retain their written articles. Index both the display form
  // and its bare noun so an existing un condiment also matches condiment.
  for(const r of rows){for(const k of new Set([exact(r.word),exact(bare(r.word))])){const n=importNormal(k);if(!byExact.has(k))byExact.set(k,[]);byExact.get(k).push(r);if(!byNormal.has(n))byNormal.set(n,[]);byNormal.get(n).push(r);}if(++work%64===0)yield;}
- for(const r of rows)for(const alias of r.aliases||[]){const k=exact(alias),n=importNormal(k);if(!byAlias.has(k))byAlias.set(k,[]);byAlias.get(k).push(r);if(!byAliasNormal.has(n))byAliasNormal.set(n,[]);byAliasNormal.get(n).push(r);if(++work%64===0)yield;}
+ for(const r of rows){
+  // A form such as « paire » also identifies the adjective « pair »,
+  // even when an exact noun exists. Keep the original entry and its POS.
+  const base=r.lexicalReading?readingSpellings(r):r.aliases||[];
+  const feminine=colorAdjectiveAlias(r);
+  const aliases=feminine?[...base,feminine,feminine+'s']:base;
+  for(const alias of aliases){
+   const k=exact(alias),n=importNormal(k);
+   if(k===exact(r.word)||k===exact(bare(r.word)))continue;
+   if(!byAlias.has(k))byAlias.set(k,[]);
+   byAlias.get(k).push(r);
+   if(!byAliasNormal.has(n))byAliasNormal.set(n,[]);
+   byAliasNormal.get(n).push(r);
+   if(++work%64===0)yield;
+  }
+ }
  const unique=items=>{
   const m=new Map(),existing=items.filter(r=>r.existing),kind=r=>String(r.pos||'').split(/[.\s]/u)[0];
   for(const r of items){
@@ -76,7 +90,7 @@ function* makeLookupSteps(entries,library=[]){
   }
   return [...m.values()];
  };
- return (input,{allowTypos=true,omitBasic=false}={})=>{const key=exact(input),plain=bare(key);let found=byExact.get(key),kind='exact';if(!found){found=byExact.get(plain);kind='article';}const aliases=[...(byAlias.get(key)||[]),...(plain===key?[]:byAlias.get(plain)||[])];if(aliases.length){if(!found)kind='alias';found=[...(found||[]),...aliases];}if(!found){found=byNormal.get(importNormal(key))||byNormal.get(importNormal(plain))||byAliasNormal.get(importNormal(key));kind='fuzzy';}const inflected=[...searchLemmas(key)].flatMap(lemma=>(byExact.get(lemma)||[]).filter(row=>/^v(?:[.\s]|$)|^verb/iu.test(row.pos)));if(inflected.length){if(!found)kind='alias';found=[...(found||[]),...inflected];}if(!found&&allowTypos){const n=importNormal(plain),hits=[];let min=3;for(const [candidate,items] of byNormal){if(Math.abs(candidate.length-n.length)>2)continue;const d=oneLetterApart(n,candidate)?1:candidate[0]===n[0]&&min>1?distance(n,candidate,2):3;if(d<min){min=d;hits.length=0;}if(d===min&&d<=2)hits.push(...items);}found=hits;kind='typo';}
+ return (input,{allowTypos=true,omitBasic=false}={})=>{const key=exact(input),plain=bare(key);let found=byExact.get(key),kind='exact';if(!found){found=byExact.get(plain);kind='article';}const aliases=[...(byAlias.get(key)||[]),...(plain===key?[]:byAlias.get(plain)||[])];if(aliases.length){if(!found)kind='alias';found=[...(found||[]),...aliases];}if(!found){found=byNormal.get(importNormal(key))||byNormal.get(importNormal(plain))||byAliasNormal.get(importNormal(key));kind='fuzzy';}const inflected=[...searchLemmas(key)].flatMap(lemma=>(byExact.get(lemma)||[]).filter(row=>/^v(?:[.\s]|$)|^verb/iu.test(row.pos)));if(inflected.length){if(!found)kind='alias';found=[...(found||[]),...inflected];}if(!found&&allowTypos){const n=importNormal(plain),hits=[];let min=3;for(const [candidate,items] of byNormal){if(Math.abs(candidate.length-n.length)>2)continue;const d=oneLetterApart(n,candidate)?1:n.length>=4&&min>1?distance(n,candidate,2):3;if(d<min){min=d;hits.length=0;}if(d===min&&d<=2)hits.push(...items);}found=hits;kind='typo';}
   const candidates=found||[];
   const options=unique(omitBasic?candidates.filter(row=>!isBasicPhraseWord(row.word)):candidates).sort((a,b)=>(b.frequency||0)-(a.frequency||0)).slice(0,6);
   const reviewedNames=options.map(row=>reviewedReading(row)?.word||exact(bare(row.word)).toLocaleLowerCase('fr'));
@@ -310,7 +324,7 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
   if(!w){
    if(!personal){personal={schemaVersion:1,book:{id:'personal',title:'导入词汇 · Mots importés'},lesson:{id:'L01',title:'导入词汇 · Mots importés',order:1,version:1},words:[]};data.library.push(personal);}p=personal;
    while(used.has('w'+String(counter).padStart(6,'0')))counter++;if(counter>999999)throw Error('词条空间不足 / Limite atteinte.');const id='w'+counter++;used.add(id);
-   const gender=entry.gender||null,pos=entry.pos==='n.'&&!gender?'loc.':entry.pos||'loc.';
+   const gender=entry.gender||null,pos=entry.pos==='n.'&&!gender&&/\s/u.test(entry.word)?'loc.':entry.pos||'loc.';
    const text=entry.textbookText||(pos==='n.'&&entry.plural?'des '+entry.word:entry.word),spoken=displayForm({pos,primaryMeaning:entry.primaryMeaning,meanings:entry.meanings},{text,gender,literal:!!entry.literal});
    const example=entry.example?.fr?{...entry.example,...(!entry.example.noAudio?{audioKey:entry.example.audioKey||spokenKey(entry.example.fr)}:{})}:undefined;
    const form={id:id+'-base',text,tested:true,gender,audio:null,audioKey:entry.audioKey||spokenKey(spoken),ipa:entry.ipa||'',source:entry.textbookSource||entry.fosSource||'Wiktionary · '+entry.word+' · CC BY-SA 4.0'+(example?.source?' / '+example.source:'')};if(entry.conjugationSource){Object.assign(form,{audioKey:recording(entry.word).audioKey,conjugationAudio:true,source:'法语变位器3.0'});}if(example)form.example=example;if(entry.literal||pos!=='n.'&&splitNounArticle(text).prefix)form.literal=true;
@@ -324,7 +338,7 @@ export function addImportedEntries(data,entries,at=Date.now(),addToImported=true
   if(addToImported&&previousMember)assertImportScopeCanExpand(data,wordKey(p,w),previousScope,accepted);
   for(const f of w.forms){
    const same=exact(w.lexiconWord||bare(displayForm(w,f))).toLocaleLowerCase('fr')===exact(entry.existing?bare(entry.word):entry.word).toLocaleLowerCase('fr');
-   if(!f.audioKey)f.audioKey=spokenKey(displayForm(w,f));
+   if(!f.audioKey&&!f.noAudio)f.audioKey=spokenKey(displayForm(w,f));
    if(same&&!f.ipa&&entry.ipa)f.ipa=entry.ipa;
    if(same&&!f.example?.fr&&entry.example?.fr)f.example={...entry.example};
    if(f.example?.fr&&!f.example.audioKey&&!f.example.noAudio)f.example.audioKey=spokenKey(f.example.fr);
@@ -450,9 +464,9 @@ export function practiceOptionEntry(data,p,option,rows){
  return entries.reduce((best,entry)=>preferVocabularyEntry(entry,best,data)?entry:best,null);
 }
 
-export function dictionaryEntry(row){row=numberReadingRow(row);const gender=row.gender||null,pos=row.pos==='n.'&&!gender?'loc.':row.pos;let text=row.textbookText||(pos==='n.'&&row.plural?'des '+row.word:row.word);const spoken=displayForm({pos,primaryMeaning:row.primaryMeaning,meanings:row.meanings},{text,gender,literal:!!row.literal});const word={id:row.id,lexiconId:row.id,lexiconWord:row.word,...(row.vocabularySource?{vocabularyMerge:{revision:1,key:vocabularyIdentity(row),source:row.vocabularySource}}:{}),order:1,pos,sourcePos:row.pos,meanings:row.meanings,primaryMeaning:row.primaryMeaning,forms:[{id:row.id+'-base',text,gender,tested:true,literal:!!row.literal||pos!=='n.'&&!!splitNounArticle(text).prefix,ipa:row.ipa,source:row.textbookSource||row.fosSource||'',audio:null,audioKey:row.conjugationSource?recording(row.word).audioKey:row.audioKey||spokenKey(spoken),...(row.conjugationSource?{conjugationAudio:true}:{}),example:row.example?{...row.example,...(!row.example.noAudio?{audioKey:row.example.audioKey||spokenKey(row.example.fr)}:{})}:undefined}]};applyReviewedReading(word);applyStoredNumberReading(word);applyFormRelations(word);preferredNounAudio(word);return word;}
+export function dictionaryEntry(row){row=numberReadingRow(row);const gender=row.gender||null,pos=row.pos==='n.'&&!gender&&/\s/u.test(row.word)?'loc.':row.pos;let text=row.textbookText||(pos==='n.'&&row.plural?'des '+row.word:row.word);const spoken=displayForm({pos,primaryMeaning:row.primaryMeaning,meanings:row.meanings},{text,gender,literal:!!row.literal});const word={id:row.id,lexiconId:row.id,lexiconWord:row.word,...(row.vocabularySource?{vocabularyMerge:{revision:1,key:vocabularyIdentity(row),source:row.vocabularySource}}:{}),order:1,pos,sourcePos:row.pos,meanings:row.meanings,primaryMeaning:row.primaryMeaning,forms:[{id:row.id+'-base',text,gender,tested:true,literal:!!row.literal||pos!=='n.'&&!!splitNounArticle(text).prefix,ipa:row.ipa,source:row.textbookSource||row.fosSource||'',audio:null,audioKey:row.conjugationSource?recording(row.word).audioKey:row.audioKey||spokenKey(spoken),...(row.conjugationSource?{conjugationAudio:true}:{}),example:row.example?{...row.example,...(!row.example.noAudio?{audioKey:row.example.audioKey||spokenKey(row.example.fr)}:{})}:undefined}]};applyReviewedReading(word);applyStoredNumberReading(word);applyFormRelations(word);preferredNounAudio(word);return word;}
 const preparedRows=new WeakMap(),rowWords=new WeakMap(),rowIdentities=new WeakMap(),librarySources=new WeakMap();
-export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity}={}){
+export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity,expanded=false}={}){
  let work=0;let prepared=preparedRows.get(rows);if(!prepared){prepared=withSourceVerbs(rows);preparedRows.set(rows,prepared);}
  let source=librarySources.get(data.library);
  if(!source){
@@ -482,7 +496,7 @@ export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity
   return source.formKeys.get(w);
  };
  const p=dictionaryNotebookPackage,seen=new Set(),seenWords=new Set(),result=[];
- const score=notebookSearch(query),ranked=[];
+ const score=notebookSearch(query,expanded),ranked=[];
  const collect=(tier,entry)=>{
   const bucket=score?(ranked[tier]??=[]):result;
   if(bucket.length<limit)bucket.push(entry());
@@ -492,9 +506,10 @@ export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity
   if(identity===undefined){identity=vocabularyIdentity(row);rowIdentities.set(row,identity);}
   if(identity&&seenWords.has(identity))continue;
   const e=source.existing.get(identity);
-  if(e){const key=wordKey(e.p,e.w);if(seen.has(key)){if(identity)seenWords.add(identity);continue;}seen.add(key);}
+  if(e&&seen.has(wordKey(e.p,e.w)))continue;
   const tier=score?Math.min(e?score(e.w):Infinity,score(row)):0;
   if(tier===Infinity)continue;
+  if(e)seen.add(wordKey(e.p,e.w));
   if(identity)seenWords.add(identity);
   if(e){const key=identityOf(e.w);if(key)seenWords.add(key);for(const form of formKeys(e.w))seenWords.add(form);}
   if(collect(tier,()=>{
@@ -513,7 +528,10 @@ export function* dictionaryNotebookEntrySteps(rows,data,{query='',limit=Infinity
   if(identity)seenWords.add(identity);
   if(collect(tier,()=>e))break;
  }
- return score?ranked.flat().slice(0,limit):result;
+ if(!score)return result;
+ const hits=ranked.flat();
+ if(score.canExpand&&hits.length<Math.min(4,limit))return yield* dictionaryNotebookEntrySteps(rows,data,{query,limit,expanded:true});
+ return hits.slice(0,limit);
 }
 export function dictionaryNotebookEntries(rows,data,options){const steps=dictionaryNotebookEntrySteps(rows,data,options);let next;do{next=steps.next();}while(!next.done);return next.value;}
 export function resolveDictionaryEntry(data,entry){if(!entry.p.dictionary)return entry;const result=addImportedEntries(data,[entry.dictionaryRow],Date.now(),false).resolved[0],p=data.library.find(p=>packageKey(p)===result.lesson);return {p,w:p.words.find(w=>w.id===result.word)};}

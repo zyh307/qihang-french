@@ -1,5 +1,5 @@
 import {ensureConjugationCards,normalizePlan,lemmaFor,conjugations,conjugationUnits} from './catalog.js';
-import {packageKey,wordKey,wordContext,getProgress,moveWord,studyDays,reviewDaysLeft,errorPracticeState,dedicatedPracticeState} from '../domain/learning.js';
+import {packageKey,wordKey,wordContext,getProgress,moveWord,studyPeriod,reviewDaysLeft,errorPracticeState,dedicatedPracticeState} from '../domain/learning.js';
 export function tenseCards(data,entry,tense,prepare=false){
  const source=wordContext(data,entry.p,entry.w),p=data.library.find(p=>packageKey(p)===packageKey(source.p));if(!p)return [];
  const w=p.words.find(w=>w.id===(source.w.conjugation?.baseWordId||source.w.id));if(!w)return [];
@@ -19,7 +19,7 @@ export function favoriteTense(data,entry,tense){const selected=tenseStatus(data,
 
 export function tenseNotebookEntries(data,today){const entries=data.library.flatMap(p=>conjugationUnits(data,p).map(({w,cards})=>{
  const records=cards.map(c=>getProgress(data,p,c)),errors=cards.map(c=>errorPracticeState(data,p,c,today)).filter(e=>e.active),counts=cards.map(c=>dedicatedPracticeState(data,p,c).count),left=cards.filter(c=>getProgress(data,p,c).notebook==='review').map(c=>reviewDaysLeft(data,p,c,today)).filter(n=>n!==null);
- return {p,w,cards,tenseEntry:true,notebook:records.some(r=>r.notebook==='practice'||r.pendingLearning)?'practice':records.every(r=>r.notebook==='known')?'known':'review',favorite:cards.some(c=>data.favorites[wordKey(p,c)]),studyDays:Math.max(...cards.map(c=>studyDays(data,p,c,today))),daysLeft:left.length?Math.min(...left):null,errorCount:Math.max(0,...errors.map(e=>e.errorCount)),errorActive:errors.length>0,errorDoneToday:errors.length>0&&errors.every(e=>e.doneToday),practiceCount:errors.length?Math.min(...errors.map(e=>e.reviewCount)):Math.min(...counts),baseWordId:w.conjugation.baseWordId};
+ return {p,w,cards,tenseEntry:true,notebook:records.some(r=>r.notebook==='practice'||r.pendingLearning)?'practice':records.every(r=>r.notebook==='known')?'known':'review',favorite:cards.some(c=>data.favorites[wordKey(p,c)]),...studyPeriod(records,today),daysLeft:left.length?Math.min(...left):null,errorCount:Math.max(0,...errors.map(e=>e.errorCount)),errorActive:errors.length>0,errorDoneToday:errors.length>0&&errors.every(e=>e.doneToday),practiceCount:errors.length?Math.min(...errors.map(e=>e.reviewCount)):Math.min(...counts),baseWordId:w.conjugation.baseWordId};
  }));
  // Prefer an imported membership when choosing the display anchor so the
  // imported notebook does not lose a tense stored under a different lesson.

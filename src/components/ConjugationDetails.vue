@@ -4,7 +4,7 @@
     <view v-if="actions" class="definition-title conj-action-row"><Icon name="grammar"/><Bi zh="变位释义" fr="Conjugaison" small/><view class="definition-tools"><button v-if="hasFocusedPractice(lemma)" class="text-button" hover-class="none" :disabled="working" @click="practice"><Icon name="repeat"/><Bi zh="专练" fr="Pratiquer" small/></button><button class="text-button" hover-class="none" :disabled="working" @click="openMove"><Icon name="notebook"/><Bi zh="词本" fr="Carnet" small/></button></view><button class="icon-button favorite" :class="{marked:status.favorite}" hover-class="none" :disabled="working" @click="actions.favorite(word,pkg,tense)" aria-label="收藏当前时态 / Ajouter ce temps aux favoris"><SuccessIcon name="heart" :active="!!status.favorite" :item-key="'conjugation:'+(pkg?.book?.id||'')+':'+(pkg?.lesson?.id||'')+':'+lemma+':'+tense" /></button></view>
     <view class="conj-tense-tabs" role="group" aria-label="选择时态 / Choisir un temps"><button v-for="t in availableTenses" :key="t.id" hover-class="none" :class="{selected:tense===t.id}" :aria-pressed="tense===t.id" @click="tense=t.id"><text>{{ t.id }}</text></button></view>
     <view class="conj-detail-scroll fade-stage"><Transition name="page-fade" @before-leave="retireFadePane">
-      <view :key="tense" class="conj-person-grid"><button v-for="p in PERSONS" :key="p" class="conj-person-card" hover-class="none" :disabled="!forms[p]||forms[p]==='—'" :aria-label="personLabel(p)+' '+(forms[p]||'—')" @click="$emit('audio',recording(spokenForm(lemma,tense,p),p))"><text class="conj-person-label" lang="fr">{{ personLabel(p) }}</text><text class="conj-person-form" lang="fr">{{ forms[p]||'—' }}</text><Icon v-if="forms[p]&&forms[p]!=='—'" name="sound" /></button></view>
+      <view :key="tense" class="conj-person-grid"><button v-for="p in PERSONS" :key="p" class="conj-person-card" hover-class="none" :disabled="!forms[p]||forms[p]==='—'" :aria-label="personLabel(p)+' '+(forms[p]||'—')" @click="$emit('audio',recording(spokenForm(lemma,tense,p),p))"><text class="conj-person-label" lang="fr">{{ personLabel(p) }}</text><text class="conj-person-form" v-fit-text="{lines:1,min:11,nowrap:true}" lang="fr">{{ [forms[p],alternateSpelling(lemma,forms[p])].filter(Boolean).join(' / ')||'—' }}</text><Icon v-if="forms[p]&&forms[p]!=='—'" name="sound" /></button></view>
     </Transition></view>
     <view v-if="actions||showContinue" class="exercise-footer definition-actions">
       <KnownAction v-if="actions" :disabled="working||!Object.keys(forms).length" :known="status.known" @confirm="move('known',$event)"/>
@@ -20,6 +20,8 @@
   </view></view>
 </template>
 <script setup>
+import {vFitText} from '../platform/fit-text.js';
+import {alternateSpelling} from '../conjugation/speech-text.js';
 import KnownAction from './KnownAction.vue';
 import NotebookSelection from './NotebookSelection.vue';
 import {retireFadePane} from '../platform/page-motion.js';

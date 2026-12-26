@@ -502,5 +502,49 @@
       "vous": "avez évidé",
       "ils": "ont évidé"
     }
+  },
+  "autodétruire": {
+    "现在时": {
+      "je": "m'autodétruis",
+      "tu": "t'autodétruis",
+      "il": "s'autodétruit",
+      "nous": "nous autodétruisons",
+      "vous": "vous autodétruisez",
+      "ils": "s'autodétruisent"
+    },
+    "未完成过去时": {
+      "je": "m'autodétruisais",
+      "tu": "t'autodétruisais",
+      "il": "s'autodétruisait",
+      "nous": "nous autodétruisions",
+      "vous": "vous autodétruisiez",
+      "ils": "s'autodétruisaient"
+    }
+  },
+  "paitre": {
+    "现在时": {
+      "je": "pais",
+      "tu": "pais",
+      "il": "pait",
+      "nous": "paissons",
+      "vous": "paissez",
+      "ils": "paissent"
+    },
+    "未完成过去时": {
+      "je": "paissais",
+      "tu": "paissais",
+      "il": "paissait",
+      "nous": "paissions",
+      "vous": "paissiez",
+      "ils": "paissaient"
+    },
+    "复合过去时": {
+      "je": "ai pu",
+      "tu": "as pu",
+      "il": "a pu",
+      "nous": "avons pu",
+      "vous": "avez pu",
+      "ils": "ont pu"
+    }
   }
 }

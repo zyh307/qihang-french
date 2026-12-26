@@ -51,6 +51,10 @@ export async function readBackup(file) {
   if(data.settings?.reviewMode&&!['both','spelling'].includes(data.settings.reviewMode))throw new Error('复习设置无效 / Mode de révision invalide.');
   if(data.settings?.wordMotion&&!['slide','page','none'].includes(data.settings.wordMotion))throw new Error('动效设置无效 / Animation invalide.');
   if(data.settings?.notifications!==undefined&&typeof data.settings.notifications!=='boolean')throw new Error('通知设置无效 / Réglage de notification invalide.');
+  for(const progress of Object.values(data.progress||{}))for(const form of Object.values(progress.forms||{})){
+    if(form.lateRetryLevel!==undefined&&![1,2,3].includes(form.lateRetryLevel)||
+       form.lastLateFailure!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(form.lastLateFailure))throw new Error('加练记录无效 / Révision invalide.');
+  }
   for(const name of ['shuffleLearning','errorAutoRemove','reviewReminders','errorReminders','reviewErrorRetry','learnThreeErrorDefer','reviewThreeErrorPause'])if(data.settings?.[name]!==undefined&&typeof data.settings[name]!=='boolean')throw new Error('学习设置无效 / Réglage invalide.');
   if(data.settings?.reminderTime!==undefined&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.settings.reminderTime))throw new Error('提醒时间无效 / Heure de rappel invalide.');
   if(data.reservedWordIds!==undefined&&(!Array.isArray(data.reservedWordIds)||!data.reservedWordIds.every(id=>typeof id==='string'&&/^w\d{6}$/.test(id))))throw new Error('词条编号记录无效 / Registre des identifiants invalide.');
@@ -142,16 +146,31 @@ export async function readBackup(file) {
 }
 let currentAudio, currentUrl, audioSerial=0;
 export function stopAudio() { stopSpeech();audioSerial++; if (currentAudio) { currentAudio.pause(); currentAudio.removeAttribute('src'); currentAudio = null; } if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; } }
+// A restored profile may not have repopulated its recording cache yet.
+async function packagedRecording(key,repository){
+  if(!/^[a-f0-9]{64}$/.test(key))return;
+  const response=await fetch(new URL('static/conjugation/audio/'+key+'.mp3',document.baseURI));
+  if(!response.ok)return;
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!==key)return;
+  repository.cacheAudio?.({id:key,bytes})?.catch(()=>{});
+  return bytes;
+}
 export async function playAudio(form, repository, ended) {
   stopAudio();
   if(!masterSoundEnabled()){ended?.();return;}
   const token=audioSerial;
   if(form.audioKey?.startsWith('tts:')){const text=decodeURIComponent(form.audioKey.slice(4));if(!text.trim()||text.length>3000)throw Error('语音内容无效 / Texte invalide.');return await playSpeech(text,ended);}
   if (!form.audioKey) throw new Error('尚未提供录音 / Audio non disponible.');
-  let bytes = await repository.audio(form.audioKey); if(token!==audioSerial)return;
-  if(!bytes&&form.id?.startsWith('example:')&&form.text)return await playSpeech(form.text,ended);
-  if(!bytes&&form.conjugationAudio&&/^[a-f0-9]{64}$/.test(form.audioKey)){const response=await fetch(new URL('static/conjugation/audio/'+form.audioKey+'.mp3',document.baseURI));if(response.ok){const content=new Uint8Array(await response.arrayBuffer());const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',content))].map(n=>n.toString(16).padStart(2,'0')).join('');if(hash===form.audioKey){bytes=content;await repository.cacheAudio?.({id:hash,bytes});}}}if(token!==audioSerial)return;if(!bytes)throw new Error('录音文件缺失 / Fichier audio manquant.');
+  let bytes = await repository.audio(form.audioKey).catch(()=>null);
+  if(token!==audioSerial)return;
+  if(!bytes&&form.conjugationAudio)bytes=await packagedRecording(form.audioKey,repository);
+  if(token!==audioSerial)return;
+  if(!bytes&&form.text)return playSpeech(form.speechText||form.text,ended);
+  if(!bytes)throw Error('录音文件缺失 / Fichier audio manquant.');
   currentUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); currentAudio = new Audio(currentUrl);
-  currentAudio.onended = () => { stopAudio(); ended?.(); }; currentAudio.onerror = () => { stopAudio(); ended?.(); };
+  currentAudio.onended = () => { if(token===audioSerial){stopAudio();ended?.();} };
+  currentAudio.onerror = currentAudio.onended;
   await currentAudio.play();
 }

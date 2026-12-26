@@ -14,6 +14,7 @@ export function splitNounArticle(text) {
 }
 export function spellingParts(word, form) {
   if (!form) return { prefix: '', answer: '', text: '' };
+  if(/[.。．]$/u.test(form.text)&&/\s/u.test(form.text))form={...form,text:form.text.replace(/[.。．]+$/u,'')};
   if(form.literal)return {prefix:'',answer:form.text,text:form.text};
   const parsed=splitNounArticle(form.text);
   // An article can itself be a vocabulary word, without a following noun.
@@ -28,8 +29,9 @@ export function spellingParts(word, form) {
   const answer=usePreferred?preferred.word:parsed.answer;
   return {prefix,answer,text:prefix?`${prefix}${/['’]$/.test(prefix)?'':' '}${answer}`:answer,transport};
 }
-export const displayForm = (word, form) => spellingParts(word, form).text;
+export const displayForm = (word, form) => spellingParts(word, form).text.replace(/[。.．]+$/u,'');
 export function nounGender(word,form){
+  if(!form?.gender&&/^(?:(?:les|des) )?(?:gens(?: mûrs)?|animaux)$/iu.test(form?.text||''))return 'm';
   return form?.gender||splitNounArticle(form?.text).gender||(/n\.?m/i.test(word?.sourcePos||'')?'m':/n\.?f/i.test(word?.sourcePos||'')?'f':null);
 }
 const exactSpelling=value=>String(value||'').normalize('NFC').replaceAll('’',"'").replace(/\s+/gu,' ').trim().toLocaleLowerCase('fr');
@@ -65,7 +67,7 @@ const commonGenderNouns=new Set([
   'pilote','pneumologue','responsable','stagiaire','tabacologue','touriste','urbaniste',
 ]);
 function listedCommonGender(word,form){return word?.pos==='n.'&&commonGenderNouns.has(exactSpelling(spellingParts(word,form).answer));}
-function isPlural(word,form){
+export function isPlural(word,form){
   if(form?.plural||word?.plural)return true;
   const {prefix}=spellingParts(word,form);
   return /^(des|les)$/i.test(prefix)||(!prefix&&/\bpl\.?\b/i.test(word?.sourcePos||''));
@@ -160,10 +162,10 @@ export function partOfSpeech(word,form,{includeGender=true}={}){
     if(!next)continue;
     const {prefix}=splitNounArticle(candidate.text);
     if(/^v(?:[.\s]|$)|^loc(?:[.\s]|$)/iu.test(pos)&&!prefix&&head!=='être'&&isIndexedLemma(head))return '词组 · 动作';
-    return '词组';
+    return /^n[.\s]/iu.test(pos)&&isPlural(word,candidate)?['词组',nounGender(word,candidate)&&nounGender(word,candidate)+'.','pl.'].filter(Boolean).join(' '):'词组';
   }
   if(pos==='n.'||/^n[.\s]/i.test(pos)){
-    const genders=includeGender?[...new Set(forms.flatMap(candidate=>isCommonGenderNoun(word,candidate)?['m','f']:[nounGender(word,candidate)]).filter(Boolean))]:[];
+    const genders=includeGender||forms.every(candidate=>isPlural(word,candidate))?[...new Set(forms.flatMap(candidate=>isCommonGenderNoun(word,candidate)?['m','f']:[nounGender(word,candidate)]).filter(Boolean))]:[];
     return ['n.',genders.sort().reverse().map(gender=>gender+'.').join(' / '),forms.length&&forms.every(candidate=>isPlural(word,candidate))?'pl.':''].filter(Boolean).join(' ');
   }
   if(pos==='loc.'&&/^loc\.\s+pr[ée]p\./i.test(source))return 'loc. prép.';
@@ -174,6 +176,6 @@ export function testsBothGenders(word){const tested=new Set(practiceForms(word).
 export function cardPartOfSpeech(word){return testsBothGenders(word)?partOfSpeech(word).replace(/\s+[mf]\.(?:\s*\/\s*[mf]\.)*/g,'').trim():partOfSpeech(word);}
 export function spellingGender(word,form){
   const gender=nounGender(word,form);
-  if(!gender)return '';
+  if(!gender||isPlural(word,form))return '';
   return isCommonGenderNoun(word,form)||testsBothGenders(word)||sharedPracticeForms(word,form).length>1?gender+'.':'';
 }

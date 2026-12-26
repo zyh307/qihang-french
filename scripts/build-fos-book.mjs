@@ -12,11 +12,17 @@ const library=[],audio=new Map(),indexPath=path.join(root,'src/static/lexicon/au
 async function recording(text){const entry=recordings[text];if(!entry)throw Error('FOS 1 录音缺失：'+text);const bytes=await fs.readFile(path.join(material,'录音',entry.file)),hash=sha(bytes);if(entry.file!==hash+'.mp3'||bytes.length<1000)throw Error('FOS 1 音频不完整');audio.set(hash,bytes);index.entries[sha(text)]={file:hash+'.mp3',start:0,end:entry.duration,full:true};return hash;}
 // Keep full sentence patterns when rebuilding from the abbreviated source glosses.
 const lessonGlosses=new Map([
+ ['w600157',['直线 d₁ 垂直于直线 d₂']],
+ ['w600158',['直线 d₁ 平行于直线 d₂']],
+ ['w600178',['半径 r']],
+ ['w600179',['直径 d']],
+ ['w600181',['弧','弓','拱','弓形物']],
  ['w600214',['表示','指出','指示']],
  ['w600224',['X 表示……']],
- ['w600225',['用 X 来……']],
+ ['w600225',['我们用 X 来……']],
  ['w600226',['这里的 X 指……']],
  ['w600227',['这个数值用……表示']],
+ ['w600234',['波','波动']],
 ]);
 for(let lesson=1;lesson<=6;lesson++){
  const p={schemaVersion:1,book:input.book,lesson:{id:'L'+String(lesson).padStart(2,'0'),title:'Lesson '+lesson,order:lesson,version:1},bundled:true,words:[]};
@@ -27,6 +33,7 @@ for(let lesson=1;lesson<=6;lesson++){
   for(const [i,f]of e.preparedForms.entries())forms.push({id:e.id+'-'+(i?'v'+(i+1):'base'),text:f.text,gender:f.gender,tested:!(e.word==='gradué(e)'&&i===1),audio:null,audioKey:await recording(f.text),audioOrigin:'fos-synthetic',ipa:f.ipa,source,example:{...example},...(f.meaning?{meaning:f.meaning}:{}),...(e.pos!=='n.'?{literal:true}:{})});
   const word={id:e.id,order:p.words.length+1,audioNumber:String(p.words.length+1).padStart(3,'0'),sourceText:e.word,sourcePos:e.sourcePos,pos:e.pos,meanings:[...new Set([...e.meanings,...previousDictionary.filter(row=>compatiblePart(row,e)&&e.preparedForms.some(f=>bare(f.text)===bare(row.word))).flatMap(row=>row.meanings)])],primaryMeaning:e.meaning,curriculumAuthority:{book:'fos1',lesson:p.lesson.id,page:e.page},fosAuthority:{revision:input.revision,source},forms,...(e.notation?{notation:e.notation}:{}),...(e.translationSource?{translationSource:e.translationSource}:{})};
   const glosses=lessonGlosses.get(word.id);
+  if(word.id==='w600234')forms[0].example.zh='研究波可以解释声音的传播。';
   if(glosses){
    word.meanings=glosses;
    word.primaryMeaning=glosses[0];

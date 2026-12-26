@@ -1,5 +1,6 @@
 <template><view class="study-guide"><view v-for="item in items" :key="item.zh" class="guide-row"><view class="soft-icon"><Icon :name="item.icon" /></view><Bi :zh="item.zh" :fr="item.fr" small /></view><view class="guide-sources"><Bi zh="词库来源" fr="Sources" small/><button class="text-button" hover-class="none" @click="source('https://github.com/tatuylonen/wiktextract')">Wiktionary · Wiktextract</button><button class="text-button" hover-class="none" @click="source('https://tatoeba.org/')">Tatoeba</button><button class="text-button" hover-class="none" @click="source('https://github.com/open-dict-data/ipa-dict')">IPA-dict</button><text>词典数据 CC BY-SA 4.0；Tatoeba 例句 CC BY 2.0；IPA-dict MIT。各词条可查看来源。</text><text>Wiktionary : CC BY-SA 4.0 ; Tatoeba : CC BY 2.0 ; IPA-dict : MIT.</text></view></view></template>
 <script setup>
+import {supportsStudyReminders} from '../platform/notifications.js';
 import {nativeHost} from '../platform/native.js';
 function source(url){const host=nativeHost();if(host?.openExternalLink)host.openExternalLink(url);else window.open(url,'_blank','noopener,noreferrer');}
 import Bi from './Bi.vue';import Icon from './Icon.vue';
@@ -16,7 +17,7 @@ const items=[
 {icon:'cards',zh:'导入本支持用逗号分隔输入单词',fr:'Importez des mots séparés par des virgules'},
 {icon:'repeat',zh:'在词本中查看复习、收藏和错题',fr:'Retrouvez vos révisions, favoris et erreurs dans les carnets'},
 {icon:'badge',zh:'上滑“已会”按钮完成收录，长按词条可调整词本',fr:'Glissez le bouton Acquis vers le haut ; appui long pour changer de carnet'},
-{icon:'clock',zh:'在设置中开启复习提醒并选择时间',fr:'Activez les rappels et choisissez une heure dans les réglages'}
+...(supportsStudyReminders()?[{icon:'clock',zh:'在设置中开启复习提醒并选择时间',fr:'Activez les rappels et choisissez une heure dans les réglages'}]:[])
 ];
 </script>
 

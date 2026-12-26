@@ -93,7 +93,8 @@ const example=computed(()=>exampleSelection.value.example);
 const recognitionForms=computed(()=>(props.word.forms||[]).filter(f=>f.tested&&['m','f'].includes(f.gender)));
 const spellingInitial=computed(()=>{
  const hint=props.form?.questionHint?'':question.value?.initialHint||'';
- return !hint||hint.indexOf('…')>0?hint:hint+'…';
+ if((hint.match(/\p{L}/gu)||[]).length>1)return '';
+ return !hint||(hint.includes('…')&&!hint.startsWith('… '))?hint:hint+'…';
 });
 const sentenceRecording=computed(()=>exampleAudio(props.word,exampleSelection.value));
 const recognitionRecording=computed(()=>sentenceRecording.value||audioForm.value);

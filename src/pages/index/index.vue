@@ -35,7 +35,15 @@
           <PracticePanel v-else-if="activeWord&&activeForm" ref="practicePanel" :key="currentSession.id" :pkg="currentPackage" :source-pkg="activeSourcePackage" :source-label="wordSourceLabel(currentPackage,activeWord)" :session="presentedSession" :word="activeWord" :form="activeForm" :known="getProgress(data,currentPackage,activeWord).notebook==='known'" :allow-remove="false" @remove="removePracticeImported" @primary-meaning="choosePrimaryMeaning($event,{p:currentPackage,w:activeWord})" :favorite="!!data.favorites[wordKey(currentPackage,activeWord)]" :playing="playing" :busy="busy" :motion="data.settings.wordMotion" :article-mode="data.settings.articleMode||'choice'" :built-in-keyboard="data.settings.builtInKeyboard!==false" :show-choice-french="data.settings.showChoiceFrench!==false" @answer="answer" @option-detail="openPracticeOption" @next="next" @hint="hint" @retry-hint="retryHint" @known="markKnown" @favorite="favorite" @audio="play" @audio-stop="stopPlaying" /><view v-else class="completion glass"><Bi zh="暂无待练题" fr="Aucun exercice disponible"/><button class="button secondary" hover-class="none" @click="backFromPractice"><Bi zh="返回" fr="Retour" small/></button></view></Transition></view>
         </template>
         <template v-else-if="view==='notebook'">
-          <view class="page-heading"><view><h1>词本<span>Carnets</span></h1></view><button hover-class="none" class="help-inline" @click="help='notebook'" aria-label="词本帮助 / Aide"><text>?</text></button></view>
+          <view class="page-heading">
+            <view><h1>词本<span>Carnets</span></h1></view>
+            <view class="notebook-heading-actions">
+              <button v-if="notebookTab==='review'||notebookTab==='known'" hover-class="none" class="notebook-export" :disabled="exportingNotebook||busy" aria-label="导出整本 Word / Exporter le carnet Word" @click="exportNotebook">
+                <Icon name="download"/>{{ exportingNotebook?'导出中…':search.trim()?'导出整本':'导出 Word' }}
+              </button>
+              <button hover-class="none" class="help-inline" @click="help='notebook'" aria-label="词本帮助 / Aide"><text>?</text></button>
+            </view>
+          </view>
           <view class="tabs notebook-tabs"><button hover-class="none" v-for="tab in notebookTabs" :key="tab.id" :class="{active:notebookTab===tab.id}" @click="notebookTab=tab.id"><Bi :zh="tab.zh" :fr="tab.fr" small /><view v-if="tab.id==='errors'&&practiceBadges.errors?.pending" class="practice-badge" aria-label="有待练词 / À pratiquer" /></button></view>
           <WordSearchField ref="notebookSearchField" v-model="search" placeholder="搜索词本 / Rechercher un mot" label="搜索词本 / Rechercher un mot"/>
           <view class="fade-stage fade-fill">
@@ -46,7 +54,7 @@
           <view v-if="['imported'].includes(notebookTab)" class="glass daily-review-dock"><button class="button secondary" @click="openWordImport(null,true)"><Icon name="search"/><Bi zh="搜索导入" fr="Rechercher" small/></button><button class="button primary" @click="startImportedPractice"><Icon name="cards"/><Bi zh="开始学习" fr="Apprendre" small/></button></view>
           <view v-if="notebookTab==='favorites'" class="glass daily-review-dock"><Bi :zh="favoriteWordCount+' 个收藏词'" :fr="favoriteWordCount+' mots favoris'" /><button hover-class="none" class="button primary notebook-practice-action" :disabled="busy||(!favoriteWordCount&&!hasFavoritesInProgress)" @click="startFavorites"><Icon name="repeat" /><Bi :zh="hasFavoritesInProgress?'继续练习':'练习收藏'" :fr="hasFavoritesInProgress?'Reprendre':'Pratiquer'" small /></button></view>
           <view class="notebook-panel" :class="{'is-preparing':notebookPreparing&&!notebookEntries.length}" :inert="notebookPreparing&&!notebookEntries.length||undefined" :aria-busy="notebookPreparing"><view v-if="!notebookEntries.length&&!notebookPreparing" class="empty-state glass"><view class="empty-icon"><Icon name="notebook" /></view><template v-if="notebookQuery.trim()"><Bi zh="未找到匹配的词" fr="Aucun résultat" /><button hover-class="none" class="button secondary" @click="clearNotebookSearch"><Bi zh="清空搜索" fr="Effacer la recherche" /></button></template><template v-else><Bi zh="这里还没有单词" fr="Aucun mot pour le moment" /><button hover-class="none" class="button secondary" @click="chooseLesson"><Bi zh="选择 Lesson" fr="Choisir une leçon" /></button></template></view>
-            <view ref="notebookScroller" v-else class="glass review-word-list" @scroll.passive="moreNotebook" :class="{'compact-review':notebookTab==='review','all-notebook':notebookTab==='all'}"><view v-if="notebookHeadSpace" class="notebook-spacer" :style="{height:notebookHeadSpace+'px',flexShrink:0}"/><template v-for="(entry,index) in notebookVisibleEntries" :key="wordKey(entry.p,entry.w)"><view v-if="notebookTab==='errors'?entry.errorDoneToday&&(index===0||!notebookEntries[index-1].errorDoneToday):notebookTab==='favorites'&&entry.practiceCount>0&&(index===0||notebookEntries[index-1].practiceCount===0)" class="practiced-divider"><Bi :zh="notebookTab==='errors'?'今日已复习':'已专练'" :fr="notebookTab==='errors'?'Révisés aujourd’hui':'Déjà pratiqués'" inline small /></view><view class="review-word-row" :class="{'reviewed-today':notebookTab==='errors'&&entry.errorDoneToday}"><button hover-class="none" class="notebook-entry-main" :data-notebook-key="wordKey(entry.p,entry.w)" role="button" tabindex="0" @keydown.enter.prevent="reviewDetail=entry" @keydown.space.prevent="reviewDetail=entry" @click="reviewDetail=entry"><view class="notebook-word-label"><text lang="fr">{{ entry.w.forms.map(f=>displayForm(entry.w,f)).join(' / ') }}</text><text class="entry-lesson">{{ wordSourceLabel(entry.p,entry.w) }}</text></view><view class="review-entry-meta"><text class="pos">{{ cardPartOfSpeech(entry.w) }}</text><Bi v-if="notebookTab==='imported'&&getProgress(data,entry.p,entry.w).notebook!=='practice'" :zh="wordNotebookLabel(entry.p,entry.w).zh" :fr="wordNotebookLabel(entry.p,entry.w).fr" small/><template v-if="notebookTab==='review'"><Bi v-if="(entry.cards||[entry.w]).some(w=>getProgress(data,entry.p,w).pendingLearning)" zh="待巩固" fr="À consolider" small/><Bi v-else :zh="'已学习 '+entry.studyDays+' 天'" :fr="'Jour '+entry.studyDays" small /><Bi :zh="reviewCountdown(entry)" :fr="reviewCountdown(entry,true)" small /></template><template v-if="notebookTab==='errors'"><Bi :zh="'错误 '+entry.errorCount+' 次'" :fr="entry.errorCount+' erreurs'" small /><Bi :zh="'复习 '+entry.practiceCount+' 次'" :fr="entry.practiceCount+' révisions'" small /></template><Bi v-else-if="notebookTab==='favorites'" :zh="'专练 '+entry.practiceCount+' 次'" :fr="entry.practiceCount+' entraînement'+(entry.practiceCount===1?'':'s')" small /></view><Icon name="arrow" /></button><button hover-class="none" :class="['icon-button','favorite',{marked:data.favorites[wordKey(entry.p,entry.w)]}]" v-if="!entry.w.conjugation" @click="favorite(entry.w,entry.p)" :aria-label="data.favorites[wordKey(entry.p,entry.w)]?'取消收藏 / Retirer des favoris':'收藏 / Favoris'"><SuccessIcon name="heart" :active="!!data.favorites[wordKey(entry.p,entry.w)]" :item-key="'word:'+(entry.w.lexiconId||entry.w.id)" /></button><button v-if="['imported'].includes(notebookTab)&&!entry.w.conjugation&&data.importedWords?.[wordKey(entry.p,entry.w)]" hover-class="none" class="icon-button remove-imported" @click="requestRemoveImported(entry)" aria-label="移出导入本 / Retirer des mots importés"><Icon name="trash"/></button></view></template><view v-if="notebookTailSpace" class="notebook-spacer" :style="{height:notebookTailSpace+'px',flexShrink:0}"/><view v-if="notebookEntries.length>notebookLimit" class="notebook-load-sentinel" style="height:1px;flex-shrink:0" aria-hidden="true"/></view>
+            <view ref="notebookScroller" v-else class="glass review-word-list" @scroll.passive="moreNotebook" :class="{'compact-review':notebookTab==='review','all-notebook':notebookTab==='all'}"><view v-if="notebookHeadSpace" class="notebook-spacer" :style="{height:notebookHeadSpace+'px',flexShrink:0}"/><template v-for="(entry,index) in notebookVisibleEntries" :key="wordKey(entry.p,entry.w)"><view v-if="notebookTab==='errors'?entry.errorDoneToday&&(index===0||!notebookEntries[index-1].errorDoneToday):notebookTab==='favorites'&&entry.practiceCount>0&&(index===0||notebookEntries[index-1].practiceCount===0)" class="practiced-divider"><Bi :zh="notebookTab==='errors'?'今日已复习':'已专练'" :fr="notebookTab==='errors'?'Révisés aujourd’hui':'Déjà pratiqués'" inline small /></view><view class="review-word-row" :class="{'reviewed-today':notebookTab==='errors'&&entry.errorDoneToday}"><button hover-class="none" class="notebook-entry-main" :data-notebook-key="wordKey(entry.p,entry.w)" role="button" tabindex="0" @keydown.enter.prevent="reviewDetail=entry" @keydown.space.prevent="reviewDetail=entry" @click="reviewDetail=entry"><view class="notebook-word-label"><text lang="fr">{{ entry.w.forms.map(f=>displayForm(entry.w,f)).join(' / ') }}</text><text class="entry-lesson">{{ wordSourceLabel(entry.p,entry.w) }}</text><text v-if="notebookTab==='review'&&entry.studyDate" class="review-start-date">初学 {{ entry.studyDate.replaceAll('-', '.') }}</text></view><view class="review-entry-meta"><text class="pos">{{ cardPartOfSpeech(entry.w) }}</text><Bi v-if="notebookTab==='imported'&&getProgress(data,entry.p,entry.w).notebook!=='practice'" :zh="wordNotebookLabel(entry.p,entry.w).zh" :fr="wordNotebookLabel(entry.p,entry.w).fr" small/><template v-if="notebookTab==='review'"><Bi v-if="(entry.cards||[entry.w]).some(w=>getProgress(data,entry.p,w).pendingLearning)" zh="待巩固" fr="À consolider" small/><Bi v-else :zh="'已学习 '+entry.studyDays+' 天'" :fr="'Jour '+entry.studyDays" small /><Bi :zh="reviewCountdown(entry)" :fr="reviewCountdown(entry,true)" small /></template><template v-if="notebookTab==='errors'"><Bi :zh="'错误 '+entry.errorCount+' 次'" :fr="entry.errorCount+' erreurs'" small /><Bi :zh="'复习 '+entry.practiceCount+' 次'" :fr="entry.practiceCount+' révisions'" small /></template><Bi v-else-if="notebookTab==='favorites'" :zh="'专练 '+entry.practiceCount+' 次'" :fr="entry.practiceCount+' entraînement'+(entry.practiceCount===1?'':'s')" small /></view><Icon name="arrow" /></button><button hover-class="none" :class="['icon-button','favorite',{marked:data.favorites[wordKey(entry.p,entry.w)]}]" v-if="!entry.w.conjugation" @click="favorite(entry.w,entry.p)" :aria-label="data.favorites[wordKey(entry.p,entry.w)]?'取消收藏 / Retirer des favoris':'收藏 / Favoris'"><SuccessIcon name="heart" :active="!!data.favorites[wordKey(entry.p,entry.w)]" :item-key="'word:'+(entry.w.lexiconId||entry.w.id)" /></button><button v-if="['imported'].includes(notebookTab)&&!entry.w.conjugation&&data.importedWords?.[wordKey(entry.p,entry.w)]" hover-class="none" class="icon-button remove-imported" @click="requestRemoveImported(entry)" aria-label="移出导入本 / Retirer des mots importés"><Icon name="trash"/></button></view></template><view v-if="notebookTailSpace" class="notebook-spacer" :style="{height:notebookTailSpace+'px',flexShrink:0}"/><view v-if="notebookEntries.length>notebookLimit" class="notebook-load-sentinel" style="height:1px;flex-shrink:0" aria-hidden="true"/></view>
           </view>
           </view></Transition></view>
         </template>
@@ -167,13 +175,14 @@ import appManifest from '../../manifest.json';
 import appIcon from '../../static/app-icon.svg';
 import {accessibleButtons} from '../../platform/accessibility.js';
 import Bi from '../../components/Bi.vue'; import Icon from '../../components/Icon.vue'; import SharePanel from '../../components/SharePanel.vue';
-import { initialState, clone, day, addDays, packageKey, wordKey, getProgress, studyDays, reviewDaysLeft, reviewAcquiredEntries, lessonStats, recordLessonCompletions, sessionKey, removeDemoLessons, migrateSessions, startSession, continueRound, canRegroupLearning, regroupLearning, newWordIdsForDay, revealHint, retryAfterHint, markWordKnown, submitAnswer, advance, moveWord, resetLessonProgress, reviewPackage, wordContext, MIXED_REVIEW_KEY, MIXED_ERRORS_KEY, MIXED_FAVORITES_KEY, startMixedReview, refreshReviewQueues, startErrorPractice, startFavoritePractice, sessionProgress, dedicatedPracticeState, errorPracticeState, errorPracticeEligible, installLesson,setPracticeDictionaryAsync,reconcileLearningProgress,lessonWithAdditions,needsVocabularyLearning } from '../../domain/learning.js';
+import { initialState, clone, day, addDays, packageKey, wordKey, getProgress, studyPeriod, reviewDaysLeft, reviewAcquiredEntries, lessonStats, recordLessonCompletions, sessionKey, removeDemoLessons, migrateSessions, startSession, continueRound, canRegroupLearning, regroupLearning, newWordIdsForDay, revealHint, retryAfterHint, markWordKnown, submitAnswer, advance, moveWord, resetLessonProgress, reviewPackage, wordContext, MIXED_REVIEW_KEY, MIXED_ERRORS_KEY, MIXED_FAVORITES_KEY, startMixedReview, refreshReviewQueues, startErrorPractice, startFavoritePractice, sessionProgress, dedicatedPracticeState, errorPracticeState, errorPracticeEligible, installLesson,setPracticeDictionaryAsync,reconcileLearningProgress,lessonWithAdditions,needsVocabularyLearning } from '../../domain/learning.js';
 import { dueLessons, shouldRemind, shouldNotifyReview, snoozeReminder, markReminderShown, syncPracticeBadges, acknowledgePractice, reminderCounts, popupCounts, notificationCounts, markNotificationSent } from '../../domain/reminders.js';
-import { allowNotifications, notificationAvailable, notificationPermission as getNotificationPermission, notifyReview, openNotificationSettings } from '../../platform/notifications.js';
+import { allowNotifications, supportsStudyReminders, notificationPermission as getNotificationPermission, notifyReview, openNotificationSettings } from '../../platform/notifications.js';
 import {nativeHost,syncNativeReview} from '../../platform/native.js';
 import StudyCalendar from '../../components/StudyCalendar.vue';
 import {makeWordSourceLookup} from '../../domain/word-source.js';
 import { displayForm,cardPartOfSpeech, spellingParts } from '../../domain/word-display.js';
+import { notebookDocument,notebookMime } from '../../domain/notebook-document.js';
 import { createRepository } from '../../platform/repository.js';
 import {prepareBundledContent} from '../../domain/bundled-content.js';
 import { parseImport, numberedAudioName, simpleAudioName } from '../../domain/importer.js';
@@ -384,7 +393,7 @@ const hasErrorsInProgress=computed(()=>errorWordCount.value>0&&canContinue(data.
 const hasFavoritesInProgress=computed(()=>canContinue(data.value.sessions[MIXED_FAVORITES_KEY]));
 const favoriteWordCount=computed(()=>uniqueVocabularyEntries(data.value.library.flatMap(p=>p.words.filter(w=>data.value.favorites[wordKey(p,w)]).map(w=>({p,w}))),data.value).length+tenseNotebookEntries(data.value,currentDate.value).filter(e=>e.favorite).length);
 const errorWordCount=computed(()=>uniqueVocabularyEntries(data.value.library.flatMap(p=>p.words.filter(w=>errorPracticeEligible(data.value,p,w,currentDate.value)).map(w=>({p,w}))),data.value).length+tenseNotebookEntries(data.value,currentDate.value).filter(e=>e.errorActive&&!e.errorDoneToday).length);
-const practiceBadges=computed(()=>{const state={...data.value,reminders:clone(data.value.reminders||{})};return syncPracticeBadges(state,currentDate.value);});
+const practiceBadges=computed(()=>{if(!supportsStudyReminders())return {};const state={...data.value,reminders:clone(data.value.reminders||{})};return syncPracticeBadges(state,currentDate.value);});
 const activeReminderCounts=computed(()=>reminderCounts(data.value,currentDate.value));
 const todayReviewFinished=computed(()=>{const run=currentSession.value;return run?.mode==='review'&&run.phase==='done'&&!run.pending?.length&&!run.deferredWordIds?.length&&dueReviewCount.value===0;});
 const lessonFinished=computed(()=>['learn','direct'].includes(currentSession.value?.mode)&&currentStats.value?.practice===0&&!currentSession.value?.pending.length);
@@ -483,16 +492,31 @@ watch([notebookScroller,notebookEntries,notebookTab],()=>nextTick(()=>{
 
 function dictionarySource(p,w){return {p,w,dictionaryRow:lexiconRows.value.find(e=>e.id===w.lexiconId)};}
 let notebookLoadRevision=0;
-function* notebookEntryWork(snapshot,targetTab,query,limit,today,rows){
+const exportingNotebook=ref(false);
+async function exportNotebook(){
+ const tab=notebookTab.value;
+ if(exportingNotebook.value||busy.value||!['review','known'].includes(tab))return;
+ const title=notebookTabs.find(t=>t.id===tab).zh,date=day();
+ exportingNotebook.value=true;
+ try{
+  const entries=await runCooperatively(notebookEntryWork(data.value,tab,'',Infinity,date,[]));
+  if(!entries.length){notice('词本为空 / Carnet vide.');return;}
+  const bytes=await runCooperatively(notebookDocument(entries,title,date));
+  await download(`启航法语-${title}-${date}.docx`,bytes,notebookMime);
+ }catch(error){
+  if(error.name!=='AbortError')notice('导出失败，请重试 / Échec de l’exportation.');
+ }finally{exportingNotebook.value=false;}
+}
+function* notebookEntryWork(snapshot,targetTab,query,limit,today,rows,expanded=false){
  const data={value:snapshot},notebookTab={value:targetTab},notebookQuery={value:query},notebookLimit={value:limit},currentDate={value:today};
- const score=notebookSearch(query),scores=new WeakMap();
+ const score=notebookSearch(query,expanded),scores=new WeakMap();
  const rank=w=>{if(!score)return 0;if(!scores.has(w))scores.set(w,score(w));return scores.get(w);};
  const matches=w=>rank(w)!==Infinity;
 
   if(notebookTab.value==='all')return yield* dictionaryNotebookEntrySteps(rows,data.value,{query:notebookQuery.value,limit:notebookLimit.value+1});
   const tab=notebookTab.value,practiceTab=['errors','favorites'].includes(tab),units=(p,w)=>[w];
   let entries=[];for(const p of data.value.library)for(let offset=0;offset<p.words.length;offset+=64){entries.push(...p.words.slice(offset,offset+64).filter(w=>matches(w)&&(tab==='all'?true:['imported'].includes(tab)?importedUnitScope(data.value,p,w,tab).infinitive:tab==='favorites'?units(p,w).some(u=>data.value.favorites[wordKey(p,u)]):tab==='errors'?units(p,w).some(u=>errorPracticeState(data.value,p,u,currentDate.value).active):tab==='review'?units(p,w).some(u=>getProgress(data.value,p,u).notebook==='review'):getProgress(data.value,p,w).notebook===tab)).map(w=>{
-    if(tab==='review')return {p,w,studyDays:studyDays(data.value,p,w,currentDate.value)};
+    if(tab==='review')return {p,w,...studyPeriod([getProgress(data.value,p,w)],currentDate.value)};
     if(['imported','known'].includes(tab))return {p,w,importBook:'imported'};
     const state=dedicatedPracticeState(data.value,p,w,tab==='errors'?'errors':'direct');
     if(tab==='favorites')return {p,w,practiceCount:state.count,practiced:state.practiced};
@@ -500,7 +524,8 @@ function* notebookEntryWork(snapshot,targetTab,query,limit,today,rows){
   }));yield;}
   const tenses=tenseNotebookEntries(data.value,currentDate.value).filter(e=>matches(e.w)&&(tab==='all'?true:['imported'].includes(tab)?importedUnitScope(data.value,e.p,e.p.words.find(w=>w.id===e.baseWordId),tab).tenses.includes(e.w.conjugation.tense):tab==='favorites'?e.favorite:tab==='errors'?e.errorActive:e.notebook===tab));
   entries=uniqueVocabularyEntries(entries,data.value);entries.push(...tenses);
-  if(tab==='review')return entries.sort((a,b)=>a.studyDays-b.studyDays||rank(a.w)-rank(b.w));
+  if(score?.canExpand&&entries.length<4)return yield* notebookEntryWork(snapshot,targetTab,query,limit,today,rows,true);
+  if(tab==='review')return entries.sort((a,b)=>rank(a.w)-rank(b.w)||a.studyDays-b.studyDays);
   const importedAt=e=>{const key=e.tenseEntry?packageKey(e.p)+':'+e.baseWordId:wordKey(e.p,e.w);return data.value.importedWords?.[key]?.at||0;};
   const sorted=tab==='imported'?entries.sort((a,b)=>Number(getProgress(data.value,a.p,a.w).notebook!=='practice')-Number(getProgress(data.value,b.p,b.w).notebook!=='practice')||importedAt(b)-importedAt(a)):tab==='errors'?entries.sort((a,b)=>Number(a.errorDoneToday)-Number(b.errorDoneToday)||b.errorCount-a.errorCount):practiceTab?entries.sort((a,b)=>a.practiceCount-b.practiceCount):entries;
   return score?sorted.sort((a,b)=>rank(a.w)-rank(b.w)):sorted;
@@ -787,7 +812,7 @@ async function favorite(w,p=currentPackage.value){
   return ok;
  }finally{pendingDictionaryFavorite.value='';}
 }
-async function play(form){if(!form?.audioKey||!masterSoundEnabled())return;try{playing.value=form.id;await playAudio(form,repo,()=>playing.value='');}catch(e){playing.value='';if(e.name!=='NotAllowedError')notice(e.message);}}
+async function play(form){if(!form?.audioKey||!masterSoundEnabled())return;try{playing.value=form.id;await playAudio(form,repo,()=>playing.value='');}catch(e){playing.value='';if(e.name!=='NotAllowedError'&&!['practice','conjugation'].includes(view.value))notice(e.message);}}
 function stopPlaying(){stopAudio();playing.value='';}
 watch(reviewDetail,entry=>{stopPlaying();const form=entry?.w.forms.find(f=>f.audioKey);if(form)play(form);},{flush:'post'});
 function practiceDetail(){const entry=reviewDetail.value;if(!entry)return;if(hasFocusedVerbPractice(entry.w)){practiceChoice.value=entry;return;}runWordPractice(entry);}
@@ -1025,6 +1050,7 @@ async function startErrors(){const from=learningEntryView();if(!data.value.libra
 function reviewCountdown(entry,fr=false){const n=entry.tenseEntry?entry.daysLeft:reviewDaysLeft(data.value,entry.p,entry.w,currentDate.value);return n===null?'—':n===0?(fr?'À réviser':'今天复习'):(fr?'Dans '+n+' j':'剩余 '+n+' 天复习');}
 async function setReminderTime(e){const value=e.detail?.value;if(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))await setSetting('reminderTime',value);}
 async function toggleNotifications(enabled=!data.value.settings.reviewReminders){
+ if(!supportsStudyReminders())return;
  if(!enabled){await commit(d=>{d.settings.reviewReminders=false;d.settings.notifications=false;});return;}
  await commit(d=>{d.settings.reviewReminders=true;d.settings.notifications=true;});
  try{notificationPermission.value=await allowNotifications();if(notificationPermission.value==='granted'){syncNativeReview(data.value,{force:true});checkReviewReminder();}else notice('请允许应用通知 / Autorisez les notifications.');}catch(e){notice(e.message);}
@@ -1037,7 +1063,7 @@ async function reviewNow(){
 async function checkReviewReminder(){
   clockNow.value=Date.now();
   if(ready.value&&!busy.value&&Object.values(data.value.sessions||{}).some(s=>s.mode==='review'&&(s.reviewDate||s.started)!==day()))await commitProgress(d=>refreshReviewQueues(d));
-  if(!ready.value||busy.value||reminderChecking||(!activeReminderCounts.value.review&&!activeReminderCounts.value.errors))return;
+  if(!supportsStudyReminders()||!ready.value||busy.value||reminderChecking||(!activeReminderCounts.value.review&&!activeReminderCounts.value.errors))return;
   reminderChecking=true;
   try{
     if(activeMode.value==='vocabulary'&&!settingsOpen.value&&!learningAdjustOpen.value&&!modeDrawerOpen.value&&document.visibilityState==='visible'&&shouldRemind(data.value)&&view.value!=='practice'&&!help.value&&!shareOpen.value&&!importOpen.value&&!confirmation.value&&!moveDialog.value&&!reviewDetail.value){const counts=popupCounts(data.value);if(await commit(d=>markReminderShown(d))){popupReminderCounts.value=counts;reviewReminderOpen.value=true;}}

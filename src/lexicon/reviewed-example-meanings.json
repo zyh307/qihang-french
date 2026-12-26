@@ -1,4 +1,42 @@
 {
+  "thermique": {"fr":"Cette veste offre une bonne isolation thermique.","zh":"这件外套的隔热效果很好。","meaning":"与热有关的","previousMeanings":["热的"],"meanings":["与热有关的","热能的"]},
+  "thermal": {"fr":"J'ai envie de prendre un bain thermal ce soir.","zh":"今晚我想洗个温泉。","meaning":"温泉的","previousMeanings":["热的"],"meanings":["温泉的"]},
+  "précieux": {"fr":"Il n'y a rien de plus précieux que l'amour.","zh":"世上没有比爱更有价值的东西了。","meaning":"珍贵的","previousMeanings":["贵重的","宝贵的"],"meanings":["珍贵的","贵重的"]},
+  "abordable": {"fr":"Le prix de ce vélo est abordable.","zh":"这辆自行车的价格很实惠。","meaning":"价格实惠的","previousMeanings":["adj. 1.难以停靠的海岸；2.易靠近的，平易近人的；〈转〉易懂的；3.价格适中的，大家买的起的"],"meanings":["价格实惠的","平易近人的","容易理解的"]},
+  "prêt": {"fr":"Le dîner est prêt, nous pouvons manger quand nous le voulons.","zh":"晚餐已经准备好了，我们可以随时开始吃。","meaning":"准备好的","previousMeanings":["准备的","借款","借贷"],"meanings":["准备好的","愿意的"]},
+  "vite": {"fr":"J'ai couru aussi vite que je pouvais mais j'ai manqué le train.","zh":"我用尽全力跑，但我还是没赶上火车。","meaning":"很快地","previousMeanings":["快速地，迅速地","快的，迅速的"],"meanings":["很快地","迅速地"]},
+  "proche": {"fr":"Pourriez-vous m'indiquer l'arrêt de bus le plus proche ?","zh":"你能把最近的公车站指给我看吗?","meaning":"近的","previousMeanings":["近"],"meanings":["近的","亲近的"]},
+  "haut": {"fr":"Ce mur est haut.","zh":"这堵墙很高。","meaning":"高的","previousMeanings":["高"],"meanings":["高的"]},
+  "large": {"fr":"Cette rue est assez large pour deux voitures.","zh":"这条街够宽，能容下两辆车。","meaning":"宽的","previousMeanings":["宽的","大的","慷慨的","外海，公海"],"meanings":["宽的","广泛的"]},
+  "mince": {"fr":"Il est grand et mince.","zh":"他又高又瘦。","meaning":"瘦的","previousMeanings":["瘦"],"meanings":["瘦的","薄的","微小的"]},
+  "faible": {"fr":"Le signal est trop faible ici.","zh":"这里的信号太弱了。","meaning":"弱的","previousMeanings":["软弱"],"meanings":["弱的","微弱的","少的"]},
+  "vrai": {"fr":"Ce récit est vrai.","zh":"这个故事是真的。","meaning":"真实的","previousMeanings":["真实"],"meanings":["真实的","真正的"]},
+  "plein": {"fr":"Le bus est plein.","zh":"公交车满员了。","meaning":"满的","previousMeanings":["全、整、满"],"meanings":["满的","充满的","整个的"]},
+  "lourd": {"fr":"Ce sac est trop lourd pour moi.","zh":"这个包对我来说太重了。","meaning":"重的","previousMeanings":["重"],"meanings":["重的","沉重的"]},
+  "vide": {"fr":"Les voisins voient que la boîte aux lettres n'est pas vide.","zh":"邻居看见信箱不是空的。","meaning":"空的","previousMeanings":["清空"],"meanings":["空的"]},
+  "onéreux": {"fr":"Vivre au Japon est très onéreux.","zh":"生活在日本很昂贵。","meaning":"昂贵的","previousMeanings":["繁重的，代价沉重的","昂贵的"],"meanings":["昂贵的","代价高的"]},
+  "paroles": {"fr":"J'éprouve de la difficulté à exprimer mon opinion en paroles.","meaning":"言语"},
+  "directe": {"fr":"Les Etats-Unis ne défendront pas Taïwan de manière directe.","meaning":"直接的"},
+  "absolue": {"fr":"Je ne prétends pas que mon livre renferme la vérité absolue.","meaning":"绝对的"},
+  "étrangère": {"fr":"Il faut des années afin de maîtriser une langue étrangère.","meaning":"外国的"},
+  "criminelle": {"fr":"Pour Frances, c’est une conspiratrice et une criminelle.","meaning":"犯罪的"},
+  "indienne": {"fr":"Quelle délicieuse indienne ! fit-elle en considérant la robe de la dame simplement charmante.","meaning":"印度的"},
+  "habituelle": {"fr":"Ce problème ne peut être résolu de la manière habituelle.","meaning":"平常的"},
+  "indirecte": {"fr":"Il parle de manière trop indirecte, comme un Chinois.","meaning":"间接的"},
+  "ennuyeuse": {"fr":"La réunion n'a pas été aussi ennuyeuse que je le pensais.","meaning":"无聊的"},
+  "abrupte": {"fr":"Je n’arrive pas à descendre cette pente, elle est trop abrupte.","meaning":"陡峭的"},
+  "jeux pour enfants\nIl y a des jeux pour enfants ici.": {"fr":"Il y a des jeux pour enfants ici.","meaning":"儿童游乐设施","meanings":["儿童游乐设施"],"previousMeanings":["儿童游乐区"],"applyToCurriculum":true},
+  "affaires\nIl ya des endroits pour ranger ses affaires.": {"fr":"Il ya des endroits pour ranger ses affaires.","meaning":"随身物品","meanings":["随身物品","商业","事务"],"previousMeanings":["商业"],"applyToCurriculum":true},
+  "Jeux olympiques\nNous parlons des Jeux olympiques.": {"fr":"Nous parlons des Jeux olympiques.","meaning":"奥运会","meanings":["奥运会"],"previousMeanings":["奥运会 奥林匹克运动会"],"applyToCurriculum":true},
+  "Jeux paralympiques\nNous parlons des Jeux paralympiques.": {"fr":"Nous parlons des Jeux paralympiques.","meaning":"残奥会","meanings":["残奥会"],"previousMeanings":["残奥会 残奥会"],"applyToCurriculum":true},
+  "gestion": {"fr":"Il a une licence de gestion.","meaning":"管理","zh":"他有管理学学士学位。","applyToCurriculum":true},
+  "management": {"fr":"Elle fait du management.","meaning":"管理","zh":"她从事团队管理工作。","applyToCurriculum":true},
+  "gérer": {"fr":"Le gouvernement japonais ne peut pas gérer le problème.","meaning":"应对","zh":"日本政府无法应对这个问题。","meanings":["应对","管理","经营"]},
+  "gérance": {"fr":"Paganini tenait la bourse, il avait la gérance du fonds social ce qui n’étonnera personne.","meaning":"管理","zh":"帕格尼尼掌管钱款，负责管理集体资金，这一点谁都不会意外。"},
+  "régie": {"fr":"On a mis cette succession, ces biens en régie.","meaning":"管理","zh":"这笔遗产和这些财产已交由专人管理。"},
+  "desservir": {"fr":"Deux ou trois garçons se levèrent de table à ce moment, et il avança pour desservir.","meaning":"收拾餐具","zh":"这时两三个男孩离开了餐桌，他走上前来收拾餐具。"},
+  "se poser": {"fr":"L'avion va se poser dans quelques minutes.","meaning":"降落","zh":"飞机几分钟后就要降落了。","applyToCurriculum":true},
+
   "issu": {"fr":"De quelle école quelqu'un est issu, ne joue absolument aucun rôle.","meaning":"出自……的","meanings":["出自……的"],"previousMeanings":["出自的，来自的"],"pos":"adj.","gender":null},
   "gêné": {"fr":"Je me suis senti très gêné.","meaning":"尴尬的","meanings":["尴尬的","拘谨的","手头拮据的"],"previousMeanings":["害羞的，拘谨的","手头拮据的"],"pos":"adj.","gender":null},
   "accueillant": {"fr":"Les îliens sont aussi très accueillants.","meaning":"好客的","meanings":["好客的"],"previousMeanings":["好客的"],"pos":"adj.","gender":null},
@@ -334,7 +372,7 @@
   },
   "mes": {
     "fr": "Je cherche mes lunettes.",
-    "meaning": "我的（复数）"
+    "meaning": "我的"
   },
   "leurs": {
     "fr": "Ils rangent leurs livres.",
@@ -342,7 +380,7 @@
   },
   "tes": {
     "fr": "Tes amis sont très gentils.",
-    "meaning": "你的（复数）"
+    "meaning": "你的"
   },
   "ni": {
     "fr": "Je ne bois ni thé ni café.",
@@ -354,7 +392,7 @@
   },
   "nos": {
     "fr": "Nous invitons nos voisins.",
-    "meaning": "我们的（复数）"
+    "meaning": "我们的"
   },
   "ouais": {
     "fr": "Ouais, je suis d'accord avec toi.",
@@ -382,7 +420,7 @@
   },
   "ceux": {
     "fr": "Ceux qui veulent venir peuvent s'inscrire.",
-    "meaning": "那些（阳性复数）"
+    "meaning": "那些（阳性）"
   },
   "celle": {
     "fr": "Je prends celle qui est rouge.",
@@ -426,7 +464,7 @@
   },
   "celles": {
     "fr": "Je préfère celles qui sont simples.",
-    "meaning": "那些（阴性复数）"
+    "meaning": "那些（阴性）"
   },
   "dimanche": {
     "fr": "Nous allons au parc dimanche.",
@@ -478,7 +516,7 @@
   },
   "quels": {
     "fr": "Quels livres veux-tu lire ?",
-    "meaning": "哪些（阳性复数）"
+    "meaning": "哪些（阳性）"
   },
   "mien": {
     "fr": "Ton sac est bleu et le mien est noir.",
@@ -486,7 +524,7 @@
   },
   "toutes": {
     "fr": "Toutes les fenêtres sont ouvertes.",
-    "meaning": "所有的（阴性复数）"
+    "meaning": "所有的（阴性）"
   },
   "mienne": {
     "fr": "Ta chambre est plus grande que la mienne.",
@@ -502,7 +540,7 @@
   },
   "lesquels": {
     "fr": "Lesquels de ces fruits préfères-tu ?",
-    "meaning": "哪一些（阳性复数）"
+    "meaning": "哪一些（阳性）"
   },
   "mai": {
     "fr": "Les fleurs s'ouvrent au mois de mai.",
@@ -890,7 +928,7 @@
   },
   "autres": {
     "fr": "Les autres élèves sont déjà partis.",
-    "meaning": "其他的（复数）"
+    "meaning": "其他的"
   },
   "hé": {
     "fr": "Hé, attends-moi !",
@@ -966,7 +1004,7 @@
   },
   "tels": {
     "fr": "De tels efforts méritent une récompense.",
-    "meaning": "这样的（阳性复数）"
+    "meaning": "这样的（阳性）"
   },
   "internet": {
     "fr": "Cette application fonctionne sans internet.",
@@ -1010,7 +1048,7 @@
   },
   "miens": {
     "fr": "Tes amis connaissent déjà les miens.",
-    "meaning": "我的那些（阳性复数）"
+    "meaning": "我的那些（阳性）"
   },
   "vôtres": {
     "fr": "Ces affaires sont-elles les vôtres ?",
@@ -1026,11 +1064,11 @@
   },
   "desquels": {
     "fr": "Les amis près desquels je suis assis sont français.",
-    "meaning": "其……的（阳性复数）"
+    "meaning": "其……的（阳性）"
   },
   "desquelles": {
     "fr": "Les maisons près desquelles je passe sont anciennes.",
-    "meaning": "其……的（阴性复数）"
+    "meaning": "其……的（阴性）"
   },
   "champion": {
     "fr": "Il s'offrit à cette dame pour être son champion.",
@@ -3221,6 +3259,7 @@
   "cadre": {
     "fr": "On doit être cadre dans une société quelconque.",
     "meaning": "管理人员",
+    "zh": "得在某家公司担任管理人员。",
     "meanings": [
       "框架，边框",
       "范围，背景",

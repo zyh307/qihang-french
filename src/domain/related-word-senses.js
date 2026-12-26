@@ -3,7 +3,7 @@ import nuances from '../lexicon/meaning-nuances.json' with {type:'json'};
 import {nuancesFor,nuanceWordKey} from './meaning-nuances.js';
 import {splitChoiceSenses,semanticLabel} from './choice-semantic-core.js';
 import {reviewedSemanticGroups} from './choice-semantic-groups.js';
-import {readingSpellings,grammaticalKind,reviewedReading,distinctReadings} from './word-readings.js';
+import {readingSpellings,grammaticalKind,reviewedReading,distinctReadings,independentNounSenses} from './word-readings.js';
 import {vocabularyIdentity,preferVocabularyEntry} from './vocabulary-identity.js';
 import {dictionaryEntry} from './quick-import.js';
 import {primaryMeaning,primaryMeaningOptions,senseSignature} from './meanings.js';
@@ -12,6 +12,7 @@ import {searchLemmas,participleLemmas,isIndexedLemma,inflectionReferences} from 
 import {definitionText} from './definition-text.js';
 import pluralForms from '../lexicon/notebook-plurals.json' with {type:'json'};
 import wordFamilies from '../lexicon/word-families.json' with {type:'json'};
+import variants from '../lexicon/spelling-variants.json' with {type:'json'};
 import phraseMeanings from '../lexicon/phrase-meanings.json' with {type:'json'};
 
 const rowIndexes=new WeakMap(),libraryIndexes=new WeakMap();
@@ -26,17 +27,30 @@ function wordIndexes(rows,library){
 const dictionaryPackage={dictionary:true,book:{id:'dictionary',title:'词库 · Dictionnaire'},lesson:{id:'all',title:'词库',order:1,version:1}};
 const dictionaryResult=row=>({p:dictionaryPackage,w:dictionaryEntry(row),dictionaryRow:row});
 const formReference=/^(?:[（(][^()（）]*[）)]\s*)?([\p{Script=Latin}][\p{Script=Latin}\p{M}'’-]*)(?:\s*[（(][^()（）]*[）)])?\s*的\s*(变位|过去分词|现在分词|复数|阴性|阳性)(?:单数|复数)?(?:形态|形式|形)?[。．.]*(?:[：:].+)?$/u;
+const fullNames=new Map(Object.entries({
+ rh:'ressources humaines',rer:'réseau express régional',smic:'salaire minimum interprofessionnel de croissance',
+ pgcd:'plus grand commun diviseur',ppcm:'plus petit commun multiple',cqfd:"ce qu'il fallait démontrer",
+ gps:'système de positionnement par satellites',tv:'télévision',fac:'faculté',no:'numéro',
+ svp:"s'il vous plaît",bcp:'beaucoup',mdr:'mort de rire',dsl:'désolé',qqn:"quelqu'un",qqch:'quelque chose',bjr:'bonjour',
+}));
 export function baseWordEntry(rows,library,word){
  if(!word||word.conjugation||isVocabularyPhrase(word))return null;
  const head=w=>written(w.lexiconWord||w.word||w.forms?.[0]?.text||'').replace(/^(?:(?:un|une|le|la|les|des) |l')/u,'');
  const current=head(word),kind=grammaticalKind(word.sourcePos||word.pos);
  if(!current)return null;
  const targets=new Map();
+ const full=fullNames.get(current);
+ if(full){
+  const {courses,dictionary}=wordIndexes(rows,library);
+  const course=courses.get(full)?.find(entry=>!entry.w.studyDisabled);
+  const row=dictionary.get(full)?.[0];
+  if(course||row)return {...(course||dictionaryResult(row)),lemma:full,abbreviation:true};
+ }
  if(word.baseLemma)targets.set(written(word.baseLemma),word.basePos||kind);
  else{
   if(kind==='v'&&isIndexedLemma(current))return null;
   for(const lemma of inflectionReferences(word))targets.set(lemma,'v');
-  for(const gloss of word.meanings||[]){
+  for(const gloss of independentNounSenses(word)?.meanings||word.meanings||[]){
    const match=definitionText(gloss).match(formReference);
    if(!match)continue;
    if(kind!=='v'&&['变位','过去分词','现在分词'].includes(match[2]))continue;
@@ -101,7 +115,9 @@ function adjectiveBases(token){
 }
 const written=value=>value.normalize('NFC').toLocaleLowerCase('fr').replace(/[’‘]/gu,"'").replace(/[‐‑]/gu,'-');
 const familyIndex=new Map();
-for(const family of wordFamilies)for(const [name,kind] of family)add(familyIndex,[kind+'|'+name],family);
+// A spelling may have unrelated readings, e.g. chat (animal) and chat (online).
+const familyKey=(name,kind,reading)=>reading?'id:'+reading:kind+'|'+name;
+for(const family of [...variants,...wordFamilies])for(const [name,kind,,reading] of family)add(familyIndex,[familyKey(name,kind,reading)],family);
 const familyKinds=new Set(['n','adj','v','adv']);
 const familyGlosses=w=>splitChoiceSenses([w.primaryMeaning,...(w.meanings||[])])
  .map(term=>term.replace(/[的地]$/u,'')).filter(term=>/^\p{Script=Han}{2,10}$/u.test(term));
@@ -109,12 +125,14 @@ const familyGlosses=w=>splitChoiceSenses([w.primaryMeaning,...(w.meanings||[])])
 export function relatedWordFamily(rows,library,word){
  if(!word||word.conjugation||word.studyDisabled)return [];
  const kind=grammaticalKind(word.sourcePos||word.pos),spellings=readingSpellings(word);
- const families=new Set(spellings.flatMap(name=>familyIndex.get(kind+'|'+name)||[]));
+ const reading=reviewedReading(word)?.id;
+ const families=new Set(spellings.flatMap(name=>familyIndex.get(familyKey(name,kind))||[]));
+ if(reading)for(const family of familyIndex.get('id:'+reading)||[])families.add(family);
  if(!families.size&&!familyKinds.has(kind))return [];
  const {dictionary,courses}=wordIndexes(rows,library),found=new Map(),identity=vocabularyIdentity(word);
- for(const family of families)for(const [name,pos,gloss] of family){
+ for(const family of families)for(const [name,pos,gloss,target] of family){
   if(pos===kind&&spellings.includes(name))continue;
-  const matches=w=>!w.studyDisabled&&grammaticalKind(w.sourcePos||w.pos)===pos;
+  const matches=w=>!w.studyDisabled&&grammaticalKind(w.sourcePos||w.pos)===pos&&(!target||reviewedReading(w)?.id===target);
   const best=(courses.get(name)||[]).reduce((pick,entry)=>matches(entry.w)&&preferVocabularyEntry(entry,pick)?entry:pick,null);
   const row=!best&&dictionary.get(name)?.find(matches);
   const entry=best||(row&&dictionaryResult(row));
@@ -234,6 +252,7 @@ function matchedPhraseGloss(component,phrase){
 }
 
 const synonymGroups=[
+ ['n','salle de bain','salle de bains',"salle d'eau"],['n','douche','bain'],['n','meuble','mobilier'],
  ['adj','heureux','content','ravi'],
  ['adj','beau','joli'],
  ['adj','triste','malheureux'],
@@ -325,11 +344,18 @@ function chineseComparisons(rows,library,word,spellings,terms){
  }
  return found;
 }
+function relatedForm(a,b){
+ if(!a||!b)return false;
+ if(a===b||fullNames.get(a)===b||fullNames.get(b)===a)return true;
+ const [short,long]=a.length<b.length?[a,b]:[b,a];
+ if(short.length<3)return false;
+ return [short+'s',short+'e',short+'es',short+short.at(-1)+'e',short.replace(/eur$/u,'euse'),short.replace(/teur$/u,'trice'),short.replace(/if$/u,'ive'),short.replace(/er$/u,'ère')].includes(long);
+}
 function uniqueHeadwords(entries,excluded){
  const result=[];
  for(const entry of entries){
   const name=nuanceWordKey(entry.w);
-  if(!name||excluded.has(name))continue;
+  if(!name||[...excluded].some(base=>relatedForm(name,base)))continue;
   excluded.add(name);
   result.push(entry);
  }
@@ -341,6 +367,7 @@ export function relatedSynonyms(rows,library,word,kindOfLink){
  const synonyms=kindOfLink==='synonyms',terms=similarTerms(word);
  const comparable=chineseComparisons(rows,library,word,spellings,terms);
  const excluded=new Set([nuanceWordKey(word),...spellings]);
+
  if(!iceSense(word))return synonyms?uniqueHeadwords(comparable.values(),excluded):[];
  const peers=index=>new Set(spellings.flatMap(name=>[...(index.get(kind+'|'+name)||[])])
   .filter(name=>!spellings.includes(name)).map(name=>kind+'|'+name));
@@ -377,6 +404,11 @@ export function relatedSynonyms(rows,library,word,kindOfLink){
   if(!synonyms&&(readingSpellings(entry.w).some(name=>semantic.has(grammaticalKind(entry.w.pos)+'|'+name))||
     splitChoiceSenses(primaryMeaning(entry.w)).some(term=>terms.has(term))))continue;
   const key=vocabularyIdentity(entry.w);
+  if(!entry.gloss){
+   const current=primaryMeaning(entry.w);
+   const sense=nuancesFor(entry.w).find(row=>row.match.some(term=>current.includes(term))||current.includes(row.gloss));
+   if(sense)entry.gloss=sense.gloss;
+  }
   if(!comparable.has(key)||entry.gloss)comparable.set(key,entry);
  }
  return uniqueHeadwords(comparable.values(),excluded);

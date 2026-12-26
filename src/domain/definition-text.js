@@ -12,9 +12,11 @@ export function definitionText(value){
 }
 
 export function chineseDefinition(value){
- return definitionText(value)
+ const text=definitionText(value);
+ const geometry=/(?:半径|直径|直线|线段|射线|长度)/u.test(text);
+ return text
   .replace(/（[^）]*）|\([^)]*\)|［[^］]*］|\[[^\]]*\]/gu,match=>/\p{Script=Latin}/u.test(match)&&!/\p{Script=Han}/u.test(match)?'':match)
-  .replace(/[「『“"]?\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*(?:[\s、,，/]+\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*)*[」』”"]?/gu,token=>token==='X'?'X':'')
+  .replace(/[「『“"]?\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*(?:[\s、,，/]+\p{Script=Latin}[\p{Script=Latin}\p{Mark}'’\-]*)*[」』”"]?/gu,token=>token==='X'||geometry&&/^(?:AB|r|d)$/u.test(token)?token:'')
   .replace(/\s*\+\s*/gu,'')
   .replace(/\s{2,}/gu,' ')
   .replace(/[（(［\[]\s*[）)］\]]/gu,'')

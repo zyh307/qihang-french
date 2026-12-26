@@ -1,4 +1,10 @@
 [
+  [["droite","n","直线；右边"],["droit","adj","直的；右边的"]],
+  [["sur","prép","在……上（接触表面）"],["dessus","adv","在上面（指前文物体）"],["au-dessus","adv","在上方（位置更高）"],["au-dessus de","prép","在……上方（一般不接触）"],["par-dessus","prép","越过（从上方经过）"]],
+  [["sous","prép","在……下面（上方有物体）"],["dessous","adv","在下面（指前文物体）"],["au-dessous","adv","在下方（位置更低）"],["au-dessous de","prép","低于（高度或数值）"],["en dessous de","prép","在……下方（常用于口语）"],["par-dessous","prép","穿过（从下方经过）"]],
+  [["devant","prép","在……前面（不必相对）"],["en face de","prép","在……对面（正相对）"],["face à","prép","面对（人或局面）"]],
+  [["près","adv","近"],["près de","prép","在……附近（距离近）"],["auprès de","prép","向（人或机构）"],["à côté de","prép","在……旁边（紧挨着）"]],
+  [["entre","prép","在……之间（有明确界限）"],["parmi","prép","在……中（群体之中）"],["au milieu de","prép","在……中间（中心位置）"]],
   [["comptable","adj","会计的"],["comptable","n","会计"],["comptabilité","n","会计学"],["comptabiliser","v","记账"]],
   [["amateur","adj","业余的"],["amateur","n","业余爱好者"]],
   [["salarié","adj","领薪的"],["salarié","n","雇员"]],

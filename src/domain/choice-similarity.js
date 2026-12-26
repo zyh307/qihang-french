@@ -1,6 +1,7 @@
+import variants from '../lexicon/spelling-variants.json' with {type:'json'};
 // Articles are removed by the caller: compare the vocabulary spelling itself.
 const plain=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^\p{L}\p{N}]/gu,'');
-const spellings=[['oignon','ognon'],['clef','clé'],['asseoir','assoir'],['nénuphar','nénufar'],['cuiller','cuillère'],['paie','paye'],['nouveau','nouvel','nouvelle']];
+const spellings=[...variants.map(group=>group.map(([name])=>name)),['nénuphar','nénufar'],['nouveau','nouvel','nouvelle']];
 const variantKeys=new Map(spellings.flatMap((group,index)=>group.map(text=>[plain(text),index])));
 // Familiar shop categories can be confused by meaning as well as spelling.
 const shops=new Set(['boulangerie','pâtisserie','boulangerie-pâtisserie','boucherie','charcuterie','boucherie-charcuterie','poissonnerie','épicerie','librairie','papeterie','pharmacie','bijouterie','parfumerie','boulangerie et pâtisserie','boucherie et charcuterie','supermarché','hypermarché','supérette','droguerie','quincaillerie','laverie','fromagerie','crémerie','cordonnerie','pressing','bureau de tabac','magasin de vêtements','magasin de chaussures'].map(plain));

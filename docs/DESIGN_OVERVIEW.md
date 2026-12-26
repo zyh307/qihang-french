@@ -7,14 +7,24 @@
 
 ## 代码入口
 
+错题重排与同词多词形见 [learning.js](../src/domain/learning.js)，缩写全称入口见 [related-word-senses.js](../src/domain/related-word-senses.js)，变位拼写变体见 [speech-text.js](../src/conjugation/speech-text.js)。
+
+近义辨析同时核对 [双向关联](../src/domain/related-word-senses.js) 和 [双方释义](../src/lexicon/meaning-nuances.json)。发音分别检查教材、公共词库和变位目录，详见接手说明。
+
 | 任务 | 入口 |
 | --- | --- |
 | 模式、路由、共用状态 | [index.vue](../src/pages/index/index.vue)、[页面组件](../src/components/) |
+| 复习提醒 | [移动端判断](../src/platform/notifications.js)、[安卓排程](../src/platform/native.js)、[Windows 旧任务清理](../native/windows/ReviewReminders.java)。电脑保留跨日刷新，不显示提醒或注册计划任务。 |
 | 词汇练习与复习 | [PracticePanel.vue](../src/components/PracticePanel.vue)、[领域规则](../src/domain/)、[复习计划](../src/domain/review-plan.js) |
+| 背诵与数理基础法语小标题 | [RecitationPanel.vue](../src/components/RecitationPanel.vue)、[各课原书词序](../src/domain/recitation-sections.js)、[保留课内例句](../src/domain/vocabulary-merge.js) |
+| 异写关联与干扰项互斥 | [按词性和义项关联](../src/lexicon/spelling-variants.json)、[双向查询](../src/domain/related-word-senses.js)、[排除同词变体](../src/domain/choice-similarity.js) |
+| 同形异词性、搜索与拼写提示 | [分词性词条](../src/lexicon/pos-readings.json)、[词形规则](../src/domain/word-readings.js)、[导入与全部本](../src/domain/quick-import.js)、[简短用法](../src/lexicon/meaning-nuances.json)、[填空提示索引生成](../scripts/build-spelling-hints.mjs) |
 | 近义词、易混词、关联词、所含词 | [related-word-senses.js](../src/domain/related-word-senses.js)、[word-families.json](../src/lexicon/word-families.json)、[phrase-meanings.json](../src/lexicon/phrase-meanings.json)、[变位反查](../src/conjugation/search.js) |
 | 词汇与变位做题页布局 | [exercise-layout.css](../src/exercise-layout.css)、[视口与输入](../src/platform/accessibility.js) |
+| 选择题判题配色 | [选项悬停和正误状态](../src/mobile.css)、[主题生成脚本](../scripts/build-ui-palette.mjs)。答对后可点选项查看释义，悬停规则须排除已判定的选项。 |
 | 变位、语法 | [变位逻辑](../src/conjugation/)、[语法入口](../src/components/GrammarMode.vue)、[语法数据和进度](../src/grammar/) |
 | 口语、音频、识别 | [OralMode.vue](../src/components/OralMode.vue)、[口语前端](../src/oral/)、[本机运行时](../native/)、[独立口语服务](../oral-assistant/) |
+| 复习本和已会本导出 | [词本列表与导出入口](../src/pages/index/index.vue)、[Word 排版](../src/domain/notebook-document.js)、[本地保存](../src/platform/files.js) |
 | 记录与迁移 | [词汇存储](../src/platform/repository.js)、[答题进度后台写入](../src/platform/progress-worker.js)、[备份与恢复](../src/platform/records-backup.js) |
 | 教材资源、构建与校验 | [生成脚本](../scripts/)、[资源来源](../SOURCES.md)、[开发命令](../package.json)、[原生构建](../native/BUILD.md)、[打包校验](../scripts/package-release.py) |
 
@@ -29,5 +39,7 @@ Vue 3 和 uni-app 承载通用界面。学习规则放在现有领域模块，�
 - **口语。** DELF 依赖本机转写和联网考官。朗读、日常练习和小镇按所检出分支核对入口、模型和配套资源。凭证、原始录音、学习历史、签名私钥及私有教材遵循现有隐私和授权边界。
 
 ## 验证与回报
+
+2.8.2.15 已完成 Windows 和安卓打包、安装包内容校验及安卓签名核对。模型权重单独导入。详见 [交接记录](AI_PROJECT_CONTEXT.md)，真机和小智联调尚未验证。
 
 按受影响入口验证。规则改动核对新练习、续练和已有记录。界面改动核对尺寸、输入、布局和返回。口语改动分别验证页面、模型、麦克风、转写、回听和所需的联网服务。最后记录改动、实际通过的验证和仍待验收的环境。区分源码检查、构建、真机与真实服务。

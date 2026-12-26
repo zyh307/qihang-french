@@ -1,4 +1,4 @@
-import {shiftDate,nextNormalReview,isNormalReview} from './review-plan.js';
+import {shiftDate,nextNormalReview,isNormalReview,scheduleReviewRetry} from './review-plan.js';
 const lesson=p=>p.book.id+':'+p.lesson.id;
 const progressKey=(p,w)=>w.origin?.progressKey||lesson(p)+':'+w.id;
 export function studyPressureKey(p,w){return w.conjugation?'conjugation:'+w.conjugation.lemma+':'+w.conjugation.tense:progressKey(p,w);}
@@ -17,7 +17,6 @@ export function recordConjugationReviewFailure(data,lemma,today){
  let record=data.studyPressure[key];
  if(record?.date!==today)record=data.studyPressure[key]={date:today,count:0,countVersion:2};
  if(record.count>=2||++record.count<2)return;
- const tomorrow=shiftDate(today,1);
  for(const p of data.library){
   const cards=(data.conjugationDecks?.[lesson(p)]||[]).filter(w=>!w.studyDisabled&&w.conjugation.lemma===lemma);
   const scheduled=new Set(cards.filter(w=>isNormalConjugationReview(data,p,w,today)).map(w=>w.conjugation.baseWordId+'|'+w.conjugation.tense));
@@ -28,7 +27,7 @@ export function recordConjugationReviewFailure(data,lemma,today){
    for(const f of w.forms){
     const form=progress.forms?.[f.id];
     if(!f.tested||!form?.learnedAt||form.known)continue;
-    form.retryDue=tomorrow;
+    scheduleReviewRetry(form,today);
    }
   }
  }
